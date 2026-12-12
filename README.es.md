@@ -159,7 +159,7 @@ comandos en local antes de abrir un pull request.
 Son bienvenidas las correcciones, las mejoras de redacción, las traducciones y los avisos de
 accesibilidad.
 
-- Escribe cada texto visible en español y en inglés ([CLAUDE.md](CLAUDE.md) muestra el patrón).
+- Escribe cada texto visible en español y en inglés ([AGENTS.md](AGENTS.md) muestra el patrón).
 - Comprueba cada afirmación sobre la app en su repositorio antes de cambiarla.
 - Usa los tokens de color de `src/styles/global.css` y construye los enlaces internos con
   `import.meta.env.BASE_URL`.

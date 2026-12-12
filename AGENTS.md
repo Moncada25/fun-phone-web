@@ -1,43 +1,53 @@
 # Repository Guidelines
 
-## Stack
-- **Astro 7.4** (static output) with Vite 8
-- **Tailwind CSS 4.3** via the `@tailwindcss/vite` plugin (CSS-first config; no `tailwind.config.*` file)
-- **Workbox 7.4** generates the production service worker after the Astro build
-- **Node 24 LTS (24.22.2 or newer within 24.x)** required (see `.nvmrc` and `engines` in `package.json`)
+Landing site for **Fun Phone**, a private, open-source Android dialer
+([app repository](https://github.com/Moncada25/fun-phone)). Static Astro site deployed to GitHub
+Pages at `https://moncada25.github.io/fun-phone-web/`. This is the only instruction file for coding
+agents (Claude Code, Codex, Copilot and others read it as `AGENTS.md`). Versions live in `package.json`, `package-lock.json` and `.nvmrc`,
+not here.
 
-## Project Structure & Module Organization
-- `src/pages/` holds route-level Astro pages; nested folders (`faq/`, `features/`, `privacy/`) map to trailing-slash routes per `trailingSlash: 'always'`.
-- `src/components/` contains reusable UI blocks such as `Navbar.astro`, `InstallButtons.astro`, and `LocalizedImage.astro`; product copy lives in `src/data/`.
-- `src/styles/global.css` is the single Tailwind entry point: it declares `@import "tailwindcss"`, the `@custom-variant dark` rule, and the `@theme` token block. Add design tokens there before adding ad-hoc CSS.
-- `public/` stores static assets served verbatim (e.g., `public/assets/logo.png`); update images here.
-- `astro.config.mjs` sets the GitHub Pages origin plus `/fun-phone-web/` base. Tailwind is wired through `vite.plugins`; the official sitemap is wired through `integrations`.
-- `dist/` is generated output; never edit it manually.
+## Project conventions
 
-## Build, Test, and Development Commands
-- `npm ci` installs the locked Astro 7.4, Tailwind 4.3, Alpine, and Workbox toolchain.
-- `npm run dev` starts the Astro dev server with hot reload on localhost.
-- `npm run check` runs Astro and TypeScript checks with the strict project config.
-- `npm run build` compiles the static site and generates `dist/service-worker.js`.
-- `npm run check:discovery`, `npm run check:pwa`, and `npm run check:lighthouse` enforce production metadata, offline artifacts, and UX budgets.
-- `npm run preview` serves the built output; use it to confirm routing and asset paths before pushing.
+- **Base path `/fun-phone-web/`.** Build internal URLs and asset paths with
+  `import.meta.env.BASE_URL`; a hard-coded root path breaks on GitHub Pages. Routes use trailing
+  slashes (`trailingSlash: 'always'`).
+- **Bilingual ES/EN on the client.** Every visible string needs both variants, toggled by the Alpine
+  `lang` state in `src/layouts/Base.astro`:
+  `<span x-cloak x-show="lang==='es'">…</span><span x-cloak x-show="lang==='en'">…</span>`.
+- **Theme.** Dark mode is class-based (`html.dark`, declared with `@custom-variant dark` in
+  `src/styles/global.css`). Colors come from the CSS variables (`--ink`, `--paper`, `--flame`,
+  `--surface`) exposed through `@theme`; add tokens there rather than ad-hoc CSS or a
+  `tailwind.config.*`. Use `.band-dark` for sections that stay dark in both themes.
+- **Product copy** lives in `src/data/` (`features.ts`, `faq.ts`, `site.ts`). The site speaks for
+  the app, so check every claim against the app repository (README, PLAY_STORE_LISTING, PRIVACY)
+  before changing it.
+- **Google Play links** go through `playStoreUrl(content)` in `src/data/play-store.ts`, so each CTA
+  carries its own install referrer. Enforced by: `npm run check:discovery`.
+- **Service worker.** `scripts/generate-service-worker.mjs` builds it with Workbox after the Astro
+  build, so its precache matches `dist/`. Never add a hand-maintained copy under `public/`;
+  `npm run check:pwa` verifies the generated precache.
+- `dist/` is generated output. Static assets served verbatim live in `public/`.
+- `.nvmrc`, `engines.node` and the `node-version` of both workflows stay aligned.
 
-## Coding Style & Naming Conventions
-- Use two-space indentation in `.astro` markup and embedded scripts; keep attributes single-line unless readability suffers.
-- Name components and pages in PascalCase (`FAQBlock.astro`, `InstallButtons.astro`); IDs, event handlers, and helper scripts use camelCase.
-- Favor Tailwind utilities; for project-specific tokens, extend `@theme` in `src/styles/global.css` instead of creating a JS config file.
+## Commands
 
-## Testing Guidelines
-- Run the automated check/build/discovery/PWA/Lighthouse sequence, then preview and exercise light/dark modes and both language toggles.
-- Verify navigation built with `import.meta.env.BASE_URL` still resolves when visiting nested routes like `/privacy/` or `/features/`.
+- `npm run dev` / `npm run preview`: dev server / serve the built `dist/`.
+- `npm run check`: Astro and TypeScript checks.
+- `npm run build`: static build plus the Workbox service worker.
+- `npm run check:discovery`, `npm run check:pwa`, `npm run check:lighthouse`: the CI gates in
+  `.github/workflows/pr-checks.yml` (metadata and install attribution, offline artifacts, and
+  Lighthouse and Web Vitals budgets).
 
-## Commit & Pull Request Guidelines
-- Mirror the existing history: start subjects with a capitalized prefix (`Fix:`, `Update:`) followed by a concise sentence.
-- Link issues or tracking cards in PR descriptions and include before/after screenshots for UI updates.
-- List manual QA steps performed (browser/device, command run) so reviewers can reproduce quickly.
+## Done
 
-## Deployment Notes
-- Builds target GitHub Pages at `/fun-phone-web/`; rerun `npm run build` whenever site URL or base path changes.
-- The CI workflow uses Node 24.22.2 (`.github/workflows/deploy.yml`); keep `.nvmrc` and `engines.node` aligned.
-- The service worker is generated by `scripts/generate-service-worker.mjs`; never add a hand-maintained copy under `public/`.
-- After base changes, re-check external asset URLs and download buttons that rely on `import.meta.env.BASE_URL`.
+A change is done when:
+
+- `npm run check` and `npm run build` pass, plus the CI gate that covers what changed;
+- a visible change works in light and dark mode, in both languages, and on nested routes such as
+  `/features/` and `/privacy/`;
+- copy matches what the app actually does.
+
+Pushing to `main` deploys to production through `.github/workflows/deploy.yml`, so changes go
+through a branch and a pull request. Commit subjects are short imperative sentences without a
+prefix, like the recent history. Pull requests list the manual QA that was done (browser, device,
+commands) and include before/after screenshots for visual changes.
