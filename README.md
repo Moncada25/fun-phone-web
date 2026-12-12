@@ -155,7 +155,7 @@ locally before you open a pull request.
 
 Fixes, better wording, translations and accessibility reports are welcome.
 
-- Write every visible string in Spanish and English ([CLAUDE.md](CLAUDE.md) shows the pattern).
+- Write every visible string in Spanish and English ([AGENTS.md](AGENTS.md) shows the pattern).
 - Check every product claim against the app repository before you change it.
 - Use the color tokens in `src/styles/global.css`, and build internal links with
   `import.meta.env.BASE_URL`.
