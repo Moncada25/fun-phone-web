@@ -3,7 +3,7 @@
 Landing site for **Fun Phone**, a private, open-source Android dialer
 ([app repository](https://github.com/Moncada25/fun-phone)). Static Astro site deployed to GitHub
 Pages at `https://moncada25.github.io/fun-phone-web/`. This is the only instruction file for coding
-agents; `CLAUDE.md` imports it. Versions live in `package.json`, `package-lock.json` and `.nvmrc`,
+agents (Claude Code, Codex, Copilot and others read it as `AGENTS.md`). Versions live in `package.json`, `package-lock.json` and `.nvmrc`,
 not here.
 
 ## Project conventions
