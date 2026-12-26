@@ -252,7 +252,8 @@ const faqTeaser = [
               controls
               playsinline
               preload="none"
-              poster={base + `assets/video/${format.file}-${video.lang}.webp`}
+              data-poster={base + `assets/video/${format.file}-${video.lang}.webp`}
+              x-init="new IntersectionObserver(([entry], observer) => { if (!entry.isIntersecting) return; $el.poster = $el.dataset.poster; observer.disconnect(); }, { rootMargin: '600px' }).observe($el)"
               aria-label={video.label}
               x-cloak
               x-show={`lang==='${video.lang}'`}
