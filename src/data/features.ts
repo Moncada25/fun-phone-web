@@ -45,15 +45,15 @@ export const coreFeatures: (Feature & { screen: string })[] = [
   {
     id: 'calls',
     icon: 'shield',
-    screen: 'contacts',
-    title: { es: 'Llamadas bajo control', en: 'Calls under control' },
+    screen: 'call',
+    title: { es: 'Llamadas con tu estilo', en: 'Calls in your style' },
     desc: {
-      es: 'Controles claros en cada llamada y un filtro de spam que usa el filtrado de llamadas de Android.',
-      en: 'Clear controls on every call and a spam filter built on Android call screening.',
+      es: 'Un fondo distinto para cada persona, controles claros y un filtro de spam que usa el filtrado de llamadas de Android.',
+      en: 'A different background for each person, clear controls and a spam filter built on Android call screening.',
     },
     points: {
-      es: ['Contesta, rechaza o responde con un mensaje', 'Recientes y llamadas perdidas', 'Bloqueo de números de Android'],
-      en: ['Answer, decline or reply with a message', 'Recents and missed calls', 'Android number blocking'],
+      es: ['18 fondos de llamada, o tu propia foto', 'Contesta, rechaza o responde con un mensaje', 'Recientes, perdidas y bloqueo de números'],
+      en: ['18 call backgrounds, or your own photo', 'Answer, decline or reply with a message', 'Recents, missed calls and number blocking'],
     },
   },
 ];
@@ -161,11 +161,11 @@ export const customization: Feature = {
   icon: 'palette',
   title: { es: 'Hazla tuya', en: 'Make it yours' },
   desc: {
-    es: 'Tres estilos (Moderno, Minimalista y Retro), modo claro u oscuro, colores de acento, fuentes, tamaño de texto y efectos de cristal.',
-    en: 'Three styles (Modern, Minimalist and Retro), light or dark mode, accent colors, fonts, text size and glass effects.',
+    es: 'Tres estilos (Moderno, Minimalista y Retro), modo claro u oscuro, colores de acento, iconos de la app, animaciones, fuentes y tamaño de texto.',
+    en: 'Three styles (Modern, Minimalist and Retro), light or dark mode, accent colors, app icons, animations, fonts and text size.',
   },
   points: {
-    es: ['Tres estilos de interfaz', 'Claro, oscuro y AMOLED', 'Fuentes y tamaño de texto', 'Etiquetas para lectores de pantalla'],
-    en: ['Three interface styles', 'Light, dark and AMOLED', 'Fonts and text size', 'Screen-reader-friendly labels'],
+    es: ['Tres estilos de interfaz', 'Claro, oscuro y AMOLED', '33 colores y 13 iconos', 'Animaciones, fuentes y tamaño de texto'],
+    en: ['Three interface styles', 'Light, dark and AMOLED', '33 colors and 13 icons', 'Animations, fonts and text size'],
   },
 };

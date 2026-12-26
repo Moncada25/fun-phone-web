@@ -44,7 +44,7 @@
     const lang = query.get('lang') || campaign.export.locales[0];
     if (!campaign.export.locales.includes(lang)) throw new Error('Unsupported campaign locale');
     const isFeature = query.has('feature');
-    const slide = campaign.slides[Number(query.get('slide') || 0)];
+    const slide = [...campaign.slides, ...(campaign.webSlides || [])][Number(query.get('slide') || 0)];
     const poster = document.querySelector('#poster');
     const theme = isFeature ? campaign.feature.theme : slide.theme;
     document.documentElement.lang = lang;

@@ -125,8 +125,8 @@ const faqTeaser = [
 
 <Base
   preloadSerifFont
-  title="Fun Phone — Private, open-source Android dialer and contacts"
-  description="Fun Phone is a private, open-source Android dialer and contacts app with T9 search, an encrypted vault, notes, expenses and games. No ads or analytics. Get it on Google Play or GitHub."
+  title="Fun Phone — Open-source Android dialer and contacts"
+  description="Fun Phone is a private, open-source Android dialer and contacts app with call backgrounds, T9 search, a spam filter and optional tools. No ads or analytics. Get it on Google Play or GitHub."
   ogImage={socialImg}
   canonical="https://moncada25.github.io/fun-phone-web/"
 >
@@ -162,17 +162,17 @@ const faqTeaser = [
         </a>
 
         <h1 class="mt-7 text-balance font-display-condensed text-[2.9rem] font-extrabold leading-[0.95] tracking-tightest text-ink sm:text-[4rem] lg:text-[4.75rem] xl:text-[5.5rem]">
-          <span x-cloak x-show="lang==='es'">El marcador privado </span>
-          <span x-cloak x-show="lang==='en'">The private dialer </span>
+          <span x-cloak x-show="lang==='es'">Cada llamada, </span>
+          <span x-cloak x-show="lang==='en'">Every call, </span>
           <span class="font-serif-italic font-normal text-flame">
-            <span x-cloak x-show="lang==='es'">que hace más.</span>
-            <span x-cloak x-show="lang==='en'">that does more.</span>
+            <span x-cloak x-show="lang==='es'">con tu estilo.</span>
+            <span x-cloak x-show="lang==='en'">your style.</span>
           </span>
         </h1>
 
         <p class="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-ink-muted md:text-xl">
-          <span x-cloak x-show="lang==='es'">Llamadas y contactos primero. Cuando quieras más, activa notas, una bóveda cifrada, gastos, QR y juegos. Sin anuncios, sin analítica y con el código a la vista.</span>
-          <span x-cloak x-show="lang==='en'">Calls and contacts come first. When you want more, turn on notes, an encrypted vault, expenses, QR tools and games. No ads, no analytics, and the code is out in the open.</span>
+          <span x-cloak x-show="lang==='es'">Una app de teléfono privada, con fondos de llamada, búsqueda T9 y filtro de spam. Cuando quieras más, activa notas, una bóveda cifrada, gastos y juegos. Sin anuncios, sin analítica y con el código a la vista.</span>
+          <span x-cloak x-show="lang==='en'">A private phone app with call backgrounds, T9 search and a spam filter. When you want more, turn on notes, an encrypted vault, expenses and games. No ads, no analytics, and the code is out in the open.</span>
         </p>
 
         <InstallButtons content="home_hero" class="mt-9" />
@@ -196,8 +196,8 @@ const faqTeaser = [
         </div>
         <div class="phone-frame relative mx-auto w-[78%] sm:mx-0 sm:-rotate-2">
           <LocalizedImage
-            src="assets/store/ui/{lang}/dialer.webp"
-            alt={{ es: 'Marcador de Fun Phone con búsqueda T9 y prefijo del país', en: 'Fun Phone dialer with T9 search and the country code' }}
+            src="assets/store/ui/{lang}/call.webp"
+            alt={{ es: 'Llamada entrante en Fun Phone con un fondo de montañas', en: 'Incoming call in Fun Phone with a mountain background' }}
             width={720}
             height={1607}
             fetchpriority="low"
@@ -252,7 +252,8 @@ const faqTeaser = [
               controls
               playsinline
               preload="none"
-              poster={base + `assets/video/${format.file}-${video.lang}.webp`}
+              data-poster={base + `assets/video/${format.file}-${video.lang}.webp`}
+              x-init="new IntersectionObserver(([entry], observer) => { if (!entry.isIntersecting) return; $el.poster = $el.dataset.poster; observer.disconnect(); }, { rootMargin: '600px' }).observe($el)"
               aria-label={video.label}
               x-cloak
               x-show={`lang==='${video.lang}'`}
@@ -380,8 +381,8 @@ const faqTeaser = [
       <div class="order-2 lg:order-1">
         <div class="mx-auto max-w-[400px] overflow-hidden rounded-[2rem] border border-ink/10 shadow-[0_40px_80px_-40px_rgba(10,10,14,0.45)]">
           <LocalizedImage
-            src="assets/store/{lang}/08-styles.webp"
-            alt={{ es: 'Tres estilos de Fun Phone: Moderno, Minimalista y Retro', en: 'Three Fun Phone styles: Modern, Minimalist and Retro' }}
+            src="assets/store/{lang}/03-personalization.webp"
+            alt={{ es: 'Colores, animaciones y tipografías de Fun Phone en los estilos Minimalista, Moderno y Retro', en: 'Fun Phone colors, animations and fonts in the Minimalist, Modern and Retro styles' }}
             width={1080}
             height={1920}
             class="block h-auto w-full"
