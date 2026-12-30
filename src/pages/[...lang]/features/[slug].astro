@@ -1,0 +1,129 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FinalCall from '../../../components/FinalCall.astro';
+import Icon from '../../../components/Icon.astro';
+import InstallButtons from '../../../components/InstallButtons.astro';
+import T from '../../../components/T.astro';
+import ToolVignette from '../../../components/ToolVignette.astro';
+import Arcade from '../../../components/home/Arcade.astro';
+import CallersDemo from '../../../components/home/CallersDemo.astro';
+import DialerDemo from '../../../components/home/DialerDemo.astro';
+import SpamDemo from '../../../components/home/SpamDemo.astro';
+import StyleStudio from '../../../components/home/StyleStudio.astro';
+import { groups, modules, type AppModule } from '../../../data/modules';
+import { langPaths, useT } from '../../../i18n';
+
+const t = useT(Astro.url);
+export function getStaticPaths() {
+  return langPaths().flatMap(({ params }) => modules.map((module, i) => ({
+    params: { ...params, slug: module.slug },
+    props: { module, previous: modules.at(i - 1)!, next: modules[(i + 1) % modules.length] },
+  })));
+}
+
+interface Props { module: AppModule; previous: AppModule; next: AppModule }
+const { module, previous, next } = Astro.props;
+const group = groups[module.group];
+const siblings = modules.filter((item) => item.group === module.group);
+const backgrounds: Record<string, string> = { sky: 'peaks', lilac: 'aurora', sand: 'bronze', rose: 'rose', mint: 'lagoon', honey: 'dunes', peach: 'ember', forest: 'forest' };
+const url = new URL(t.url(`features/${module.slug}/`), Astro.site).href;
+const site = (path = '') => new URL(t.url(path), Astro.site).href;
+---
+
+<Base
+  bleed
+  title={`${t.text(module.name)} — Fun Phone`}
+  description={`${t(module.headline.es[0], module.headline.en[0])} ${t(module.headline.es[1], module.headline.en[1])} ${t.text(module.intro)}`}
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Fun Phone', item: site() },
+      { '@type': 'ListItem', position: 2, name: t('Funciones', 'Features'), item: site('features/') },
+      { '@type': 'ListItem', position: 3, name: t.text(module.name), item: url },
+    ],
+  })}></script>
+
+  <article data-tint={module.tint}>
+    <header class="overflow-hidden bg-tint">
+      <div class="container-editorial grid gap-x-16 gap-y-12 pt-32 lg:min-h-[min(100svh,56rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:pt-36">
+        <div class="self-center lg:pb-20">
+          <p class="flex flex-wrap items-center gap-x-2 text-[0.98rem] font-semibold text-tint-ink">
+            <Icon name={module.icon} class="mr-1 h-6 w-6" />
+            <a class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href={t.url(`features/#${module.group}`)}><T es={group.name.es} en={group.name.en} /></a>
+            <span aria-hidden="true">/</span>
+            <span><T es={module.name.es} en={module.name.en} /></span>
+          </p>
+          <h1 class="mt-5 text-balance font-display-condensed text-[clamp(3rem,8.2vw,7.5rem)] font-extrabold leading-[0.9] tracking-tightest">
+            {t(module.headline.es[0], module.headline.en[0])} <span class="block pb-[0.08em] font-serif-italic font-normal text-tint-ink">{t(module.headline.es[1], module.headline.en[1])}</span>
+          </h1>
+          <p class="lead mt-7 !text-ink/85"><T es={module.intro.es} en={module.intro.en} /></p>
+          <InstallButtons content={`module_${module.slug.replace('-', '_')}`} class="mt-9" />
+        </div>
+        <div class="mx-auto w-full max-w-[24rem] self-center pb-16">
+          <div class="module-media"><ToolVignette name={module.drawing} /></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container-editorial">
+        <dl class="grid gap-x-16 md:grid-cols-2">
+          {module.points.map((point) => (
+            <div class="reveal border-t border-ink/15 py-8 md:py-10">
+              <dt class="font-display-condensed text-[1.75rem] font-extrabold leading-tight tracking-tight md:text-[2.2rem]"><T es={point.title.es} en={point.title.en} /></dt>
+              <dd class="mt-2 max-w-lg text-lg leading-relaxed text-ink-muted"><T es={point.text.es} en={point.text.en} /></dd>
+            </div>
+          ))}
+        </dl>
+        <aside class="reveal mt-8 flex flex-col gap-5 rounded-[2rem] bg-tint p-7 md:flex-row md:items-center md:gap-8 md:p-10">
+          <Icon name="shield" class="h-10 w-10 shrink-0 text-tint-ink" />
+          <div class="flex-1">
+            <h2 class="text-xl font-bold"><T es="Qué pasa con tus datos" en="What happens to your data" /></h2>
+            <p class="mt-1.5 max-w-3xl text-lg leading-relaxed"><T es={module.data.es} en={module.data.en} /></p>
+          </div>
+          <a class="text-link shrink-0" href={t.url('privacy/')}><T es="Política de privacidad" en="Privacy policy" /></a>
+        </aside>
+      </div>
+    </section>
+  </article>
+
+  {module.slug === 'dialer' && <DialerDemo onModulePage />}
+  {module.slug === 'backgrounds' && <CallersDemo onModulePage />}
+  {module.slug === 'spam-filter' && <SpamDemo onModulePage />}
+  {module.slug === 'style' && <StyleStudio onModulePage />}
+  {module.slug === 'games' && <Arcade onModulePage />}
+
+  <nav class="py-20" aria-label={t('Más módulos', 'More modules')}>
+    <div class="container-editorial">
+      <ul class="flex flex-wrap gap-2">
+        {siblings.filter((item) => item !== module).map((item) => (
+          <li><a href={t.url(`features/${item.slug}/`)} data-tint={item.tint} class="chip-link"><Icon name={item.icon} class="h-[1.15rem] w-[1.15rem] text-tint-ink" /><T es={item.name.es} en={item.name.en} /></a></li>
+        ))}
+      </ul>
+      <div class="mt-10 grid gap-4 md:grid-cols-2">
+        {[previous, next].map((item, i) => (
+          <a href={t.url(`features/${item.slug}/`)} data-tint={item.tint} class:list={['step group', i === 1 && 'md:flex-row-reverse md:text-right']} rel={i === 0 ? 'prev' : 'next'}>
+            <Icon name={i === 0 ? 'back' : 'next'} class="step-icon h-8 w-8 shrink-0 text-tint-ink" />
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold text-tint-ink">{i === 0 ? <T es="Anterior" en="Previous" /> : <T es="Siguiente" en="Next" />}</span>
+              <span class="block font-display-condensed text-[clamp(1.6rem,3vw,2.4rem)] font-extrabold leading-tight tracking-tight"><T es={item.name.es} en={item.name.en} /></span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </nav>
+
+  <FinalCall content={`module_${module.slug.replace('-', '_')}_final`} background={backgrounds[module.tint]} />
+</Base>
+
+<style>
+  .chip-link { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 46px; padding: 0 1.1rem; border-radius: 999px; background: var(--tint); font-weight: 600; transition: scale 0.3s var(--ease-out); }
+  .chip-link:hover { scale: 1.04; }
+  .step { display: flex; align-items: center; gap: 1.25rem; padding: 2rem; border-radius: 32px; background: var(--tint); transition: border-radius 0.5s var(--ease-out); }
+  .step:hover { border-radius: 18px; }
+  .step :global(.step-icon) { transition: translate 0.4s var(--ease-out); }
+  .step[rel="prev"]:hover :global(.step-icon) { translate: -6px; } .step[rel="next"]:hover :global(.step-icon) { translate: 6px; }
+</style>

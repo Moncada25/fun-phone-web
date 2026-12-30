@@ -1,6 +1,10 @@
 ---
 import Icon from './Icon.astro';
 import { playStoreUrl } from '../data/play-store';
+import T from './T.astro';
+import { useT } from '../i18n';
+
+const t = useT(Astro.url);
 ---
 
 <div
@@ -18,8 +22,7 @@ import { playStoreUrl } from '../data/play-store';
     <div class="min-w-0 flex-1 leading-tight">
       <p class="truncate text-sm font-bold text-ink">Fun Phone</p>
       <p class="truncate text-xs text-ink-muted">
-        <span x-cloak x-show="lang==='es'">Gratis · Sin anuncios</span>
-        <span x-cloak x-show="lang==='en'">Free · No ads</span>
+        <T es="Gratis · Sin anuncios" en="Free · No ads" />
       </p>
     </div>
     <a
@@ -29,14 +32,13 @@ import { playStoreUrl } from '../data/play-store';
       class="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-paper"
     >
       <Icon name="play" class="h-4 w-4" />
-      <span x-cloak x-show="lang==='es'">Instalar</span>
-      <span x-cloak x-show="lang==='en'">Install</span>
+      <T es="Instalar" en="Install" />
     </a>
     <button
       type="button"
       x-on:click="dismissed = true"
       class="flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted"
-      aria-label="Cerrar" :aria-label="lang === 'es' ? 'Cerrar' : 'Close'"
+      aria-label={t('Cerrar', 'Close')}
     >
       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
     </button>

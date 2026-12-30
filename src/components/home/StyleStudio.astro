@@ -1,0 +1,178 @@
+---
+import Icon from '../Icon.astro';
+import MaterialIcon from '../MaterialIcon.astro';
+import StatusBar from '../app/StatusBar.astro';
+import TabBar from '../app/TabBar.astro';
+import T from '../T.astro';
+import { contacts } from '../../data/calls';
+import { accents, launcherIcons } from '../../data/style';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+export interface Props { onModulePage?: boolean }
+const { onModulePage = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const styles = [['modern', 'Moderno', 'Modern'], ['minimal', 'Minimalista', 'Minimalist'], ['retro', 'Retro', 'Retro']] as const;
+const themes = [['light', 'Claro', 'Light'], ['amoled', 'AMOLED', 'AMOLED'], ['gray', 'Gris oscuro', 'Dark gray'], ['dim', 'Atenuado', 'Dim']] as const;
+const people = [...contacts].sort((a, b) => a.name.localeCompare(b.name));
+const groupsByLetter = [...new Set(people.map((person) => person.name[0]))].map((letter) => [letter, people.filter((person) => person.name[0] === letter)] as const);
+const iconSrc = (id: string) => base + (id === 'classic' ? 'assets/logo-180.png' : `assets/app/icons/${id}.svg`);
+---
+
+<section class="studio section scroll-mt-20 overflow-hidden" id="style" data-studio data-style="modern" data-theme="light" style="--acc: #1E88E5; --on-acc: #fff">
+  <div class="container-editorial grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] lg:gap-12">
+    <div class="lg:self-start lg:pt-8">
+      <h2 class="section-title reveal"><T es="Hazla tan tuya que nadie la reconozca." en="Make it so yours that nobody recognizes it." /></h2>
+      <p class="lead reveal mt-6"><T es="Tres estilos completos, cuatro temas, 33 colores y 13 iconos. Cambia lo que quieras: el teléfono responde." en="Three complete styles, four themes, 33 colors and 13 icons. Change anything you like and watch the phone respond." /></p>
+      <button type="button" class="surprise reveal mt-8" data-surprise><Icon name="shuffle" class="h-5 w-5" /><T es="Sorpréndeme" en="Surprise me" /></button>
+      {!onModulePage && <p class="reveal mt-4"><a class="text-link" href={t.url('features/style/')}><T es="Ver toda la personalización" en="See every option" /></a></p>}
+    </div>
+
+    <div class="relative mx-auto w-[min(76vw,20rem)] lg:w-full">
+      <div class="device">
+        <div class="device-screen app-ui people" aria-hidden="true">
+          <StatusBar />
+          <div class="p-bar">
+            <p class="p-title"><span class="ui-title"><T es="Contactos" en="Contacts" /></span><i>12</i></p>
+            <p class="p-actions"><span class="p-find"><MaterialIcon name="search" /></span><span><MaterialIcon name="sort" /></span></p>
+          </div>
+          <div class="p-search"><MaterialIcon name="search" /><T es="Buscar contactos" en="Search contacts" /></div>
+          <div class="p-list scrollbar-hide">
+            {groupsByLetter.map(([letter, items]) => (
+              <section><h4>{letter}</h4>{items.map((person) => <p><img src={`${base}assets/app/contacts/${person.photo}.webp`} width="40" height="40" alt="" loading="lazy" />{person.name}</p>)}</section>
+            ))}
+          </div>
+          <TabBar active={1} />
+          <span class="ui-pill"></span>
+        </div>
+      </div>
+      <div class="app-icon" aria-hidden="true"><img src={iconSrc('classic')} width="180" height="180" alt="" data-app-icon loading="lazy" /></div>
+    </div>
+
+    <div class="reveal grid min-w-0 gap-7">
+      <fieldset>
+        <legend><T es="Estilo" en="Style" /></legend>
+        <div class="choices">{styles.map(([id, es, en], i) => <button type="button" data-set="style" data-value={id} aria-pressed={i === 0 ? 'true' : 'false'}><T es={es} en={en} /></button>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend><T es="Tema" en="Theme" /></legend>
+        <div class="choices">{themes.map(([id, es, en], i) => <button type="button" data-set="theme" data-value={id} aria-pressed={i === 0 ? 'true' : 'false'}><T es={es} en={en} /></button>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend><T es="Color de acento" en="Accent color" /></legend>
+        <div class="colors">
+          {accents.map(([hex, es, en], i) => <button type="button" data-accent={hex} style={`--c:${hex}`} aria-label={t(es, en)} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><T es="Icono de la app" en="App icon" /></legend>
+        <div class="icons">
+          {launcherIcons.map(([id, es, en], i) => (
+            <button type="button" data-icon={iconSrc(id)} aria-label={t(es, en)} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <img src={iconSrc(id)} width="72" height="72" alt="" loading="lazy" class:list={[id === 'classic' && 'is-classic']} />
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<style>
+  .studio { background: color-mix(in oklab, var(--acc) 20%, var(--paper)); transition: background 0.6s; }
+  .surprise { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 52px; padding: 0 1.5rem; border-radius: 999px; background: var(--acc); color: var(--on-acc); font-weight: 700; transition: background 0.5s, scale 0.3s var(--ease-out); }
+  .surprise:hover { scale: 1.04; }
+  .surprise :global(svg) { transition: rotate 0.6s var(--ease-out); }
+  .surprise:active :global(svg) { rotate: 180deg; }
+  legend { margin-bottom: 0.7rem; font-weight: 700; }
+  .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .choices button { min-height: 46px; padding: 0 1.15rem; border-radius: 999px; background: color-mix(in srgb, var(--surface) 75%, transparent); font-weight: 600; transition: background 0.25s, color 0.25s; }
+  .choices button:hover { background: var(--surface); }
+  .choices button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .colors { display: grid; grid-template-columns: repeat(auto-fill, 44px); justify-content: space-between; margin: -6px; }
+  .colors button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  .colors button::before { content: ""; width: 30px; height: 30px; border-radius: 50%; background: var(--c); transition: scale 0.35s var(--ease-out), box-shadow 0.2s; }
+  .colors button:hover::before { scale: 1.15; }
+  .colors button[aria-pressed="true"]::before { box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 20%, var(--paper)), 0 0 0 5.5px var(--ink); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, 52px); gap: 0.6rem; }
+  .icons button { width: 52px; height: 52px; border-radius: 17px; overflow: hidden; background: #fff; transition: translate 0.35s var(--ease-out); }
+  .icons button:hover { translate: 0 -4px; }
+  .icons button[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+  .icons img { width: 100%; height: 100%; } .is-classic { padding: 7px; }
+
+  .app-icon { position: absolute; right: -7%; bottom: 17%; width: 25%; aspect-ratio: 1; overflow: hidden; border-radius: 30%; background: #fff; box-shadow: 0 24px 50px -16px rgba(10, 10, 14, 0.55); }
+  .app-icon img { width: 100%; height: 100%; } .app-icon img[src$=".png"] { padding: 13%; }
+  @media (max-width: 1023px) { .app-icon { right: -8%; } }
+
+  .people { overflow: hidden; }
+  .p-bar { position: absolute; z-index: 3; inset: 0 0 auto; height: 27.2cqw; }
+  .p-title { position: absolute; left: 3.8cqw; top: 19.6cqw; display: flex; align-items: center; gap: 3.4cqw; height: 9.3cqw; border-radius: 999px; border: 0.2cqw solid transparent; translate: 0 -50%; transition: background 0.4s, padding 0.4s var(--ease-out), border-color 0.4s; }
+  .p-title i { display: grid; place-items: center; height: 6.4cqw; padding: 0 2.4cqw; border-radius: 999px; background: var(--ui-card); font-size: 3.3cqw; font-style: normal; font-weight: 500; transition: background 0.4s; }
+  .p-actions { position: absolute; right: 1.7cqw; top: 19.6cqw; display: flex; gap: 3.8cqw; translate: 0 -50%; }
+  .p-actions span { display: grid; place-items: center; width: 10.1cqw; height: 10.1cqw; border-radius: 50%; border: 0.2cqw solid transparent; transition: background 0.4s, opacity 0.3s; }
+  .p-find { opacity: 0; }
+  .p-search { position: absolute; z-index: 3; inset: 28.2cqw 3.8cqw auto; display: flex; align-items: center; gap: 2.6cqw; height: 11.1cqw; padding: 0 3.4cqw; border-radius: 999px; background: var(--ui-dock); box-shadow: inset 0 0 0 0.3cqw var(--ui-edge); font-size: 3.75cqw; transition: opacity 0.25s, translate 0.45s var(--ease-out); }
+  .p-list { position: absolute; inset: 42cqw 0 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.4cqw 3.8cqw 34cqw; transition: inset 0.45s var(--ease-out); }
+  .p-list h4 { padding: 0.7cqw 0 2cqw; font-size: 3.5cqw; font-weight: 500; line-height: 1.55; }
+  .p-list section { padding-bottom: 1cqw; }
+  .p-list p { display: flex; align-items: center; gap: 3.8cqw; height: 14.9cqw; margin-bottom: 0.45cqw; padding: 0 3.6cqw; background: var(--ui-card); letter-spacing: 0.03em; transition: background 0.4s; }
+  .p-list h4 + p { border-radius: 5.6cqw 5.6cqw 0 0; } .p-list p:last-child { border-radius: 0 0 5.6cqw 5.6cqw; } .p-list h4 + p:last-child { border-radius: 5.6cqw; }
+  .p-list img { width: 9.5cqw; height: 9.5cqw; border-radius: 50%; }
+
+  :is([data-style="minimal"], [data-style="retro"]) .p-search { opacity: 0; translate: 0 -8cqw; }
+  :is([data-style="minimal"], [data-style="retro"]) .p-find { opacity: 1; }
+  :is([data-style="minimal"], [data-style="retro"]) .p-list { inset: 27.2cqw 0 0; }
+  [data-style="minimal"] .p-title { padding: 0 2.7cqw; background: var(--ui-card); border-color: var(--ui-line); }
+  [data-style="minimal"] .p-title .ui-title { font-size: 4.6cqw; }
+  [data-style="minimal"] .p-title i { background: color-mix(in srgb, var(--ui-text) 16%, var(--ui-card)); }
+  [data-style="minimal"] .p-actions span { background: var(--ui-card); border-color: var(--ui-line); }
+  .p-bar::before { content: ""; position: absolute; inset: 0; background: var(--ui-seed); translate: 0 -101%; transition: translate 0.5s var(--ease-out), background 0.4s; }
+  [data-style="retro"] .p-bar::before { translate: 0 0; }
+  [data-style="retro"] :is(.p-title, .p-actions) { color: var(--ui-on-seed); }
+  [data-style="retro"] .p-title .ui-title { font-size: 5.6cqw; font-weight: 700; }
+  [data-style="retro"] .p-title i { background: color-mix(in srgb, var(--ui-on-seed) 24%, transparent); }
+  [data-style="retro"] .people :global(.ui-status) { color: var(--ui-on-seed); }
+</style>
+
+<script>
+  import { palette, schemes } from '../../scripts/accent';
+  import { reducedMotion } from '../../scripts/call-art';
+
+  const studio = document.querySelector<HTMLElement>('[data-studio]')!;
+  const all = (selector: string) => [...studio.querySelectorAll<HTMLElement>(selector)];
+  const press = (selector: string, chosen: HTMLElement) => { for (const item of all(selector)) item.setAttribute('aria-pressed', String(item === chosen)); };
+  const setAccent = (button: HTMLElement) => {
+    press('[data-accent]', button);
+    applyColors();
+  };
+  // The same roles the app derives from the accent, for the chosen theme.
+  function applyColors() {
+    const accent = studio.querySelector<HTMLElement>('[data-accent][aria-pressed="true"]')!.dataset.accent!;
+    const roles = palette(accent, schemes[studio.dataset.theme!]);
+    const values = { '--acc': accent, '--on-acc': roles.onSeed, '--ui-primary': roles.primary, '--ui-container': roles.container, '--ui-on-container': roles.onContainer, '--ui-seed': roles.seed, '--ui-on-seed': roles.onSeed };
+    const screen = studio.querySelector<HTMLElement>('.app-ui')!;
+    for (const [name, value] of Object.entries(values)) (name.startsWith('--ui') ? screen : studio).style.setProperty(name, value);
+  }
+  const setOption = (button: HTMLElement) => {
+    press(`[data-set="${button.dataset.set}"]`, button);
+    studio.setAttribute(`data-${button.dataset.set}`, button.dataset.value!);
+    applyColors();
+  };
+  const setIcon = (button: HTMLElement) => {
+    press('[data-icon]', button);
+    const icon = studio.querySelector<HTMLImageElement>('[data-app-icon]')!;
+    icon.src = button.dataset.icon!;
+    if (!reducedMotion()) icon.parentElement!.animate({ scale: [0.7, 1], rotate: ['-14deg', '0deg'] }, { duration: 550, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
+  };
+  setAccent(all('[data-accent]')[0]);
+  for (const button of all('[data-accent]')) button.addEventListener('click', () => setAccent(button));
+  for (const button of all('[data-set]')) button.addEventListener('click', () => setOption(button));
+  for (const button of all('[data-icon]')) button.addEventListener('click', () => setIcon(button));
+  studio.querySelector('[data-surprise]')!.addEventListener('click', () => {
+    const pick = (selector: string) => { const options = all(selector).filter((item) => item.getAttribute('aria-pressed') !== 'true'); return options[Math.floor(Math.random() * options.length)]; };
+    setAccent(pick('[data-accent]'));
+    setOption(pick('[data-set="style"]'));
+    setOption(pick('[data-set="theme"]'));
+    setIcon(pick('[data-icon]'));
+  });
+</script>

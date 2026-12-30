@@ -1,0 +1,227 @@
+---
+import Base from '../../layouts/Base.astro';
+import FinalCall from '../../components/FinalCall.astro';
+import Icon from '../../components/Icon.astro';
+import T from '../../components/T.astro';
+import Arcade from '../../components/home/Arcade.astro';
+import CallHero from '../../components/home/CallHero.astro';
+import CallersDemo from '../../components/home/CallersDemo.astro';
+import FavoritesDemo from '../../components/home/FavoritesDemo.astro';
+import DialerDemo from '../../components/home/DialerDemo.astro';
+import PrivacyLedger from '../../components/home/PrivacyLedger.astro';
+import SpamDemo from '../../components/home/SpamDemo.astro';
+import StyleStudio from '../../components/home/StyleStudio.astro';
+import ToolPicker from '../../components/home/ToolPicker.astro';
+import ToolShelf from '../../components/home/ToolShelf.astro';
+import { moduleBySlug } from '../../data/modules';
+import { playStoreUrl } from '../../data/play-store';
+import { latestReleaseUrl, obtainiumUrl, productFacts, sourceRepoUrl } from '../../data/site';
+import { langPaths, useT } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const t = useT(Astro.url);
+
+const base = import.meta.env.BASE_URL;
+const socialImg = base + 'assets/store/en/feature-graphic.jpg';
+const people = moduleBySlug('contacts');
+
+const installOptions = [
+  {
+    icon: 'play' as const,
+    title: { es: 'Google Play', en: 'Google Play' },
+    tag: { es: 'Recomendado', en: 'Recommended' },
+    desc: {
+      es: 'La forma más sencilla: instalación en un toque y actualizaciones automáticas.',
+      en: 'The easiest way: one-tap install and automatic updates.',
+    },
+    href: playStoreUrl('home_install_options'),
+    cta: { es: 'Abrir Google Play', en: 'Open Google Play' },
+  },
+  {
+    icon: 'github' as const,
+    title: { es: 'APK en GitHub', en: 'APK on GitHub' },
+    tag: { es: 'Sin Google', en: 'Google-free' },
+    desc: {
+      es: 'Cada versión publica un APK firmado de la edición community, compilado sin librerías de Google.',
+      en: 'Every release ships a signed community APK, built without Google libraries.',
+    },
+    href: latestReleaseUrl,
+    cta: { es: 'Ver la última versión', en: 'See the latest release' },
+  },
+  {
+    icon: 'refresh' as const,
+    title: { es: 'Obtainium', en: 'Obtainium' },
+    tag: { es: 'Actualizaciones', en: 'Updates' },
+    desc: {
+      es: 'Añade la URL del repositorio en Obtainium y recibe cada nueva versión de GitHub automáticamente.',
+      en: 'Add the repository URL to Obtainium and get every new GitHub release automatically.',
+    },
+    href: obtainiumUrl,
+    cta: { es: 'Conocer Obtainium', en: 'Get Obtainium' },
+  },
+];
+
+const videoFormats = [
+  { file: 'promo-vertical', width: 720, height: 1280, aspect: 'aspect-[9/16]', wrapper: 'mx-auto max-w-[360px] md:hidden' },
+  { file: 'promo', width: 1280, height: 720, aspect: 'aspect-video', wrapper: 'hidden md:block' },
+];
+
+const faqTeaser = [
+  {
+    q: { es: '¿Puede reemplazar mi app de teléfono?', en: 'Can it replace my phone app?' },
+    a: {
+      es: 'Sí. Tras instalarla, abre Estado del dispositivo en la app para conceder permisos y elegir Fun Phone como marcador predeterminado.',
+      en: 'Yes. After installing, open Device Status in the app to grant permissions and choose Fun Phone as your default dialer.',
+    },
+  },
+  {
+    q: { es: '¿Es gratis? ¿Tiene anuncios?', en: 'Is it free? Does it have ads?' },
+    a: {
+      es: 'Es gratis, sin anuncios, sin micropagos y sin SDKs de analítica.',
+      en: 'It is free, with no ads, no in-app purchases and no analytics SDKs.',
+    },
+  },
+  {
+    q: { es: '¿Play o GitHub?', en: 'Play or GitHub?' },
+    a: {
+      es: 'Ofrecen las mismas funciones. Play se actualiza solo; el APK de GitHub no lleva librerías de Google. Pueden convivir, pero no comparten datos.',
+      en: 'They offer the same features. Play updates itself; the GitHub APK has no Google libraries. They can live side by side but do not share data.',
+    },
+  },
+];
+---
+
+<Base
+  bleed
+  preloadSerifFont
+  title={t('Fun Phone: teléfono y contactos para Android, de código abierto', 'Fun Phone: open-source phone and contacts app for Android')}
+  description={t('Fun Phone es una app de teléfono y contactos para Android, privada y de código abierto: fondos de llamada, búsqueda T9, filtro de spam y herramientas opcionales. Sin anuncios ni analítica.', 'Fun Phone is a private, open-source phone and contacts app for Android, with call backgrounds, T9 search, a spam filter and optional tools. No ads or analytics.')}
+  ogImage={socialImg}
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "Fun Phone: Dialer & Contacts",
+    "operatingSystem": "Android 10+",
+    "applicationCategory": "CommunicationApplication",
+    "inLanguage": ["es", "en", "pt", "fr", "de"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.bookverse.contacts",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "isAccessibleForFree": true,
+    "codeRepository": sourceRepoUrl,
+    "sameAs": [sourceRepoUrl],
+    "author": { "@type": "Organization", "name": "Bookverse" },
+    "privacyPolicy": "https://moncada25.github.io/fun-phone-web/privacy/"
+  })}></script>
+
+  <CallHero />
+  <DialerDemo />
+  <CallersDemo />
+
+  <!-- Contacts: a real recording of the favorites fan -->
+  <section class="section scroll-mt-20 overflow-hidden" id="contacts" data-tint="rose">
+    <div class="container-editorial grid items-center gap-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-28">
+      <div class="people-phone order-2 mx-auto w-[min(82vw,22rem)] lg:order-1 lg:w-full"><FavoritesDemo /></div>
+      <div class="order-1 lg:order-2">
+        <h2 class="section-title reveal"><T es="Mantén presionada una cara y elige." en="Hold a face, then choose." /></h2>
+        <p class="lead reveal mt-6"><T es={people.intro.es} en={people.intro.en} /></p>
+        <dl class="mt-10 grid gap-x-12 sm:grid-cols-2">
+          {people.points.map((point) => (
+            <div class="reveal border-t border-ink/15 py-5">
+              <dt class="text-lg font-bold"><T es={point.title.es} en={point.title.en} /></dt>
+              <dd class="mt-1 leading-relaxed text-ink-muted"><T es={point.text.es} en={point.text.en} /></dd>
+            </div>
+          ))}
+        </dl>
+        <p class="reveal mt-4"><a class="text-link" href={t.url('features/contacts/')}><T es="Más sobre contactos" en="More about contacts" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <SpamDemo />
+  <StyleStudio />
+  <ToolShelf />
+  <ToolPicker />
+  <Arcade />
+
+  <section class="section scroll-mt-20" id="video">
+    <div class="container-editorial">
+      <h2 class="section-title reveal text-center"><T es="Toda la app en 30 segundos." en="The whole app in 30 seconds." /></h2>
+      {videoFormats.map((format) => (
+        <div class:list={['reveal mt-12 overflow-hidden rounded-[2rem] bg-black shadow-[0_40px_80px_-40px_rgba(10,10,14,0.6)]', format.wrapper]}>
+          <video
+            class={`block h-auto w-full ${format.aspect}`}
+            width={format.width}
+            height={format.height}
+            controls
+            playsinline
+            preload="none"
+            data-poster={`${base}assets/video/${format.file}-${t.lang}.webp`}
+            aria-label={t('Video de Fun Phone: un recorrido por la app', 'Fun Phone video: a tour of the app')}
+          >
+            <source src={`${base}assets/video/${format.file}-${t.lang}.mp4`} type="video/mp4" />
+          </video>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <PrivacyLedger />
+
+  <section class="section scroll-mt-20" id="install">
+    <div class="container-editorial grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-24">
+      <div>
+        <h2 class="section-title reveal"><T es="Instálala como prefieras." en="Install it your way." /></h2>
+        <p class="lead reveal mt-6"><T es={`Fun Phone es software libre con licencia ${productFacts.license}. Requiere ${productFacts.minimumAndroidLabel}.`} en={`Fun Phone is free software under ${productFacts.license}. It needs ${productFacts.minimumAndroidLabel}.`} /></p>
+        <p class="reveal mt-6 leading-relaxed text-ink-muted"><T es="¿Quieres ayudar? Reporta errores, traduce o envía un pull request." en="Want to help? Report bugs, translate or send a pull request." /> <a class="text-link text-ink" href={sourceRepoUrl} target="_blank" rel="noopener"><T es="Ver el repositorio" en="See the repository" /></a></p>
+      </div>
+      <ul class="border-t border-ink/15">
+        {installOptions.map((option) => (
+          <li class="reveal border-b border-ink/15">
+            <a href={option.href} target="_blank" rel="noopener" class="install-row group">
+              <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink text-paper transition-colors group-hover:bg-flame"><Icon name={option.icon} class="h-7 w-7" /></span>
+              <span class="min-w-0 flex-1">
+                <span class="flex flex-wrap items-baseline gap-x-3 text-2xl font-extrabold tracking-tight"><T es={option.title.es} en={option.title.en} /><span class="text-base font-semibold tracking-normal text-flame"><T es={option.tag.es} en={option.tag.en} /></span></span>
+                <span class="mt-1 block leading-relaxed text-ink-muted"><T es={option.desc.es} en={option.desc.en} /></span>
+              </span>
+              <Icon name="external" class="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section scroll-mt-20 bg-surface" id="faq">
+    <div class="container-editorial grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-24">
+      <div>
+        <h2 class="section-title reveal"><T es="Antes de instalar." en="Before you install." /></h2>
+        <p class="reveal mt-6"><a class="text-link" href={t.url('faq/')}><T es="Todas las preguntas" en="All questions" /></a></p>
+      </div>
+      <div class="border-t border-ink/15">
+        {faqTeaser.map((item, i) => (
+          <details class="faq reveal border-b border-ink/15" open={i === 0}>
+            <summary><span><T es={item.q.es} en={item.q.en} /></span><Icon name="plus" class="faq-icon h-6 w-6 shrink-0" /></summary>
+            <p class="max-w-2xl pb-6 leading-relaxed text-ink-muted"><T es={item.a.es} en={item.a.en} /></p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <FinalCall content="home_final_cta" />
+</Base>
+
+<script>
+  import { whenNear } from '../../scripts/dom';
+  // The poster waits until the video is close, so it never competes with the first screen.
+  for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-poster]')) whenNear(video, () => { video.poster = video.dataset.poster!; }, '600px');
+</script>
+
+<style>
+  .people-phone { position: relative; }
+  .people-phone::before { content: ""; position: absolute; inset: 8% -22%; border-radius: 48px; background: var(--tint); }
+  .install-row { display: flex; align-items: center; gap: 1.35rem; padding: 1.6rem 0; transition: padding 0.4s var(--ease-out); }
+  .install-row:hover { padding-inline: 0.75rem; }
+</style>

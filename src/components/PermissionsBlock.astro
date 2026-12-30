@@ -1,4 +1,5 @@
 ---
+import T from './T.astro';
 const groups = [
   {
     title: { es: 'Teléfono y llamadas', en: 'Phone & calls' },
@@ -46,15 +47,12 @@ const groups = [
     >
       <summary class="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
         <div class="flex items-center gap-4">
-          <span class="font-mono text-[0.65rem] font-bold text-ink-ghost">{(idx + 1).toString().padStart(2, '0')}</span>
           <div>
             <p class="text-sm font-semibold text-ink">
-              <span x-cloak x-show="lang==='es'">{group.title.es}</span>
-              <span x-cloak x-show="lang==='en'">{group.title.en}</span>
+              <T es={group.title.es} en={group.title.en} />
             </p>
             <p class="mt-0.5 text-xs text-ink-ghost">
-              <span x-cloak x-show="lang==='es'">{group.description.es}</span>
-              <span x-cloak x-show="lang==='en'">{group.description.en}</span>
+              <T es={group.description.es} en={group.description.en} />
             </p>
           </div>
         </div>
@@ -70,8 +68,7 @@ const groups = [
             <li class="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-3 text-sm">
               <code class="font-mono text-xs font-medium text-ink">{perm.name}</code>
               <span class="text-xs text-ink-muted">
-                <span x-cloak x-show="lang==='es'">{perm.purpose.es}</span>
-                <span x-cloak x-show="lang==='en'">{perm.purpose.en}</span>
+                <T es={perm.purpose.es} en={perm.purpose.en} />
               </span>
             </li>
           ))}

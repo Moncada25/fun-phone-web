@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { playStoreUrl } from '../data/play-store';
 import { latestReleaseUrl } from '../data/site';
+import T from './T.astro';
 
 export interface Props {
   /** utm_content value for the Play install referrer. */
@@ -23,8 +24,7 @@ const { content, inverted = false, class: className = '' } = Astro.props;
     <Icon name="play" class="h-6 w-6 shrink-0" />
     <span class="flex flex-col text-left">
       <span class="text-[0.68rem] font-medium opacity-80">
-        <span x-cloak x-show="lang==='es'">Disponible en</span>
-        <span x-cloak x-show="lang==='en'">Get it on</span>
+        <T es="Disponible en" en="Get it on" />
       </span>
       <span class="text-[1.05rem] font-bold tracking-tight">Google Play</span>
     </span>
@@ -38,8 +38,7 @@ const { content, inverted = false, class: className = '' } = Astro.props;
     <Icon name="github" class="h-6 w-6 shrink-0" />
     <span class="flex flex-col text-left">
       <span class="text-[0.68rem] font-medium opacity-80">
-        <span x-cloak x-show="lang==='es'">APK sin Google</span>
-        <span x-cloak x-show="lang==='en'">Google-free APK</span>
+        <T es="APK sin Google" en="Google-free APK" />
       </span>
       <span class="text-[1.05rem] font-bold tracking-tight">GitHub</span>
     </span>

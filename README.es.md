@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>El código de <a href="https://moncada25.github.io/fun-phone-web/">moncada25.github.io/fun-phone-web</a>, el sitio oficial de Fun Phone.</b><br>
-  Una página rápida, bilingüe y privada para el marcador de código abierto para Android.
+  Una página rápida, privada y en cinco idiomas para el marcador de código abierto para Android.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <a href="https://moncada25.github.io/fun-phone-web/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/site-es-dark.jpg">
-      <img src="docs/media/site-es-light.jpg" width="880" alt="Portada del sitio de Fun Phone, con las pantallas del marcador y de favoritos junto al titular">
+      <img src="docs/media/site-es-light.jpg" width="880" alt="Portada del sitio de Fun Phone, con una llamada entrante en vivo junto al titular">
     </picture>
   </a>
 </p>
@@ -65,21 +65,22 @@ sitio web.
 
 | Página | Archivo | Contenido |
 | --- | --- | --- |
-| [Inicio](https://moncada25.github.io/fun-phone-web/) | `src/pages/index.astro` | Presentación, el video de 38 segundos, funciones, estilos, galería, privacidad y opciones de instalación |
-| [Funciones](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/features/index.astro` | Catálogo completo de funciones |
-| [Preguntas](https://moncada25.github.io/fun-phone-web/faq/) | `src/pages/faq/index.astro` | Preguntas frecuentes |
-| [Privacidad](https://moncada25.github.io/fun-phone-web/privacy/) | `src/pages/privacy/index.astro` | Política de privacidad, flujos de datos y permisos |
+| [Inicio](https://moncada25.github.io/fun-phone-web/) | `src/pages/[...lang]/index.astro` | Un recorrido interactivo: llamada entrante en vivo, marcador T9, tonos, reglas de spam, estudio de estilos, herramientas, un 2048 jugable, video, privacidad y opciones de instalación |
+| [Funciones](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/[...lang]/features/index.astro` | Todos los módulos, con buscador, y la galería |
+| Páginas de módulo (`/features/<slug>/`) | `src/pages/[...lang]/features/[slug].astro` | Una página para cada uno de los 18 módulos de la app |
+| [Preguntas](https://moncada25.github.io/fun-phone-web/faq/) | `src/pages/[...lang]/faq/index.astro` | Preguntas frecuentes |
+| [Privacidad](https://moncada25.github.io/fun-phone-web/privacy/) | `src/pages/[...lang]/privacy/index.astro` | Política de privacidad, flujos de datos y permisos |
 
 Qué hace el sitio:
 
 - **Privado, como la app.** Sin analítica, rastreadores, cookies ni peticiones a terceros. El sitio
   sirve sus propias fuentes, scripts e imágenes. Tu elección de idioma y tema se queda en el
   `localStorage` de tu navegador.
-- **Bilingüe.** Todas las páginas están en español e inglés. Sigue el idioma de tu navegador, y el
-  menú tiene un selector.
+- **Cinco idiomas, como la app.** Inglés, español, portugués, francés y alemán, cada uno con su propia
+  URL. La primera visita sigue el idioma de tu navegador, y el menú permite cambiarlo.
 - **Claro y oscuro.** Sigue el tema del sistema, y puedes cambiarlo a mano.
-- **Funciona sin conexión.** Un service worker de Workbox guarda las páginas y las imágenes, así
-  que puedes instalar el sitio como PWA. Los videos del promo no se guardan y solo se descargan
+- **Funciona sin conexión.** Un service worker de Workbox guarda las páginas principales y las
+  imágenes, y conserva las demás a medida que las visitas, así que puedes instalar el sitio como PWA. Los videos del promo no se guardan y solo se descargan
   cuando pulsas reproducir.
 - **Rápido y accesible.** El CI rechaza el pull request o detiene el despliegue si una página baja de 90 en rendimiento o
   buenas prácticas de Lighthouse, o de 95 en accesibilidad o SEO. Hace lo mismo si una página
@@ -91,7 +92,7 @@ Qué hace el sitio:
 
 - [Astro 7](https://astro.build) con salida estática, servido bajo la ruta base `/fun-phone-web/`.
 - [Tailwind CSS 4](https://tailwindcss.com) con tokens CSS-first en `src/styles/global.css`.
-- [Alpine.js](https://alpinejs.dev), empaquetado localmente, para el idioma, el tema, la galería y la
+- [Alpine.js](https://alpinejs.dev), empaquetado localmente, para el tema, la galería y la
   navegación móvil.
 - [Workbox](https://developer.chrome.com/docs/workbox) para el service worker y `@astrojs/sitemap`
   para el sitemap.
@@ -116,11 +117,12 @@ El servidor de desarrollo muestra una URL local como `http://localhost:4321/fun-
 | `npm run check` | Comprobaciones de Astro y TypeScript. |
 | `npm run build` | Build estático en `dist/` más el service worker. |
 | `npm run preview` | Sirve `dist/` en local. |
-| `npm run check:discovery` | URLs canónicas, metadatos sociales y el referrer de instalación de Google Play. |
+| `npm run check:discovery` | URLs canónicas y `hreflang` en cinco idiomas, metadatos sociales y el referrer de instalación de Google Play. |
 | `npm run check:pwa` | Manifest, iconos y precarga sin conexión. |
-| `npm run check:lighthouse` | Presupuestos de Lighthouse y Web Vitals de las cuatro páginas. |
+| `npm run check:lighthouse` | Presupuestos de Lighthouse y Web Vitals de las páginas principales, en inglés, español y alemán. |
 | `npm run check:security` | `npm audit` de avisos de gravedad alta. |
 | `npm run render:store` | Genera las imágenes de Google Play a partir de las capturas de la app. |
+| `npm run import:app-assets` | Importa capturas, iconos, tonos y grabaciones del repositorio de la app (necesita ffmpeg). |
 
 ## Estructura del proyecto
 
@@ -130,8 +132,11 @@ fun-phone-web/
 │   ├── pages/        # una carpeta por ruta; las URLs terminan en barra
 │   ├── layouts/      # Base.astro: metadatos, tema, idioma y service worker
 │   ├── components/   # navegación, footer, botones de instalación, galería y bloques compartidos
-│   ├── data/         # textos del producto (funciones, preguntas), datos y enlaces de Google Play
-│   └── styles/       # global.css (entrada de Tailwind y tokens de diseño) y fuentes
+│   ├── data/         # textos del producto (módulos, preguntas), datos y enlaces de Google Play
+│   ├── i18n/         # textos en portugués, francés y alemán, y las rutas por idioma
+│   ├── scripts/      # código del navegador que comparten las demos
+│   ├── assets/       # fuentes recortadas
+│   └── styles/       # global.css (entrada de Tailwind y tokens de diseño), app-ui.css (las pantallas de la app) y fuentes
 ├── public/
 │   ├── assets/       # logo, capturas de la tienda y videos del promo
 │   └── licenses/     # licencias de las fuentes
@@ -159,10 +164,11 @@ comandos en local antes de abrir un pull request.
 Son bienvenidas las correcciones, las mejoras de redacción, las traducciones y los avisos de
 accesibilidad.
 
-- Escribe cada texto visible en español y en inglés ([AGENTS.md](AGENTS.md) muestra el patrón).
+- Escribe cada texto visible en español y en inglés junto al marcado, y añade sus versiones en
+  portugués, francés y alemán en `src/i18n/` ([AGENTS.md](AGENTS.md) muestra el patrón). El build dice cuál falta.
 - Comprueba cada afirmación sobre la app en su repositorio antes de cambiarla.
 - Usa los tokens de color de `src/styles/global.css` y construye los enlaces internos con
-  `import.meta.env.BASE_URL`.
+  `t.url()`, que añade la ruta base y el idioma.
 - Para cambios visuales, incluye capturas de antes y después en modo claro y oscuro.
 - [AGENTS.md](AGENTS.md) tiene la guía completa. El
   [CONTRIBUTING.md](https://github.com/Moncada25/fun-phone/blob/main/CONTRIBUTING.md) y el

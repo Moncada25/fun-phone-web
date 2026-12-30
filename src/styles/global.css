@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./fonts.css";
+@import "./app-ui.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -18,6 +19,12 @@
   --tracking-tightest: -0.05em;
 }
 
+/* Each module has a tint, taken from its slide in the store campaign. `data-tint` sets it. */
+@theme inline {
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+}
+
 @layer base {
   :root {
     --paper: #F3F3F4;
@@ -29,7 +36,29 @@
     --ink-ghost: #626269;
     --flame: #B93815;
     --surface: #FFFFFF;
+    --tint: #ECE8E1;
+    --tint-ink: #8F4023;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.2, 1);
   }
+
+  [data-tint="sky"] { --tint: #DDE6F0; --tint-ink: #2C5F96; }
+  [data-tint="lilac"] { --tint: #E7E3EE; --tint-ink: #6548A8; }
+  [data-tint="sand"] { --tint: #ECE8E1; --tint-ink: #8F4023; }
+  [data-tint="rose"] { --tint: #F0E4E2; --tint-ink: #A03855; }
+  [data-tint="mint"] { --tint: #DFEAE6; --tint-ink: #1F6B60; }
+  [data-tint="honey"] { --tint: #F2E8D0; --tint-ink: #7E570A; }
+  [data-tint="peach"] { --tint: #F4E8D8; --tint-ink: #9C4712; }
+  [data-tint="forest"] { --tint: #DCE5DD; --tint-ink: #2D6338; }
+
+  .dark [data-tint="sky"] { --tint: #141E2A; --tint-ink: #93BCEB; }
+  .dark [data-tint="lilac"] { --tint: #1E1A2B; --tint-ink: #BBA5F2; }
+  .dark [data-tint="sand"] { --tint: #231F1A; --tint-ink: #E8A184; }
+  .dark [data-tint="rose"] { --tint: #281A1D; --tint-ink: #F0A0B5; }
+  .dark [data-tint="mint"] { --tint: #14231F; --tint-ink: #85CDBF; }
+  .dark [data-tint="honey"] { --tint: #262013; --tint-ink: #E7BE66; }
+  .dark [data-tint="peach"] { --tint: #281D13; --tint-ink: #F0AD7C; }
+  .dark [data-tint="forest"] { --tint: #18211A; --tint-ink: #9CC9A3; }
 
   html {
     -webkit-font-smoothing: antialiased;
@@ -63,27 +92,20 @@
     color: var(--paper);
   }
 
-  [data-lang] [data-lang-show]:not([data-lang-show="current"]) {
-    display: none;
-  }
-
   .font-display {
     font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
     font-optical-sizing: auto;
-    font-variation-settings: "opsz" 28, "wdth" 100;
   }
 
   .font-display-tight {
     font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
     font-optical-sizing: auto;
-    font-variation-settings: "opsz" 14, "wdth" 95;
     letter-spacing: -0.04em;
   }
 
   .font-display-condensed {
-    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    font-family: "Bricolage Grotesque Headline", "Bricolage Grotesque Variable", system-ui, sans-serif;
     font-optical-sizing: auto;
-    font-variation-settings: "opsz" 14, "wdth" 80;
     letter-spacing: -0.03em;
   }
 
@@ -152,13 +174,12 @@
   }
 
   .section-title {
-    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
-    font-variation-settings: "opsz" 14, "wdth" 85;
+    font-family: "Bricolage Grotesque Headline", "Bricolage Grotesque Variable", system-ui, sans-serif;
     font-weight: 800;
     letter-spacing: -0.035em;
-    line-height: 1;
+    line-height: 0.98;
     text-wrap: balance;
-    font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+    font-size: clamp(2.35rem, 5.6vw, 4.75rem);
   }
 
   .card {
@@ -241,7 +262,111 @@
   }
 
   .reveal.reveal-pending.in {
-    animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation: rise 0.9s var(--ease-out) var(--reveal-delay, 0ms) forwards;
+  }
+
+  .lead {
+    max-width: 38rem;
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+    color: var(--ink-muted);
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
+    transition: text-underline-offset 0.25s var(--ease-out), color 0.25s;
+  }
+
+  .text-link:hover {
+    text-underline-offset: 0.5em;
+  }
+
+  /* A device drawn at any size: its inner measures follow the screen width (cqw). */
+  .device {
+    position: relative;
+    aspect-ratio: 720 / 1607;
+    container-type: inline-size;
+    border-radius: 13% / 5.8%;
+    padding: 2.1%;
+    background: #0B0B0E;
+    box-shadow:
+      0 0 0 1.5px #3A3A42 inset,
+      0 50px 90px -40px rgba(10, 10, 14, 0.6),
+      0 18px 36px -18px rgba(10, 10, 14, 0.35);
+  }
+
+  .device-screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 11.4% / 5%;
+    isolation: isolate;
+    background: #000;
+  }
+
+  .device-screen > img,
+  .device-screen > video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Questions that open in place. */
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.4rem 0; font-size: 1.25rem; font-weight: 700; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq .faq-icon { transition: rotate 0.4s var(--ease-out); }
+  .faq[open] .faq-icon { rotate: 45deg; }
+  @supports (interpolate-size: allow-keywords) {
+    .faq { interpolate-size: allow-keywords; }
+    .faq::details-content { height: 0; overflow: clip; transition: height 0.4s var(--ease-out), content-visibility 0.4s allow-discrete; }
+    .faq[open]::details-content { height: auto; }
+  }
+
+  /* A switch that looks like the app's. Pair it with role="switch" and aria-checked. */
+  .switch {
+    position: relative;
+    flex: none;
+    width: 3.25rem;
+    min-width: 3.25rem;
+    height: 2rem;
+    min-height: 2rem;
+    border-radius: 999px;
+    border: 2px solid var(--ink-ghost);
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    left: 0.35rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--ink-ghost);
+    translate: 0 -50%;
+    transition: translate 0.35s var(--ease-out), scale 0.35s var(--ease-out), background 0.25s;
+  }
+
+  [aria-checked="true"] > .switch,
+  .switch[aria-checked="true"] {
+    background: var(--tint-ink);
+    border-color: var(--tint-ink);
+  }
+
+  [aria-checked="true"] > .switch::after,
+  .switch[aria-checked="true"]::after {
+    translate: 1.05rem -50%;
+    scale: 1.35;
+    background: var(--tint);
   }
 
   .chip {
@@ -483,9 +608,29 @@
 
 [x-cloak] { display: none !important; }
 
-html[data-lang="es"] [x-cloak][x-show="lang==='es'"],
-html[data-lang="en"] [x-cloak][x-show="lang==='en'"] {
-  display: revert !important;
+/* Moving between pages: the bar stays, the content crossfades and a module's phone travels to its page. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 10; }
+.module-media { view-transition-name: module-media; }
+::view-transition-group(module-media) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+::view-transition-old(root) { animation: page-out 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: page-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Theme change: the new theme opens in a circle (see Navbar.astro), so the default fades must not run. */
+.theme-swap::view-transition-old(root), .theme-swap::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-swap .site-header { view-transition-name: none; }
+
+/* Phones drift against the scroll where the browser can link both. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drift { animation: drift linear both; animation-timeline: view(); }
+    .drift-slow { animation: drift-slow linear both; animation-timeline: view(); }
+    @keyframes drift { from { translate: 0 9%; } to { translate: 0 -9%; } }
+    @keyframes drift-slow { from { translate: 0 4%; } to { translate: 0 -4%; } }
+  }
 }
 
 /* Keep essential content visible when scripting or optional storage is unavailable. */
@@ -498,4 +643,5 @@ dialog:not([open]) { display: none; }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal, .reveal.reveal-pending { opacity: 1; transform: none; }
+  @view-transition { navigation: none; }
 }

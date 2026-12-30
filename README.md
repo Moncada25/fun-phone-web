@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>The source of <a href="https://moncada25.github.io/fun-phone-web/">moncada25.github.io/fun-phone-web</a>, the official site of Fun Phone.</b><br>
-  A fast, bilingual and private landing page for the open source Android dialer.
+  A fast, private landing page in five languages for the open source Android dialer.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <a href="https://moncada25.github.io/fun-phone-web/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/site-en-dark.jpg">
-      <img src="docs/media/site-en-light.jpg" width="880" alt="The Fun Phone website home page, with the dialer and favorites screens next to the headline">
+      <img src="docs/media/site-en-light.jpg" width="880" alt="The Fun Phone website home page, with a live incoming call next to the headline">
     </picture>
   </a>
 </p>
@@ -64,21 +64,22 @@ This repository holds only the website.
 
 | Page | Source | Contents |
 | --- | --- | --- |
-| [Home](https://moncada25.github.io/fun-phone-web/) | `src/pages/index.astro` | Introduction, the 38-second promo video, features, styles, gallery, privacy and install options |
-| [Features](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/features/index.astro` | The full feature catalog |
-| [FAQ](https://moncada25.github.io/fun-phone-web/faq/) | `src/pages/faq/index.astro` | Frequently asked questions |
-| [Privacy](https://moncada25.github.io/fun-phone-web/privacy/) | `src/pages/privacy/index.astro` | Privacy policy, data flows and permissions |
+| [Home](https://moncada25.github.io/fun-phone-web/) | `src/pages/[...lang]/index.astro` | An interactive tour: a live incoming call, T9 dialer, ringtones, spam rules, style studio, tools, a playable 2048, video, privacy and install options |
+| [Features](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/[...lang]/features/index.astro` | Every module, with search, and the gallery |
+| Module pages (`/features/<slug>/`) | `src/pages/[...lang]/features/[slug].astro` | One page for each of the 18 app modules |
+| [FAQ](https://moncada25.github.io/fun-phone-web/faq/) | `src/pages/[...lang]/faq/index.astro` | Frequently asked questions |
+| [Privacy](https://moncada25.github.io/fun-phone-web/privacy/) | `src/pages/[...lang]/privacy/index.astro` | Privacy policy, data flows and permissions |
 
 What the site does:
 
 - **Private, like the app.** No analytics, trackers, cookies or third-party requests. This site
   serves its own fonts, scripts and images. Your language and theme choices stay in your
   browser's `localStorage`.
-- **Bilingual.** Every page is in Spanish and English. It follows your browser's language, and the
-  menu has a toggle.
+- **Five languages, like the app.** English, Spanish, Portuguese, French and German, each with its own
+  URL. The first visit follows your browser's language, and the menu lets you change it.
 - **Light and dark.** It follows the system theme, and you can switch it by hand.
-- **Works offline.** A Workbox service worker precaches the pages and images, so you can install
-  the site as a PWA. The promo videos are not precached and download only when you press play.
+- **Works offline.** A Workbox service worker precaches the main pages and images and keeps the
+  others as you visit them, so you can install the site as a PWA. The promo videos are not precached and download only when you press play.
 - **Fast and accessible.** CI fails the pull request or stops the deploy if a page scores below 90 in Lighthouse
   performance or best practices, or below 95 in accessibility or SEO. It does the same if a page
   goes over the Web Vitals budgets: LCP 2.5 s, CLS 0.1 and TBT 200 ms.
@@ -89,7 +90,7 @@ What the site does:
 
 - [Astro 7](https://astro.build) with static output, served under the `/fun-phone-web/` base path.
 - [Tailwind CSS 4](https://tailwindcss.com) with CSS-first tokens in `src/styles/global.css`.
-- [Alpine.js](https://alpinejs.dev), bundled locally, for language, theme, the gallery and mobile navigation.
+- [Alpine.js](https://alpinejs.dev), bundled locally, for the menu, theme and gallery.
 - [Workbox](https://developer.chrome.com/docs/workbox) for the service worker and
   `@astrojs/sitemap` for the sitemap.
 - Self-hosted WOFF2 fonts: Bricolage Grotesque, Instrument Serif and JetBrains Mono.
@@ -113,11 +114,12 @@ The dev server prints a local URL such as `http://localhost:4321/fun-phone-web/`
 | `npm run check` | Astro and TypeScript checks. |
 | `npm run build` | Static build in `dist/` plus the service worker. |
 | `npm run preview` | Serves `dist/` locally. |
-| `npm run check:discovery` | Canonical URLs, social metadata and the Google Play install referrer. |
+| `npm run check:discovery` | Canonical and `hreflang` URLs in five languages, social metadata and the Google Play install referrer. |
 | `npm run check:pwa` | Manifest, icons and offline precache. |
-| `npm run check:lighthouse` | Lighthouse and Web Vitals budgets for the four pages. |
+| `npm run check:lighthouse` | Lighthouse and Web Vitals budgets for the main pages, in English, Spanish and German. |
 | `npm run check:security` | `npm audit` for high-severity advisories. |
 | `npm run render:store` | Renders the Google Play images from the app screenshots. |
+| `npm run import:app-assets` | Imports captures, icons, ringtones and recordings from the app repository (needs ffmpeg). |
 
 ## Project structure
 
@@ -127,8 +129,11 @@ fun-phone-web/
 │   ├── pages/        # one folder per route; URLs end with a slash
 │   ├── layouts/      # Base.astro: metadata, theme, language and the service worker
 │   ├── components/   # navigation, footer, install buttons, gallery and shared blocks
-│   ├── data/         # product copy (features, FAQ), facts and Google Play links
-│   └── styles/       # global.css (Tailwind entry point and design tokens) and fonts
+│   ├── data/         # product copy (modules, FAQ), facts and Google Play links
+│   ├── i18n/         # Portuguese, French and German texts, and the helpers for localized routes
+│   ├── scripts/      # browser code shared by the demos
+│   ├── assets/       # font subsets
+│   └── styles/       # global.css (Tailwind entry point and design tokens), app-ui.css (the app's screens) and fonts
 ├── public/
 │   ├── assets/       # logo, store screenshots and the promo videos
 │   └── licenses/     # font licenses
@@ -155,10 +160,11 @@ locally before you open a pull request.
 
 Fixes, better wording, translations and accessibility reports are welcome.
 
-- Write every visible string in Spanish and English ([AGENTS.md](AGENTS.md) shows the pattern).
+- Write every visible string in Spanish and English next to the markup, and add its Portuguese, French
+  and German versions to `src/i18n/` ([AGENTS.md](AGENTS.md) shows the pattern). The build names any that is missing.
 - Check every product claim against the app repository before you change it.
 - Use the color tokens in `src/styles/global.css`, and build internal links with
-  `import.meta.env.BASE_URL`.
+  `t.url()`, which adds the base path and the language.
 - For visual changes, include before and after screenshots in light and dark mode.
 - [AGENTS.md](AGENTS.md) has the full contributor guide. The app's
   [CONTRIBUTING.md](https://github.com/Moncada25/fun-phone/blob/main/CONTRIBUTING.md) and

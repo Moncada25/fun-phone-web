@@ -1,0 +1,95 @@
+---
+import Icon from '../Icon.astro';
+import T from '../T.astro';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+export interface Props { onModulePage?: boolean }
+const { onModulePage = false } = Astro.props;
+const rules = [
+  { id: 'blocked', on: true, es: 'Bloqueados en cualquier formato', en: 'Blocked numbers in any format' },
+  { id: 'hidden', on: true, es: 'Números ocultos', en: 'Hidden numbers' },
+  { id: 'spoofed', on: false, es: 'Números suplantados', en: 'Spoofed numbers' },
+  { id: 'neighbor', on: false, es: 'Números parecidos al tuyo', en: 'Numbers that look like yours' },
+  { id: 'unknown', on: false, es: 'Números que no están en contactos', en: 'Numbers not in contacts' },
+];
+const calls = [
+  { who: { es: 'Emma Wilson', en: 'Emma Wilson' }, why: { es: 'En tus contactos', en: 'In your contacts' }, tags: '' },
+  { who: { es: 'Número oculto', en: 'Hidden number' }, why: { es: 'No muestra quién es', en: 'Won’t show who it is' }, tags: 'hidden' },
+  { who: { es: '+57 601 555 0142', en: '+57 601 555 0142' }, why: { es: 'Bloqueaste 601 555 0142', en: 'You blocked 601 555 0142' }, tags: 'blocked unknown' },
+  { who: { es: '+1 555 010 7781', en: '+1 555 010 7781' }, why: { es: 'Tu operador no lo pudo verificar', en: 'Your carrier couldn’t verify it' }, tags: 'spoofed unknown' },
+  { who: { es: 'Leo Martín', en: 'Leo Martín' }, why: { es: 'En tus contactos', en: 'In your contacts' }, tags: '' },
+  { who: { es: '+1 555 010 2039', en: '+1 555 010 2039' }, why: { es: 'Casi idéntico a tu número', en: 'Almost identical to your number' }, tags: 'neighbor unknown' },
+  { who: { es: '+34 910 555 018', en: '+34 910 555 018' }, why: { es: 'No está en tus contactos', en: 'Not in your contacts' }, tags: 'unknown' },
+];
+---
+
+<section class="section scroll-mt-20 bg-tint" id="spam" data-tint="mint" data-spam>
+  <div class="container-editorial grid gap-12 lg:grid-cols-2 lg:gap-20">
+    <div>
+      <h2 class="section-title reveal"><T es="Tú pones las reglas. El teléfono hace silencio." en="You set the rules. The phone stays quiet." /></h2>
+      <p class="lead reveal mt-6"><T es="El filtro revisa cada llamada antes de que suene, sin consultar ningún número en internet. Mueve los interruptores y mira quién pasa." en="The filter checks each call before it rings, and never looks a number up online. Flip the switches and see who gets through." /></p>
+      <ul class="reveal mt-8 border-t border-ink/15">
+        {rules.map((rule) => (
+          <li class="border-b border-ink/15">
+            <button type="button" role="switch" aria-checked={rule.on ? 'true' : 'false'} data-rule={rule.id} class="flex min-h-[3.75rem] w-full items-center justify-between gap-4 text-left text-[1.05rem] font-semibold">
+              <span><T es={rule.es} en={rule.en} /></span><span class="switch" aria-hidden="true"></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!onModulePage && <p class="reveal mt-6"><a class="text-link" href={t.url('features/spam-filter/')}><T es="Reglas y excepciones" en="Rules and exceptions" /></a></p>}
+    </div>
+
+    <div class="reveal lg:pt-3">
+      <p class="mb-4 flex items-baseline gap-3" aria-live="polite">
+        <span class="font-display-condensed text-6xl font-extrabold leading-none tabular-nums" data-count></span>
+        <span class="text-lg font-semibold"><T es="de 7 llamadas suenan" en="of 7 calls ring" /></span>
+      </p>
+      <ul class="grid gap-2">
+        {calls.map((call) => (
+          <li class="incoming" data-tags={call.tags}>
+            <span class="incoming-icon"><Icon name="handset" class="yes h-5 w-5" /><Icon name="hangup" class="no h-5 w-5" /></span>
+            <span class="min-w-0 flex-1">
+              <b class="who"><T es={call.who.es} en={call.who.en} /></b>
+              <span class="block text-[0.95rem] text-ink-muted"><T es={call.why.es} en={call.why.en} /></span>
+            </span>
+            <span class="verdict">
+              <span class="yes"><T es="Suena" en="Rings" /></span><span class="no"><T es="Bloqueada" en="Blocked" /></span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .incoming { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.1rem 0.7rem 0.8rem; border-radius: 22px; background: var(--surface); transition: background 0.4s, margin 0.5s var(--ease-out); }
+  .incoming-icon { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #23803A; color: #fff; transition: background 0.4s, rotate 0.5s var(--ease-out); }
+  .who { position: relative; line-height: 1.3; background: linear-gradient(currentColor, currentColor) 0 55% / 0 2px no-repeat; transition: background-size 0.45s var(--ease-out); }
+  .verdict { font-weight: 700; color: var(--tint-ink); }
+  .incoming :global(.no) { display: none; }
+  .incoming.is-blocked { background: transparent; margin-inline: 1.25rem -0.25rem; }
+  .incoming.is-blocked .who { background-size: 100% 2px; }
+  .incoming.is-blocked .incoming-icon { background: color-mix(in srgb, var(--ink) 16%, transparent); color: var(--ink); }
+  .incoming.is-blocked .verdict { color: var(--ink-muted); }
+  .incoming.is-blocked :global(.no) { display: block; }
+  .incoming.is-blocked :global(.yes) { display: none; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-spam]')!;
+  const rules = [...root.querySelectorAll<HTMLElement>('[data-rule]')];
+  const calls = [...root.querySelectorAll<HTMLElement>('[data-tags]')];
+  const update = () => {
+    const active = rules.filter((rule) => rule.getAttribute('aria-checked') === 'true').map((rule) => rule.dataset.rule!);
+    for (const call of calls) call.classList.toggle('is-blocked', active.some((rule) => call.dataset.tags!.split(' ').includes(rule)));
+    root.querySelector('[data-count]')!.textContent = String(calls.filter((call) => !call.classList.contains('is-blocked')).length);
+  };
+  for (const rule of rules) rule.addEventListener('click', () => {
+    rule.setAttribute('aria-checked', String(rule.getAttribute('aria-checked') !== 'true'));
+    update();
+  });
+  update();
+</script>

@@ -1,0 +1,176 @@
+---
+// The Favorites tab: press and hold a face and the actions fan out around the finger, as in ActionFanOverlay.kt.
+import MaterialIcon from '../MaterialIcon.astro';
+import T from '../T.astro';
+import StatusBar from '../app/StatusBar.astro';
+import TabBar from '../app/TabBar.astro';
+import { contacts } from '../../data/calls';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+const base = import.meta.env.BASE_URL;
+const faces = ['alex', 'daniel', 'emma', 'leo', 'marco', 'sofia'];
+const favorites = contacts.filter((contact) => faces.includes(contact.photo)).sort((a, b) => a.name.localeCompare(b.name));
+const actions = [
+  { id: 'call', icon: 'callFilled', name: t('Llamar', 'Call'), done: t('Llamando a {name}…', 'Calling {name}…') },
+  { id: 'text', icon: 'message', name: t('Mensaje', 'Text'), done: t('Mensaje nuevo para {name}', 'New text to {name}') },
+  { id: 'whatsapp', icon: 'whatsapp', name: 'WhatsApp', done: t('Chat de WhatsApp con {name}', 'WhatsApp chat with {name}') },
+  { id: 'remove', icon: 'heartOff', name: t('Quitar', 'Remove'), done: t('{name} ya no está en favoritos', '{name} is no longer a favorite') },
+] as const;
+---
+
+<div class="device">
+  <div class="device-screen app-ui f-screen" data-scheme="amoled" style="--ui-primary: #F3A6BB" data-favorites>
+    <StatusBar />
+    <div class="f-bar"><p class="ui-title"><T es="Favoritos" en="Favorites" /></p><p aria-hidden="true"><MaterialIcon name="display" /><MaterialIcon name="groupAdd" /></p></div>
+    <div class="f-grid">
+      {favorites.map((person) => (
+        <button type="button" data-face={person.name} aria-label={`${person.name}. ${t('Mantén presionado para ver las acciones', 'Press and hold for actions')}`}>
+          <img src={`${base}assets/app/contacts/${person.photo}.webp`} width="240" height="240" alt="" loading="lazy" draggable="false" /><b>{person.name}</b>
+        </button>
+      ))}
+    </div>
+    <div class="f-fan" data-fan inert>
+      <span class="f-label" data-label aria-hidden="true"></span>
+      {actions.map((action) => <button type="button" data-action={action.id} data-name={action.name} data-done={action.done} aria-label={action.name}><MaterialIcon name={action.icon} /></button>)}
+    </div>
+    <p class="f-snack" data-snack><span role="status"></span><button type="button" data-undo hidden><T es="Deshacer" en="Undo" /></button></p>
+    <TabBar active={0} />
+    <span class="ui-pill" aria-hidden="true"></span>
+  </div>
+</div>
+
+<style>
+  .f-screen { color: rgba(255, 255, 255, 0.92); -webkit-touch-callout: none; }
+  .f-bar { position: absolute; inset: 13.9cqw 3.8cqw auto; display: flex; align-items: center; justify-content: space-between; height: 11.4cqw; }
+  .f-bar p:last-child { display: flex; gap: 5.6cqw; }
+  .f-grid { position: absolute; inset: 29.9cqw 2.8cqw auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2.8cqw; }
+  .f-grid button { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 6.3cqw; touch-action: pan-y; transition: opacity 0.25s, scale 0.35s var(--ease-out), filter 0.25s; }
+  .f-grid button::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.62)); }
+  .f-grid img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .f-grid b { position: absolute; z-index: 1; left: 2.8cqw; bottom: 3.2cqw; font-size: 3.75cqw; font-weight: 700; color: #fff; }
+  .f-grid button:active { scale: 0.97; }
+  [data-open] .f-grid button { opacity: 0.28; } [data-open] .f-grid button.is-held { opacity: 1; scale: 1.03; }
+  .f-grid button.is-gone { opacity: 0; scale: 0.8; pointer-events: none; }
+  .f-fan { position: absolute; z-index: 5; left: var(--x, 50cqw); top: var(--y, 100cqw); width: 0; height: 0; }
+  .f-fan button { position: absolute; left: -6.6cqw; top: -6.6cqw; display: grid; place-items: center; width: 13.2cqw; height: 13.2cqw; border-radius: 50%; background: #2C2C2E; box-shadow: 0 1cqw 4cqw rgba(0, 0, 0, 0.5); opacity: 0; scale: 0.4; visibility: hidden; transition: translate 0.32s cubic-bezier(0.2, 1.3, 0.4, 1), scale 0.32s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.2s, background 0.15s, visibility 0s 0.3s; }
+  [data-open] .f-fan button { opacity: 1; scale: 1; visibility: visible; translate: var(--dx) var(--dy); transition-delay: 0s; }
+  [data-open] .f-fan button.is-hot { background: var(--ui-primary); color: #1B0B10; scale: 1.18; }
+  .f-label { position: absolute; left: var(--lx, 0); top: var(--ly, -38cqw); padding: 1.6cqw 3.8cqw; border-radius: 999px; background: #ECECEE; color: #161618; font-size: 3.2cqw; font-weight: 600; white-space: nowrap; translate: -50% 0; opacity: 0; transition: opacity 0.15s; }
+  [data-open] .f-label { opacity: 1; }
+  .f-snack { position: absolute; z-index: 4; inset: auto 3.8cqw 26.5cqw; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; min-height: 12.5cqw; padding: 2.5cqw 4.5cqw; border-radius: 4.5cqw; background: #E9E9EB; color: #161618; font-size: 3.4cqw; font-weight: 500; opacity: 0; translate: 0 5cqw; visibility: hidden; transition: opacity 0.25s, translate 0.35s var(--ease-out), visibility 0s 0.3s; }
+  .f-snack.is-on { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
+  .f-snack button { min-height: 8cqw; color: #9C2F4C; font-weight: 700; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/call-art';
+  import { whenNear } from '../../scripts/dom';
+
+  for (const screen of document.querySelectorAll<HTMLElement>('[data-favorites]')) {
+    const fan = screen.querySelector<HTMLElement>('[data-fan]')!;
+    const label = screen.querySelector<HTMLElement>('[data-label]')!;
+    const snack = screen.querySelector<HTMLElement>('[data-snack]')!;
+    const undo = screen.querySelector<HTMLElement>('[data-undo]')!;
+    const actions = [...fan.querySelectorAll<HTMLElement>('[data-action]')];
+    const faces = [...screen.querySelectorAll<HTMLElement>('[data-face]')];
+    let held: HTMLElement | undefined;
+    let removed: HTMLElement | undefined;
+    let hot: HTMLElement | undefined;
+    let hold = 0;
+    let hide = 0;
+    let slid = false;
+
+    const unit = () => screen.clientWidth / 100;
+    const spot = (index: number, base: number) => ((base + (index - 1.5) * 44) * Math.PI) / 180;
+    const heat = (action?: HTMLElement) => {
+      hot = action;
+      for (const item of actions) item.classList.toggle('is-hot', item === action);
+      label.textContent = action?.dataset.name ?? held?.dataset.face ?? '';
+    };
+    const close = () => {
+      screen.removeAttribute('data-open');
+      fan.inert = true;
+      held?.classList.remove('is-held');
+      held = undefined;
+      hot = undefined;
+    };
+    const open = (face: HTMLElement, clientX?: number, clientY?: number) => {
+      const box = screen.getBoundingClientRect();
+      const card = face.getBoundingClientRect();
+      // Keep the finger inside the card and turn the fan away from the edges of the screen.
+      const x = Math.min(86, Math.max(14, ((clientX ?? card.left + card.width / 2) - box.left) / unit()));
+      const y = ((clientY ?? card.top + card.height / 2) - box.top) / unit();
+      const base = x < 34 ? -54 : x > 66 ? -126 : -90;
+      fan.style.setProperty('--x', `${x}cqw`);
+      fan.style.setProperty('--y', `${y}cqw`);
+      actions.forEach((action, i) => {
+        action.style.setProperty('--dx', `${23.5 * Math.cos(spot(i, base))}cqw`);
+        action.style.setProperty('--dy', `${23.5 * Math.sin(spot(i, base))}cqw`);
+      });
+      label.style.setProperty('--lx', `${Math.min(76, Math.max(24, x)) - x}cqw`);
+      held = face;
+      face.classList.add('is-held');
+      screen.setAttribute('data-open', '');
+      fan.inert = false;
+      heat();
+    };
+    const say = (text: string, canUndo = false) => {
+      snack.querySelector('span')!.textContent = text;
+      undo.hidden = !canUndo;
+      snack.classList.add('is-on');
+      window.clearTimeout(hide);
+      hide = window.setTimeout(() => snack.classList.remove('is-on'), 3600);
+    };
+    const run = (action: HTMLElement) => {
+      const face = held;
+      if (!face) return;
+      const remove = action.dataset.action === 'remove';
+      if (remove) { face.classList.add('is-gone'); removed = face; }
+      say(action.dataset.done!.replace('{name}', face.dataset.face!), remove);
+      close();
+    };
+
+    for (const face of faces) {
+      face.addEventListener('pointerdown', (event) => {
+        if (held) return;
+        slid = false;
+        hold = window.setTimeout(() => { hold = 0; open(face, event.clientX, event.clientY); face.setPointerCapture(event.pointerId); }, 380);
+      });
+      face.addEventListener('pointermove', (event) => {
+        if (!held) return;
+        const near = actions.find((action) => { const box = action.getBoundingClientRect(); return Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2) < box.width * 0.85; });
+        if (near !== hot) heat(near);
+        if (near) slid = true;
+      });
+      face.addEventListener('pointerup', () => {
+        window.clearTimeout(hold);
+        if (!held) return;
+        if (hot) run(hot);
+        else if (slid) close();
+      });
+      face.addEventListener('pointercancel', () => { window.clearTimeout(hold); });
+      face.addEventListener('pointerleave', () => { if (hold) window.clearTimeout(hold); });
+      face.addEventListener('contextmenu', (event) => event.preventDefault());
+      // Keyboard: Enter opens the fan and moves to its first action.
+      face.addEventListener('click', (event) => { if (event.detail === 0 && !held) { open(face); actions[0].focus({ preventScroll: true }); } });
+    }
+    for (const action of actions) {
+      action.addEventListener('click', () => run(action));
+      action.addEventListener('pointerenter', () => heat(action));
+      action.addEventListener('focus', () => heat(action));
+    }
+    screen.addEventListener('pointerdown', (event) => { if (held && !fan.contains(event.target as Node)) { event.preventDefault(); close(); } }, true);
+    screen.addEventListener('keydown', (event) => { if (event.key === 'Escape' && held) { const face = held; close(); face.focus(); } });
+    undo.addEventListener('click', () => { removed?.classList.remove('is-gone'); snack.classList.remove('is-on'); });
+
+    // It shows itself once, so nobody has to guess that a long press does something.
+    if (!reducedMotion()) whenNear(screen, () => {
+      let touched = false;
+      screen.addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+      window.setTimeout(() => { if (!touched) open(faces[2]); }, 700);
+      actions.forEach((action, i) => window.setTimeout(() => { if (!touched && held) heat(action); }, 1500 + i * 480));
+      window.setTimeout(() => { if (!touched) close(); }, 3700);
+    }, '-35% 0px');
+  }
+</script>

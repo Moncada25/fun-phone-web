@@ -1,227 +1,314 @@
 ---
 import Icon from './Icon.astro';
+import T from './T.astro';
+import { groups, modulesByGroup, type ModuleGroup } from '../data/modules';
 import { playStoreUrl } from '../data/play-store';
-import { sourceRepoUrl } from '../data/site';
+import { contributingUrl, discussionsUrl, latestReleaseUrl, sourceRepoUrl } from '../data/site';
+import type { IconName } from '../data/icons';
+import { langNames, langs, pageUrl, pathOf, useT } from '../i18n';
 
+const t = useT(Astro.url);
 const baseUrl = import.meta.env.BASE_URL;
-const path = Astro.url.pathname;
-const isActive = (suffix: string) => {
-  const cleanPath = path.replace(baseUrl, '/');
-  if (suffix === '') return cleanPath === '/' || cleanPath === '';
-  return cleanPath === `/${suffix}` || cleanPath.startsWith(`/${suffix}/`);
-};
+const pagePath = pathOf(Astro.url);
+const path = `/${pagePath}`;
+const slug = path.match(/^\/features\/([^/]+)\//)?.[1];
 
-const links = [
-  { suffix: '', es: 'Inicio', en: 'Home' },
-  { suffix: 'features', es: 'Funciones', en: 'Features' },
-  { suffix: 'faq', es: 'Preguntas', en: 'FAQ' },
-  { suffix: 'privacy', es: 'Privacidad', en: 'Privacy' },
+const panels: ModuleGroup[] = ['phone', 'tools', 'yours'];
+
+const resources: { href: string; icon: IconName; name: { es: string; en: string }; short: { es: string; en: string }; external?: boolean }[] = [
+  { href: t.url('features/'), icon: 'search', name: { es: 'Todos los módulos', en: 'Every module' }, short: { es: 'Busca entre todas las funciones', en: 'Search across every feature' } },
+  { href: t.url('#video'), icon: 'video', name: { es: 'Video de 30 segundos', en: '30-second video' }, short: { es: 'Un recorrido por la app', en: 'A tour of the app' } },
+  { href: t.url('faq/'), icon: 'help', name: { es: 'Preguntas frecuentes', en: 'FAQ' }, short: { es: 'Instalación, permisos y soporte', en: 'Install, permissions and support' } },
+  { href: t.url('privacy/'), icon: 'shield', name: { es: 'Política de privacidad', en: 'Privacy policy' }, short: { es: 'Permisos, datos y conexiones', en: 'Permissions, data and connections' } },
+  { href: latestReleaseUrl, icon: 'download', name: { es: 'Descargar el APK', en: 'Download the APK' }, short: { es: 'Edición sin librerías de Google', en: 'The edition without Google libraries' }, external: true },
+  { href: sourceRepoUrl, icon: 'github', name: { es: 'Código fuente', en: 'Source code' }, short: { es: 'Kotlin y Compose, con licencia GPL-3.0', en: 'Kotlin and Compose, under GPL-3.0' }, external: true },
+  { href: contributingUrl, icon: 'code', name: { es: 'Contribuir', en: 'Contribute' }, short: { es: 'Errores, traducciones y código', en: 'Bugs, translations and code' }, external: true },
+  { href: discussionsUrl, icon: 'chat', name: { es: 'Comunidad', en: 'Community' }, short: { es: 'Ideas y preguntas en GitHub', en: 'Ideas and questions on GitHub' }, external: true },
 ];
+const tabs = [
+  ...panels.map((id) => ({ id: id as string, name: groups[id].name })),
+  { id: 'more', name: { es: 'Recursos', en: 'Resources' } },
+];
+const currentTab = panels.find((id) => modulesByGroup(id).some((module) => module.slug === slug));
 ---
 
 <header
-  class="fixed left-0 right-0 top-3 z-50 sm:top-4"
+  class="site-header fixed left-0 right-0 top-3 z-50 sm:top-4"
   x-data="navbarComponent()"
   x-init="init()"
+  @keydown.escape.window="closeAll(true)"
+  @click.outside="panel = null"
 >
   <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[999] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-paper">
-    <span x-cloak x-show="lang==='es'">Saltar al contenido</span><span x-cloak x-show="lang==='en'">Skip to content</span>
+    <T es="Saltar al contenido" en="Skip to content" />
   </a>
 
-  <div class="container-editorial">
+  <div class="container-editorial relative" @mouseleave="leave()" @mouseenter="stay()">
     <div
-      class="relative grid grid-cols-[1fr_auto] items-center gap-3 rounded-full border bg-paper/80 py-2 pl-2.5 pr-2 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 sm:gap-6 md:grid-cols-[1fr_auto_1fr]"
-      :class="scrolled ? 'border-ink/15 shadow-[0_10px_30px_-12px_rgba(10,10,14,0.25)]' : 'border-ink/10'"
+      class="relative z-10 flex items-center justify-between gap-3 rounded-full border bg-paper/90 py-2 pl-2.5 pr-2 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300"
+      :class="scrolled || panel ? 'border-ink/15 shadow-[0_10px_30px_-12px_rgba(10,10,14,0.35)]' : 'border-ink/10'"
     >
-      <a
-        href={baseUrl}
-        class="flex items-center gap-2.5 rounded-full pr-2"
-        aria-label="Inicio de Fun Phone" :aria-label="lang === 'es' ? 'Inicio de Fun Phone' : 'Fun Phone home'"
-      >
+      <a href={t.url()} class="flex items-center gap-2.5 rounded-full pr-2" aria-label={t('Inicio de Fun Phone', 'Fun Phone home')}>
         <img src={baseUrl + 'assets/logo-96.png'} width="36" height="36" alt="" class="h-9 w-9 rounded-xl border border-ink/10 bg-white p-1" />
-        <span class="font-display text-[1rem] font-extrabold tracking-tight text-ink">Fun Phone</span>
+        <span class="whitespace-nowrap font-display text-[1rem] font-extrabold tracking-tight text-ink">Fun Phone</span>
       </a>
 
-      <nav class="hidden items-center gap-1 md:flex" aria-label="Principal" :aria-label="lang === 'es' ? 'Principal' : 'Main'">
-        {links.map((link) => (
-          <a
-            href={baseUrl + (link.suffix ? `${link.suffix}/` : '')}
-            aria-current={isActive(link.suffix) ? 'page' : undefined}
-            class:list={[
-              'rounded-full px-3.5 py-2 text-[0.85rem] font-semibold transition-colors',
-              isActive(link.suffix) ? 'bg-ink text-paper' : 'text-ink-muted hover:bg-ink/5 hover:text-ink',
-            ]}
+      <nav class="hidden items-center lg:flex" aria-label={t('Principal', 'Main')}>
+        {tabs.map((tab) => (
+          <button
+            type="button"
+            class:list={['nav-tab', currentTab === tab.id && 'is-current']}
+            aria-controls={`menu-${tab.id}`}
+            aria-expanded="false"
+            :aria-expanded={`(panel === '${tab.id}').toString()`}
+            @mouseenter={`hover('${tab.id}')`}
+            @click={`toggle('${tab.id}')`}
+            @keydown.down.prevent={`openWithFocus('${tab.id}')`}
           >
-            <span x-cloak x-show="lang==='es'">{link.es}</span>
-            <span x-cloak x-show="lang==='en'">{link.en}</span>
-          </a>
+            <T es={tab.name.es} en={tab.name.en} />
+            <Icon name="chevron" class="nav-chevron h-3.5 w-3.5" strokeWidth={2.4} />
+          </button>
         ))}
+        <a href={t.url('privacy/')} class:list={['nav-tab', path === '/privacy/' && 'is-current']} aria-current={path === '/privacy/' ? 'page' : undefined} @mouseenter="hover(null)">
+          <T es="Privacidad" en="Privacy" />
+        </a>
       </nav>
 
-      <div class="col-start-2 flex items-center justify-end gap-1 md:col-start-3">
-        <a
-          href={sourceRepoUrl}
-          target="_blank"
-          rel="noopener"
-          class="hidden h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink sm:flex"
-          aria-label="Código fuente en GitHub" :aria-label="lang === 'es' ? 'Código fuente en GitHub' : 'Source code on GitHub'"
-        >
-          <Icon name="github" class="h-[1.15rem] w-[1.15rem]" />
-        </a>
-
-        <button
-          type="button"
-          x-on:click="toggleLanguage()"
-          class="hidden h-10 items-center rounded-full px-3 font-mono text-[0.72rem] font-bold tracking-wider text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink sm:flex"
-          aria-label="Cambiar idioma" :aria-label="lang === 'es' ? 'Switch to English' : 'Cambiar a español'"
-        >
-          <span x-cloak x-text="lang === 'es' ? 'EN' : 'ES'">EN</span>
+      <div class="flex items-center gap-1">
+        <div class="relative hidden sm:block" @click.outside="langOpen = false">
+          <button type="button" x-on:click="langOpen = !langOpen; panel = null" class="nav-icon flex gap-1 px-3 text-[0.85rem] font-bold" aria-expanded="false" :aria-expanded="langOpen.toString()" aria-controls="language-list" aria-label={`${t('Idioma', 'Language')}: ${langNames[t.lang]}`}>
+            {t.lang.toUpperCase()}<Icon name="chevron" class="h-3.5 w-3.5" strokeWidth={2.4} />
+          </button>
+          <ul id="language-list" x-cloak x-show="langOpen" x-transition.opacity.duration.150ms class="absolute right-0 top-[calc(100%+0.6rem)] w-44 rounded-3xl border border-ink/12 bg-surface p-2 shadow-2xl">
+            {langs.map((lang) => <li><a href={pageUrl(lang, pagePath)} hreflang={lang} lang={lang} data-lang={lang} aria-current={lang === t.lang ? 'true' : undefined} class:list={['flex min-h-11 items-center justify-between rounded-2xl px-4 font-semibold text-ink hover:bg-ink/5', lang === t.lang && 'bg-ink/5']}>{langNames[lang]}{lang === t.lang && <Icon name="check" class="h-4 w-4 text-flame" strokeWidth={2.6} />}</a></li>)}
+          </ul>
+        </div>
+        <button type="button" x-on:click="toggleTheme($event)" class="nav-icon flex w-11" aria-label={t('Cambiar entre claro y oscuro', 'Switch between light and dark')}>
+          <span class="dark:hidden"><Icon name="moon" class="h-[1.1rem] w-[1.1rem]" /></span>
+          <span class="hidden dark:block"><Icon name="sun" class="h-[1.1rem] w-[1.1rem]" /></span>
         </button>
-
-        <button
-          type="button"
-          x-on:click="toggleTheme()"
-          class="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink"
-          aria-label="Cambiar tema" :aria-label="isDark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode')"
-        >
-          <svg x-cloak x-show="!isDark" class="h-[1.1rem] w-[1.1rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-          <svg x-cloak x-show="isDark" class="h-[1.1rem] w-[1.1rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-        </button>
-
-        <a
-          href={playStoreUrl('navbar_desktop')}
-          target="_blank"
-          rel="noopener"
-          class="ml-1 hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-[0.85rem] font-bold text-paper transition-colors hover:bg-flame sm:flex"
-        >
+        <a href={playStoreUrl('navbar_desktop')} target="_blank" rel="noopener" class="ml-1 hidden h-11 items-center gap-2 rounded-full bg-ink px-5 text-[0.9rem] font-bold text-paper transition-colors hover:bg-flame sm:flex">
           <Icon name="play" class="h-4 w-4" />
-          <span x-cloak x-show="lang==='es'">Instalar</span>
-          <span x-cloak x-show="lang==='en'">Install</span>
+          <T es="Instalar" en="Install" />
         </a>
-
-        <button
-          type="button"
-          x-on:click="toggleMenu()"
-          class="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 md:hidden"
-          :aria-expanded="menuOpen.toString()"
-          aria-controls="mobile-menu"
-          aria-label="Menú" :aria-label="lang === 'es' ? 'Menú' : 'Menu'"
-        >
-          <svg x-show="!menuOpen" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          <svg x-cloak x-show="menuOpen" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+        <button type="button" x-on:click="toggleMenu()" x-ref="menuButton" class="nav-icon flex w-11 text-ink lg:hidden" aria-expanded="false" :aria-expanded="menuOpen.toString()" aria-controls="mobile-menu" aria-label={t('Menú', 'Menu')}>
+          <span x-show="!menuOpen"><Icon name="menu" class="h-6 w-6" /></span>
+          <span x-cloak x-show="menuOpen"><Icon name="close" class="h-6 w-6" /></span>
         </button>
+      </div>
+    </div>
+
+    <!-- Desktop panels -->
+    <div class="mega hidden lg:block" :class="panel && 'is-open'" x-ref="mega" @mouseenter="stay()">
+      {panels.map((id) => {
+        const items = modulesByGroup(id);
+        return (
+          <div id={`menu-${id}`} class="mega-panel" :class={`panel === '${id}' && 'is-active'`} data-panel={id} :inert={`panel !== '${id}'`} inert>
+            <ul class:list={['grid gap-1 p-3', items.length > 6 ? 'grid-cols-4' : 'grid-cols-3']}>
+              {items.map((module, i) => (
+                <li style={`--i:${i}`} class="mega-item">
+                  <a href={t.url(`features/${module.slug}/`)} data-tint={module.tint} class="mega-link" aria-current={module.slug === slug ? 'page' : undefined}>
+                    <span class="mega-icon"><Icon name={module.icon} class="h-5 w-5" /></span>
+                    <span class="min-w-0">
+                      <span class="block font-bold leading-tight text-ink"><T es={module.name.es} en={module.name.en} /></span>
+                      <span class="mt-0.5 block text-[0.84rem] leading-snug text-ink-muted"><T es={module.short.es} en={module.short.en} /></span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+      <div id="menu-more" class="mega-panel" :class="panel === 'more' && 'is-active'" data-panel="more" :inert="panel !== 'more'" inert>
+        <ul class="grid grid-cols-4 gap-1 p-3">
+          {resources.map((item, i) => (
+            <li style={`--i:${i}`} class="mega-item">
+              <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined} class="mega-link" data-tint="sand" @click="panel = null">
+                <span class="mega-icon"><Icon name={item.icon} class="h-5 w-5" /></span>
+                <span class="min-w-0">
+                  <span class="block font-bold leading-tight text-ink"><T es={item.name.es} en={item.name.en} /></span>
+                  <span class="mt-0.5 block text-[0.84rem] leading-snug text-ink-muted"><T es={item.short.es} en={item.short.en} /></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </div>
 
   <!-- Mobile menu -->
-  <div
-    id="mobile-menu"
-    x-cloak x-show="menuOpen"
-    x-transition.opacity.duration.200ms
-    class="fixed inset-0 z-40 md:hidden"
-    @keydown.escape.window="menuOpen && closeMenu()"
-  >
-    <div class="absolute inset-0 bg-ink/20 backdrop-blur-sm" @click="closeMenu()"></div>
-    <div
-      class="absolute left-1/2 top-[4.75rem] max-h-[calc(100dvh-6rem)] w-[min(420px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-ink/10 bg-paper p-3 shadow-2xl"
-      @click.stop
-    >
-      <nav class="flex flex-col" :aria-label="lang === 'es' ? 'Principal' : 'Main'">
-        {links.map((link) => (
-          <a
-            href={baseUrl + (link.suffix ? `${link.suffix}/` : '')}
-            x-on:click="closeMenu()"
-            aria-current={isActive(link.suffix) ? 'page' : undefined}
-            class:list={[
-              'flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-bold transition-colors',
-              isActive(link.suffix) ? 'bg-ink/5 text-ink' : 'text-ink hover:bg-ink/5',
-            ]}
-          >
-            <span><span x-cloak x-show="lang==='es'">{link.es}</span><span x-cloak x-show="lang==='en'">{link.en}</span></span>
-            {isActive(link.suffix) && <span class="h-2 w-2 rounded-full bg-flame"></span>}
-          </a>
+  <div id="mobile-menu" x-cloak x-show="menuOpen" x-transition.opacity.duration.200ms class="fixed inset-0 -z-10 overflow-y-auto overscroll-contain bg-paper px-5 pb-8 pt-24 lg:hidden">
+    <nav aria-label={t('Menú', 'Menu')}>
+      {panels.map((id) => (
+        <details name="mobile-menu" class="group border-b border-ink/10" open={currentTab ? currentTab === id : id === 'phone'}>
+          <summary class="flex cursor-pointer list-none items-center justify-between py-4 font-display-condensed text-[1.75rem] font-extrabold tracking-tight text-ink">
+            <span><T es={groups[id].name.es} en={groups[id].name.en} /></span>
+            <Icon name="chevron" class="h-6 w-6 transition-transform duration-300 group-open:rotate-180" />
+          </summary>
+          <ul class="grid gap-1 pb-4 min-[440px]:grid-cols-2">
+            {modulesByGroup(id).map((module) => (
+              <li><a href={t.url(`features/${module.slug}/`)} data-tint={module.tint} class="mega-link" x-on:click="closeMenu()" aria-current={module.slug === slug ? 'page' : undefined}>
+                <span class="mega-icon"><Icon name={module.icon} class="h-5 w-5" /></span>
+                <span class="min-w-0">
+                  <span class="block font-bold leading-tight text-ink"><T es={module.name.es} en={module.name.en} /></span>
+                  <span class="mt-0.5 block text-[0.84rem] leading-snug text-ink-muted"><T es={module.short.es} en={module.short.en} /></span>
+                </span>
+              </a></li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-1 py-4 leading-tight">
+        {resources.map((item) => (
+          <li><a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined} x-on:click="closeMenu()" class="flex min-h-12 items-center gap-2.5 font-semibold text-ink">
+            <Icon name={item.icon} class="h-5 w-5 shrink-0 text-ink-muted" />
+            <span><T es={item.name.es} en={item.name.en} /></span>
+          </a></li>
         ))}
-        <a href={sourceRepoUrl} target="_blank" rel="noopener" class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-bold text-ink hover:bg-ink/5">
-          <span><span x-cloak x-show="lang==='es'">Código fuente</span><span x-cloak x-show="lang==='en'">Source code</span></span>
-          <Icon name="github" class="h-5 w-5 text-ink-muted" />
-        </a>
-      </nav>
-      <div class="mt-2 grid grid-cols-2 gap-2 border-t border-ink/10 pt-3">
-        <button type="button" x-on:click="toggleLanguage()" class="rounded-2xl border border-ink/10 py-3 text-sm font-semibold text-ink">
-          <span x-cloak x-text="lang === 'es' ? 'English' : 'Español'">English</span>
-        </button>
-        <button type="button" x-on:click="toggleTheme()" class="rounded-2xl border border-ink/10 py-3 text-sm font-semibold text-ink">
-          <span x-cloak x-text="isDark ? (lang==='es' ? 'Tema claro' : 'Light theme') : (lang==='es' ? 'Tema oscuro' : 'Dark theme')"></span>
-        </button>
-      </div>
-      <a href={playStoreUrl('navbar_mobile')} target="_blank" rel="noopener" x-on:click="closeMenu()" class="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-ink py-3.5 text-sm font-bold text-paper hover:bg-flame">
-        <Icon name="play" class="h-4 w-4" />
-        <span x-cloak x-show="lang==='es'">Instalar desde Google Play</span><span x-cloak x-show="lang==='en'">Install from Google Play</span>
-      </a>
-    </div>
+      </ul>
+    </nav>
+    <ul class="grid grid-cols-2 gap-2 border-t border-ink/10 py-4" aria-label={t('Idioma', 'Language')}>
+      {langs.map((lang) => <li><a href={pageUrl(lang, pagePath)} hreflang={lang} lang={lang} data-lang={lang} aria-current={lang === t.lang ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-2xl border px-4 font-semibold text-ink', lang === t.lang ? 'border-ink' : 'border-ink/20']}>{langNames[lang]}</a></li>)}
+    </ul>
+    <a href={playStoreUrl('navbar_mobile')} target="_blank" rel="noopener" x-on:click="closeMenu()" class="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-ink py-4 font-bold text-paper">
+      <Icon name="play" class="h-4 w-4" />
+      <T es="Instalar desde Google Play" en="Install from Google Play" />
+    </a>
   </div>
 </header>
+
+<style>
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--ink-muted);
+    transition: background 0.2s, color 0.2s;
+  }
+  @media (max-width: 1179px) { .nav-tab { padding-inline: 0.6rem; font-size: 0.88rem; } }
+  .nav-tab:hover, .nav-tab[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+  .nav-tab.is-current { color: var(--ink); font-weight: 800; }
+  .nav-tab :global(.nav-chevron) { transition: rotate 0.3s var(--ease-out); }
+  .nav-tab[aria-expanded="true"] :global(.nav-chevron) { rotate: 180deg; }
+  .nav-icon { height: 44px; align-items: center; justify-content: center; border-radius: 999px; color: var(--ink-muted); transition: background 0.2s, color 0.2s; }
+  .nav-icon:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+
+  .mega {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    margin-inline: inherit;
+    padding: 0.6rem 3rem 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s 0.3s;
+  }
+  @media (max-width: 1279px) { .mega { padding-inline: 2rem; } }
+  .mega.is-open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  .mega-panel {
+    position: absolute;
+    inset-inline: 3rem;
+    top: 0.6rem;
+    border-radius: 28px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    background: var(--surface);
+    box-shadow: 0 40px 80px -30px rgba(10, 10, 14, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0 round 28px);
+    transition: opacity 0.18s, clip-path 0.38s var(--ease-out), visibility 0s 0.38s;
+  }
+  @media (max-width: 1279px) { .mega-panel { inset-inline: 2rem; } }
+  .mega-panel.is-active { opacity: 1; visibility: visible; clip-path: inset(-20px -60px -100px -60px round 28px); transition-delay: 0s; }
+  .mega-item { opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.4s var(--ease-out); }
+  .is-active .mega-item { opacity: 1; transform: none; transition-delay: calc(40ms + var(--i) * 18ms); }
+  .mega-link { display: flex; align-items: center; gap: 0.85rem; height: 100%; min-height: 4rem; padding: 0.6rem 0.75rem; border-radius: 18px; transition: background 0.2s; }
+  .mega-link:hover, .mega-link[aria-current="page"] { background: var(--tint); }
+  .mega-icon { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 14px; background: var(--tint); color: var(--tint-ink); transition: background 0.2s, color 0.2s; }
+  .mega-link:hover .mega-icon, .mega-link[aria-current="page"] .mega-icon { background: var(--tint-ink); color: var(--tint); }
+  #mobile-menu summary::-webkit-details-marker { display: none; }
+</style>
 
 <script is:inline>
   function navbarComponent() {
     return {
       menuOpen: false,
-      lang: document.documentElement.dataset.lang || 'es',
-      isDark: (() => {
-        const s = window.funPhonePreferences.read('darkMode');
-        if (s !== null) return s === 'true';
-        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      })(),
+      panel: null,
+      timer: 0,
+      langOpen: false,
+      isDark: document.documentElement.classList.contains('dark'),
       scrolled: false,
       init() {
         this.scrolled = window.scrollY > 24;
-        this.applyTheme();
-        document.documentElement.setAttribute('data-lang', this.lang);
-        document.documentElement.lang = this.lang;
-        window.addEventListener('scroll', () => {
-          this.scrolled = window.scrollY > 24;
-        }, { passive: true });
+        window.addEventListener('scroll', () => { this.scrolled = window.scrollY > 24; }, { passive: true });
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-          if (window.funPhonePreferences.read('darkMode') === null) {
-            this.isDark = e.matches;
-            this.applyTheme();
-          }
+          if (window.funPhonePreferences.read('darkMode') === null) { this.isDark = e.matches; this.applyTheme(); }
         });
-        window.addEventListener('lang', (e) => {
-          if (e.detail && e.detail !== this.lang) {
-            this.lang = e.detail;
-            this.applyLang();
-          }
-        });
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', () => this.closeAll());
+        // A link to another language is also a preference for the next visit.
+        for (const link of document.querySelectorAll('[data-lang]')) link.addEventListener('click', () => window.funPhonePreferences.write('lang', link.dataset.lang));
+      },
+      show(id) { this.panel = id; },
+      hover(id) {
+        if (!window.matchMedia('(hover: hover)').matches) return;
+        clearTimeout(this.timer);
+        // A short wait avoids opening the menu when the pointer only crosses the bar.
+        this.timer = setTimeout(() => this.show(id), this.panel ? 60 : 140);
+      },
+      stay() { clearTimeout(this.timer); },
+      leave() { clearTimeout(this.timer); this.timer = setTimeout(() => { this.panel = null; }, 220); },
+      toggle(id) {
+        clearTimeout(this.timer);
+        this.show(this.panel === id ? null : id);
+      },
+      openWithFocus(id) {
+        this.show(id);
+        requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`#menu-${id} a`)?.focus()));
+      },
+      closeAll(restoreFocus) {
+        const open = this.panel;
+        this.panel = null;
+        this.langOpen = false;
+        if (this.menuOpen) { this.closeMenu(); if (restoreFocus) this.$refs.menuButton.focus(); }
+        if (restoreFocus && open && this.$refs.mega.contains(document.activeElement)) document.querySelector(`[aria-controls="menu-${open}"]`)?.focus();
       },
       toggleMenu() {
         this.menuOpen = !this.menuOpen;
-        document.body.classList.toggle('overflow-hidden', this.menuOpen);
+        document.documentElement.classList.toggle('overflow-hidden', this.menuOpen);
       },
       closeMenu() {
         this.menuOpen = false;
-        document.body.classList.remove('overflow-hidden');
+        document.documentElement.classList.remove('overflow-hidden');
       },
-      toggleLanguage() {
-        this.lang = this.lang === 'es' ? 'en' : 'es';
-        this.applyLang();
-      },
-      applyLang() {
-        window.funPhonePreferences.write('lang', this.lang);
-        document.documentElement.setAttribute('data-lang', this.lang);
-        document.documentElement.lang = this.lang;
-        window.dispatchEvent(new CustomEvent('lang', { detail: this.lang }));
-      },
-      toggleTheme() {
+      toggleTheme(event) {
         this.isDark = !this.isDark;
         window.funPhonePreferences.write('darkMode', String(this.isDark));
-        this.applyTheme();
+        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.applyTheme(); return; }
+        // The new theme opens in a circle from the button, like the call backgrounds do.
+        const box = event.currentTarget.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const root = document.documentElement;
+        root.classList.add('theme-swap');
+        const transition = document.startViewTransition(() => this.applyTheme());
+        transition.ready.then(() => {
+          const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+        }).catch(() => {});
+        transition.finished.finally(() => root.classList.remove('theme-swap'));
       },
       applyTheme() {
         document.documentElement.classList.toggle('dark', this.isDark);
         document.documentElement.style.colorScheme = this.isDark ? 'dark' : 'light';
-      }
+      },
     };
   }
 </script>

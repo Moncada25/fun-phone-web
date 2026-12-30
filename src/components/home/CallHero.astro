@@ -1,0 +1,396 @@
+---
+import InstallButtons from '../InstallButtons.astro';
+import MaterialIcon from '../MaterialIcon.astro';
+import StatusBar from '../app/StatusBar.astro';
+import T from '../T.astro';
+import { callBackgrounds, callers } from '../../data/calls';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+const base = import.meta.env.BASE_URL;
+const first = callers[0];
+const callControls = [
+  ['mic', 'Silenciar', 'Mute'], ['dialpad', 'Teclado', 'Keypad'], ['speaker', 'Altavoz', 'Speaker'],
+  ['add', 'Añadir llamada', 'Add call'], ['pause', 'Espera', 'Hold'], ['merge', 'Combinar', 'Merge'],
+] as const;
+const replies = [
+  ['Ahora no puedo hablar.', 'I can’t talk right now.'], ['Te llamo en un momento.', 'I’ll call you back shortly.'],
+  ['Estoy en una reunión. Te llamo más tarde.', 'I’m in a meeting. I’ll call you later.'], ['Estoy conduciendo. Te devuelvo la llamada.', 'I’m driving. I’ll call you back.'],
+];
+const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.map((line) => t.text(line)) }));
+---
+
+<section class="hero band-dark relative isolate overflow-hidden text-paper" data-call-hero data-state="ringing">
+  <div class="hero-art absolute inset-0 -z-10" data-stage aria-hidden="true"></div>
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <div class="hero-inner container-editorial grid items-center gap-x-8 gap-y-8 pb-10 pt-28 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-16">
+    <div class="min-w-0 lg:self-end">
+      <h1 class="font-display-condensed font-extrabold leading-[0.88] tracking-tightest">
+        <span class="hero-line"><T es="Cada llamada," en="Every call," /></span>
+        <span class="hero-line hero-line-2 font-serif-italic font-normal"><T es="con tu estilo." en="your style." /></span>
+      </h1>
+      <p class="hero-rise mt-7 max-w-[34rem] text-pretty text-[1.1rem] leading-relaxed text-paper/85 md:text-xl">
+        <T
+          es="Una app de teléfono privada para Android. Fondos para cada persona, búsqueda T9, filtro de spam y diez herramientas que enciendes solo si las quieres."
+          en="A private phone app for Android. A background for each person, T9 search, a spam filter and ten tools you turn on only if you want them."
+        />
+      </p>
+      <InstallButtons content="home_hero" inverted class="hero-rise mt-8" />
+      <p class="hero-rise mt-6 text-[0.95rem] font-medium text-paper/75">
+        <T es="Gratis, sin anuncios ni analítica, y de código abierto. Android 10 o superior." en="Free, open source, with no ads or analytics. Android 10 or later." />
+      </p>
+    </div>
+
+    <div class="hero-phone mx-auto w-[min(76vw,19rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[clamp(17rem,calc((100svh-12.5rem)*0.448),24rem)]">
+      <div class="device call-device">
+        <div class="device-screen app-ui call-screen" data-scheme="amoled">
+          <div class="absolute inset-0 -z-10" data-stage aria-hidden="true"></div>
+          <StatusBar />
+          <p class="call-label only-ringing"><MaterialIcon name="callIncoming" /><T es="Llamada entrante" en="Incoming call" /></p>
+          <p class="call-label only-rejected" role="status"><MaterialIcon name="callEnd" /><T es="Llamada rechazada" en="Rejected call" /></p>
+          <span class="call-avatar">
+            {callers.map((caller, i) => (
+              <img src={i === 0 ? `${base}assets/app/contacts/${caller.photo}.webp` : undefined} data-src={`${base}assets/app/contacts/${caller.photo}.webp`} width="240" height="240" alt="" class:list={[i === 0 && 'is-on']} data-photo={i} decoding="async" />
+            ))}
+          </span>
+          <p class="ui-call-state only-active" data-timer data-ended={t('Llamada finalizada', 'Call ended')}>0:00</p>
+          <p class="call-name" data-name>{first.name}</p>
+          <p class="call-number" data-number>{first.number}</p>
+
+          <button type="button" class="call-reply only-ringing" data-open-replies><MaterialIcon name="message" /><T es="Responder con mensaje" en="Reply with message" /></button>
+          <div class="call-answer only-ringing" data-answer>
+            <button type="button" class="call-side is-decline" data-decline aria-label={t('Rechazar', 'Reject')}><MaterialIcon name="callEnd" /></button>
+            {[-1, 1].map((side) => [0, 1].map((order) => <i class="call-drop" style={`--side: ${side}; --order: ${order}`} aria-hidden="true"></i>))}
+            <span class="call-knob" data-knob aria-hidden="true"></span>
+            <button type="button" class="call-side is-accept" data-accept aria-label={t('Responder', 'Answer')}><MaterialIcon name="callFilled" /></button>
+          </div>
+
+          <div class="ui-call-controls only-active" aria-hidden="true">
+            {callControls.map(([icon, es, en], i) => <span class:list={[i === 5 && 'is-off']}><i><MaterialIcon name={icon} /></i><T es={es} en={en} /></span>)}
+          </div>
+          <button type="button" class="ui-call-end only-talking" data-end aria-label={t('Finalizar llamada', 'End call')}><MaterialIcon name="callEnd" /></button>
+          <button type="button" class="call-again only-over" data-again><T es="Recibir otra llamada" en="Get another call" /></button>
+
+          <div class="call-replies" data-replies inert>
+            <span class="call-handle"></span>
+            <div class="call-replies-head"><b><T es="Responder con mensaje" en="Reply with message" /></b><span><T es="Se rechaza la llamada y quien llama recibe tu mensaje." en="The call is rejected and the caller gets your message." /></span></div>
+            {replies.map(([es, en]) => <button type="button" data-reply><T es={es} en={en} /></button>)}
+            <p class="call-custom" aria-hidden="true"><T es="Mensaje personalizado" en="Custom message" /><MaterialIcon name="send" /></p>
+          </div>
+          <span class="ui-pill" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p class="hint" data-hint>
+        <span class="only-ringing"><T es="Desliza el círculo para contestar" en="Slide the circle to answer" /></span>
+        <span class="only-talking" data-caption aria-live="polite"></span>
+        <span class="only-over"><T es="Cambia el fondo y prueba otra vez" en="Change the background and try again" /></span>
+      </p>
+    </div>
+
+    <div class="swatch-area min-w-0 lg:col-start-1 lg:row-start-2 lg:self-end">
+      <p class="mb-3 flex items-baseline justify-between gap-4 text-[0.95rem]">
+        <span class="font-bold" id="backgrounds-label"><T es="Elige un fondo. Son los 18 de la app." en="Pick a background. These are the app’s 18." /></span>
+        <span class="shrink-0 text-paper/75" data-background-name aria-live="polite"></span>
+      </p>
+      <div class="swatches scrollbar-hide" role="group" aria-labelledby="backgrounds-label" data-swatches>
+        {callBackgrounds.map((item) => (
+          <button type="button" data-background={item.id} data-label={t.text(item)} aria-label={t(item.es, item.en)} aria-pressed={item.id === first.background ? 'true' : 'false'}>
+            <canvas width="88" height="136" aria-hidden="true"></canvas>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" is:inline id="hero-callers" set:html={JSON.stringify(localCallers)}></script>
+
+<style>
+  .hero { background: linear-gradient(#0B1730, #1C385A 45%, #3F627F 90%); }
+  .hero h1 { font-size: clamp(3.4rem, 10.6vw, 9.5rem); }
+  @media (min-width: 1024px) { .hero h1 { font-size: clamp(4.25rem, min(9vw, 15.5svh), 9.5rem); } }
+  .hero-line { display: block; }
+  .hero-line-2 { letter-spacing: -0.035em; padding-bottom: 0.08em; }
+  .hero-shade { background: linear-gradient(100deg, rgba(5, 8, 16, 0.42), rgba(5, 8, 16, 0.12) 55%, transparent), linear-gradient(transparent 68%, rgba(5, 8, 16, 0.55)); }
+  .hero :global([data-stage] canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (min-width: 1024px) { .hero-inner { min-height: 100svh; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-phone { animation: phone-in 1.1s 0.1s var(--ease-out) backwards; }
+    @keyframes phone-in { from { transform: translateY(12%) rotate(5deg); } }
+    @supports (animation-timeline: scroll()) {
+      .hero { animation: hero-out linear both; animation-timeline: scroll(); animation-range: 30vh 105vh; }
+      @keyframes hero-out { to { border-radius: 0 0 48px 48px; } }
+    }
+  }
+
+  .call-device { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s var(--ease-out); }
+  .call-screen { color: #fff; }
+  .call-label { position: absolute; inset: 19.6cqw 0 auto; align-items: center; justify-content: center; gap: 2.4cqw; font-size: 3.35cqw; font-weight: 500; opacity: 0.85; }
+  .call-label :global(svg) { width: 4cqw; height: 4cqw; }
+  .call-avatar { position: absolute; left: 50%; top: 83.5cqw; width: 30.7cqw; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; box-shadow: 0 0 0 1.6cqw rgba(255, 255, 255, 0.15), 0 0 0 4cqw rgba(255, 255, 255, 0.035); transition: top 0.7s var(--ease-in-out), width 0.7s var(--ease-in-out); }
+  .call-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; opacity: 0; transition: opacity 0.6s; }
+  .call-avatar img.is-on { opacity: 1; }
+  .call-avatar::before, .call-avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 0.4cqw solid rgba(255, 255, 255, 0.5); opacity: 0; }
+  .call-name, .call-number { position: absolute; inset-inline: 3cqw; text-align: center; white-space: nowrap; line-height: 1.4; transition: top 0.7s var(--ease-in-out), font-size 0.7s var(--ease-in-out); }
+  .call-name { top: 105.4cqw; font-size: 8.5cqw; font-weight: 600; letter-spacing: 0; }
+  .call-number { top: 118.4cqw; font-size: 3.9cqw; opacity: 0.8; font-variant-numeric: tabular-nums; }
+  :is([data-state="talking"], [data-state="ended"]) .call-avatar { top: 63.8cqw; width: 29.6cqw; }
+  :is([data-state="talking"], [data-state="ended"]) .call-name { top: 91.2cqw; font-size: 7.7cqw; }
+  :is([data-state="talking"], [data-state="ended"]) .call-number { top: 103.2cqw; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="ringing"] .call-avatar::before { animation: ring 2.4s ease-out infinite; }
+    [data-state="ringing"] .call-avatar::after { animation: ring 2.4s 0.8s ease-out infinite; }
+    @keyframes ring { 0% { opacity: 0.7; transform: scale(1.06); } 100% { opacity: 0; transform: scale(1.7); } }
+  }
+
+  .only-ringing, .only-talking, .only-rejected, .only-over, .only-active { display: none; }
+  [data-state="ringing"] .only-ringing, [data-state="talking"] .only-talking, [data-state="rejected"] .only-rejected, :is([data-state="ended"], [data-state="rejected"]) .only-over { display: flex; }
+  [data-state="rejected"] :is(.call-avatar, .call-name, .call-number) { opacity: 0.62; } .only-rejected :global(svg) { color: #FF8A80; }
+  :is([data-state="talking"], [data-state="ended"]) .only-active { display: grid; justify-content: center; }
+  .ui-call-controls.only-active { justify-content: stretch; }
+  [data-state="ended"] .ui-call-controls { opacity: 0.35; }
+  .ui-call-end { align-items: center; justify-content: center; }
+  .call-again { position: absolute; left: 50%; top: 183cqw; align-items: center; height: 12.8cqw; padding: 0 6cqw; border-radius: 99px; background: #fff; color: #10141F; font-size: 3.6cqw; font-weight: 700; white-space: nowrap; translate: -50%; transition: background 0.2s; }
+  .call-again:hover { background: #DDE6F0; } [data-state="ended"] .call-again { top: 196cqw; }
+
+  .call-reply { position: absolute; left: 50%; top: 163.1cqw; translate: -50%; align-items: center; gap: 2.6cqw; height: 11.2cqw; padding: 0 4.8cqw; border-radius: 999px; background: rgba(6, 10, 18, 0.72); font-size: 3.35cqw; font-weight: 600; white-space: nowrap; transition: background 0.2s; }
+  .call-reply:hover { background: rgba(6, 10, 18, 0.95); }
+  .call-reply :global(svg) { width: 4.7cqw; height: 4.7cqw; }
+  /* IncomingRingSlider.kt: ring of 72 dp, targets of 48 dp and two droplets that travel to each side. */
+  .call-answer { --answer: 0; --reject: 0; --tint: 0; position: absolute; inset: 181cqw 7.5cqw auto; height: 16.86cqw; align-items: center; justify-content: space-between; }
+  .call-side { display: grid; place-items: center; width: 11.24cqw; height: 11.24cqw; border-radius: 50%; cursor: default; }
+  .call-side :global(svg) { width: 8cqw; height: 8cqw; }
+  .is-decline { color: #F44336; scale: calc(1 + 0.25 * var(--reject)); opacity: calc(1 - 0.6 * var(--answer)); }
+  .is-accept { color: #4CAF50; scale: calc(1 + 0.25 * var(--answer)); opacity: calc(1 - 0.6 * var(--reject)); }
+  .call-knob { --ring: color-mix(in srgb, var(--target, #4CAF50) calc(var(--tint) * 100%), rgba(255, 255, 255, 0.78)); position: absolute; z-index: 1; left: calc(50% - 8.43cqw); width: 16.86cqw; height: 16.86cqw; border-radius: 50%; border: 0.59cqw solid var(--ring); background: radial-gradient(circle, var(--ring) 0.65cqw, transparent 0.75cqw), color-mix(in srgb, var(--target, #4CAF50) calc(var(--tint) * 14%), transparent); cursor: grab; touch-action: none; }
+  .call-knob:active { cursor: grabbing; }
+  .call-drop { position: absolute; left: calc(50% - 0.94cqw); width: 1.88cqw; height: 1.88cqw; border-radius: 50%; background: #fff; opacity: 0.4; translate: calc(var(--side) * (9.84cqw + 10.7cqw * var(--order))) 0; transition: visibility 0.16s; }
+  .call-answer[data-dragging] .call-drop { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .call-drop { animation: call-drop 1.6s calc(var(--order) * -0.8s) linear infinite; }
+    @keyframes call-drop { 0% { translate: calc(var(--side) * 9.84cqw) 0; scale: 1; opacity: 0; } 15% { opacity: 0.76; } 100% { translate: calc(var(--side) * 31.3cqw) 0; scale: 0.4; opacity: 0; } }
+  }
+
+  .call-replies { position: absolute; z-index: 6; inset: auto 0 0; padding: 5.2cqw 4.7cqw 11cqw; border-radius: 7.5cqw 7.5cqw 0 0; background: #48484A; translate: 0 102%; visibility: hidden; transition: translate 0.5s var(--ease-out), visibility 0s 0.5s; }
+  .call-replies.is-open { translate: 0 0; visibility: visible; transition-delay: 0s; }
+  .call-handle { display: block; width: 7.6cqw; height: 0.95cqw; margin: 0 auto 7cqw; border-radius: 999px; background: #fff; }
+  .call-replies-head { display: grid; gap: 0.9cqw; margin-bottom: 2.6cqw; padding: 3.6cqw 4.2cqw; border-radius: 4.5cqw; background: rgba(255, 255, 255, 0.06); }
+  .call-replies-head b { font-size: 5cqw; font-weight: 600; letter-spacing: 0; } .call-replies-head span { font-size: 3.2cqw; line-height: 1.35; opacity: 0.85; }
+  .call-replies button { display: block; width: 100%; height: 13.1cqw; padding: 0 3.3cqw; border-radius: 3.5cqw; font-size: 3.35cqw; font-weight: 600; text-align: left; }
+  .call-replies button:hover { background: rgba(255, 255, 255, 0.1); }
+  .call-custom { display: flex; align-items: center; justify-content: space-between; height: 13cqw; margin-top: 2.6cqw; padding: 0 3.6cqw; border: 0.3cqw solid rgba(255, 255, 255, 0.6); border-radius: 3.6cqw; font-size: 3.75cqw; }
+  .call-custom :global(svg) { opacity: 0.5; }
+
+  .hint { display: grid; place-items: center; height: 3.2rem; margin: 0.9rem auto 0; max-width: 21rem; text-align: center; text-wrap: balance; font-size: 0.98rem; font-weight: 600; line-height: 1.35; color: rgba(243, 243, 244, 0.88); }
+  .swatches { display: flex; gap: 0.5rem; overflow-x: auto; margin-inline: -1.25rem; padding: 0.6rem 1.25rem 0.5rem; mask: linear-gradient(90deg, transparent, #000 1.25rem calc(100% - 3rem), transparent); }
+  .swatches button { flex: 1 0 46px; max-width: 4rem; aspect-ratio: 44 / 62; overflow: hidden; border-radius: 13px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28); transition: box-shadow 0.2s, translate 0.35s var(--ease-out); }
+  .swatches button:hover { translate: 0 -4px; }
+  .swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px #101014, 0 0 0 4px #fff; }
+  .swatches button:focus-visible { outline-offset: 5px; }
+  .swatches canvas { width: 100%; height: 100%; }
+  
+</style>
+
+<script>
+  import { ArtStage, drawArt, reducedMotion } from '../../scripts/call-art';
+
+  type Caller = { name: string; number: string; photo: string; background: string; lines: string[] };
+  const hero = document.querySelector<HTMLElement>('[data-call-hero]')!;
+  const find = <E extends HTMLElement>(selector: string) => hero.querySelector<E>(selector)!;
+  const callers: Caller[] = JSON.parse(document.getElementById('hero-callers')!.textContent!);
+  const swatches = [...hero.querySelectorAll<HTMLButtonElement>('[data-background]')];
+  const knob = find('[data-knob]');
+  const answerBar = find('[data-answer]');
+  const replies = find('[data-replies]');
+  const caption = find('[data-caption]');
+  let stages: ArtStage[] = [];
+  let caller = 0;
+  let background = callers[0].background;
+  let touched = false;
+  let seconds = 0;
+  let clock = 0;
+
+  const showBackgroundName = () => {
+    const active = swatches.find((item) => item.dataset.background === background)!;
+    find('[data-background-name]').textContent = active.dataset.label!;
+  };
+
+  function setBackground(name: string, x?: number, y?: number) {
+    background = name;
+    for (const stage of stages) stage.set(name, x, y);
+    for (const item of swatches) item.setAttribute('aria-pressed', String(item.dataset.background === name));
+    showBackgroundName();
+  }
+
+  function setCaller(index: number) {
+    caller = index;
+    find('[data-name]').textContent = callers[index].name;
+    find('[data-number]').textContent = callers[index].number;
+    for (const photo of hero.querySelectorAll<HTMLImageElement>('[data-photo]')) {
+      const active = Number(photo.dataset.photo) === index;
+      if (active && !photo.getAttribute('src')) photo.src = photo.dataset.src!;
+      photo.classList.toggle('is-on', active);
+    }
+    setBackground(callers[index].background);
+  }
+
+  // Rejected keeps the incoming screen: only an answered call has a timer and controls.
+  function setState(state: 'ringing' | 'talking' | 'ended' | 'rejected') {
+    hero.dataset.state = state;
+    window.clearInterval(clock);
+    if (state === 'ended') find('[data-timer]').textContent = find('[data-timer]').dataset.ended!;
+    if (state !== 'talking') return;
+    seconds = 0;
+    const tick = () => {
+      find('[data-timer]').textContent = `0:${String(seconds).padStart(2, '0')}`;
+      const lines = callers[caller].lines;
+      const line = Math.floor(seconds / 4);
+      if (line >= lines.length) { setState('ended'); return; }
+      const text = lines[line];
+      if (caption.textContent !== text) {
+        caption.textContent = text;
+        if (!reducedMotion()) caption.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 400, easing: 'ease-out' });
+      }
+      seconds++;
+    };
+    tick();
+    clock = window.setInterval(tick, 1000);
+  }
+
+  function openReplies(open: boolean) {
+    replies.classList.toggle('is-open', open);
+    replies.inert = !open;
+  }
+
+  // The next control takes the focus only when the last one was used without a pointer.
+  const go = (state: 'ringing' | 'talking' | 'ended' | 'rejected', next: string, event?: MouseEvent) => {
+    touched = true;
+    openReplies(false);
+    setState(state);
+    if (event?.detail === 0) find(next).focus({ preventScroll: true });
+  };
+  const answer = (event?: MouseEvent) => go('talking', '[data-end]', event);
+  const reject = (event?: MouseEvent) => go('rejected', '[data-again]', event);
+  // As in the app, a tap on an icon does not act: it only shows which way to slide. Keyboards and screen
+  // readers, which send a click without a pointer, do answer and reject.
+  const side = (action: (event: MouseEvent) => void, direction: number) => (event: MouseEvent) => {
+    if (event.detail === 0) { action(event); return; }
+    touched = true;
+    if (!reducedMotion()) knob.animate({ translate: ['0 0', `${direction * 16}px 0`, '0 0'] }, { duration: 420, easing: 'ease-in-out' });
+  };
+  find('[data-accept]').addEventListener('click', side(answer, 1));
+  find('[data-decline]').addEventListener('click', side(reject, -1));
+  find('[data-end]').addEventListener('click', (event) => go('ended', '[data-again]', event));
+  find('[data-again]').addEventListener('click', (event) => { setCaller((caller + 1) % callers.length); go('ringing', '[data-accept]', event); });
+  find('[data-open-replies]').addEventListener('click', (event) => { touched = true; openReplies(true); if (event.detail === 0) replies.querySelector('button')?.focus({ preventScroll: true }); });
+  for (const reply of hero.querySelectorAll<HTMLElement>('[data-reply]')) reply.addEventListener('click', reject);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || replies.inert) return;
+    const inside = replies.contains(document.activeElement);
+    openReplies(false);
+    if (inside) find('[data-open-replies]').focus({ preventScroll: true });
+  });
+
+  for (const item of swatches) item.addEventListener('click', (event) => {
+    touched = true;
+    const box = item.getBoundingClientRect();
+    setBackground(item.dataset.background!, event.clientX || box.left + box.width / 2, event.clientY || box.top);
+  });
+
+  // Same rule as IncomingRingSlider in the app: the call is answered or rejected only when the ring has
+  // travelled all the way to its icon. Released anywhere before, it springs back.
+  let start = 0;
+  let reach = 0;
+  let offset = 0;
+  const paintSlider = () => {
+    const progress = reach ? offset / reach : 0;
+    answerBar.style.setProperty('--answer', String(Math.max(0, progress)));
+    answerBar.style.setProperty('--reject', String(Math.max(0, -progress)));
+    answerBar.style.setProperty('--tint', String(Math.min(1, Math.abs(progress) / 0.55)));
+    answerBar.style.setProperty('--target', progress >= 0 ? '#4CAF50' : '#F44336');
+    knob.style.translate = `${offset}px`;
+  };
+  const measure = () => { reach = (answerBar.clientWidth - find('[data-accept]').offsetWidth) / 2; };
+  let spring = 0;
+  const release = () => {
+    cancelAnimationFrame(spring);
+    if (reducedMotion()) { offset = 0; paintSlider(); answerBar.removeAttribute('data-dragging'); return; }
+    let speed = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const step = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      // Medium bouncy, low stiffness, as in Compose.
+      speed += (-200 * offset - 14 * speed) * step;
+      offset += speed * step;
+      if (Math.abs(offset) < 0.4 && Math.abs(speed) < 4) { offset = 0; paintSlider(); answerBar.removeAttribute('data-dragging'); return; }
+      paintSlider();
+      spring = requestAnimationFrame(tick);
+    };
+    last = performance.now();
+    spring = requestAnimationFrame(tick);
+  };
+  const move = (event: PointerEvent) => {
+    offset = Math.max(-reach, Math.min(reach, event.clientX - start));
+    paintSlider();
+  };
+  const drop = (event: PointerEvent) => {
+    knob.removeEventListener('pointermove', move);
+    const done = event.type === 'pointerup' && reach > 0 && Math.abs(offset) >= reach - 0.5;
+    if (!done) { release(); return; }
+    const answered = offset > 0;
+    offset = 0;
+    paintSlider();
+    answerBar.removeAttribute('data-dragging');
+    if (answered) answer();
+    else reject();
+  };
+  knob.addEventListener('pointerdown', (event) => {
+    touched = true;
+    cancelAnimationFrame(spring);
+    measure();
+    start = event.clientX - offset;
+    answerBar.setAttribute('data-dragging', '');
+    knob.setPointerCapture(event.pointerId);
+    knob.addEventListener('pointermove', move);
+  });
+  knob.addEventListener('pointerup', drop);
+  knob.addEventListener('pointercancel', drop);
+
+  // The phone leans towards the pointer.
+  if (window.matchMedia('(hover: hover)').matches && !reducedMotion()) {
+    const device = find('.call-device');
+    hero.addEventListener('pointermove', (event) => {
+      device.style.setProperty('--ry', `${((event.clientX / innerWidth) - 0.5) * 10}deg`);
+      device.style.setProperty('--rx', `${(0.5 - event.clientY / innerHeight) * 6}deg`);
+    }, { passive: true });
+  }
+
+  // Everything that paints waits until the text is on screen.
+  const begin = () => {
+    stages = [...hero.querySelectorAll<HTMLElement>('[data-stage]')].map((host) => new ArtStage(host, background));
+    const queue = [...swatches];
+    const paint = () => {
+      const item = queue.shift();
+      if (!item) return;
+      const canvas = item.querySelector('canvas')!;
+      drawArt(canvas.getContext('2d')!, canvas.width, canvas.height, item.dataset.background!, 0);
+      requestAnimationFrame(paint);
+    };
+    paint();
+    showBackgroundName();
+    // One round of calls, so the idea reads without touching anything.
+    let round = 1;
+    const next = () => {
+      if (touched || hero.dataset.state !== 'ringing') return;
+      setCaller(round % callers.length);
+      if (round++ < callers.length) window.setTimeout(next, 4200);
+    };
+    if (!reducedMotion()) window.setTimeout(next, 4200);
+  };
+  if (document.readyState === 'complete') requestAnimationFrame(begin);
+  else window.addEventListener('load', () => requestAnimationFrame(begin));
+</script>

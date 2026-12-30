@@ -1,0 +1,65 @@
+---
+import Icon from '../Icon.astro';
+import ToolVignette from '../ToolVignette.astro';
+import T from '../T.astro';
+import { modulesByGroup } from '../../data/modules';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+const tools = modulesByGroup('tools');
+---
+
+<section class="section scroll-mt-20 overflow-hidden !pb-0" id="tools" data-shelf>
+  <div class="container-editorial flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+    <div class="max-w-4xl">
+      <h2 class="section-title reveal"><T es="Diez apps menos en tu teléfono." en="Ten fewer apps on your phone." /></h2>
+      <p class="lead reveal mt-6"><T es="Notas, contraseñas, gastos, QR y más viven dentro de Fun Phone, apagadas hasta que las necesites." en="Notes, passwords, expenses, QR and more live inside Fun Phone, switched off until you need them." /></p>
+    </div>
+    <div class="hidden gap-2 md:flex">
+      <button type="button" class="shelf-arrow" data-move="-1" aria-label={t('Anteriores', 'Previous')}><Icon name="back" class="h-6 w-6" /></button>
+      <button type="button" class="shelf-arrow" data-move="1" aria-label={t('Siguientes', 'Next')}><Icon name="next" class="h-6 w-6" /></button>
+    </div>
+  </div>
+
+  <ul class="shelf scrollbar-hide" data-track>
+    {tools.map((tool) => (
+      <li>
+        <a href={t.url(`features/${tool.slug}/`)} class="shelf-card" data-tint={tool.tint} data-morph>
+          <span class="flex items-center gap-2.5 font-bold text-tint-ink"><Icon name={tool.icon} class="h-5 w-5" /><T es={tool.name.es} en={tool.name.en} /></span>
+          <span class="mt-4 block font-display-condensed text-[2rem] font-extrabold leading-[1.02] tracking-tight">
+            <T es={tool.headline.es[0]} en={tool.headline.en[0]} /> <T es={tool.headline.es[1]} en={tool.headline.en[1]} />
+          </span>
+          <span class="shelf-media" data-morph-target><ToolVignette name={tool.drawing} /></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .shelf { display: flex; gap: 1.1rem; overflow-x: auto; margin-top: 3rem; padding: 0.5rem max(1.25rem, calc((100vw - 1440px) / 2 + 3rem)) 1rem; scroll-snap-type: x proximity; scroll-padding-inline: max(1.25rem, calc((100vw - 1440px) / 2 + 3rem)); }
+  .shelf li { flex: none; width: min(78vw, 21.5rem); scroll-snap-align: start; }
+  .shelf-card { position: relative; display: block; height: 32rem; overflow: hidden; padding: 1.75rem; border-radius: 34px; background: var(--tint); color: var(--ink); transition: border-radius 0.5s var(--ease-out); }
+  .shelf-card:hover { border-radius: 20px; }
+  .shelf-media { position: absolute; inset: auto 0 2rem; display: flex; justify-content: center; transition: translate 0.7s var(--ease-out); }
+  .shelf-card:hover .shelf-media { translate: 0 -1rem; }
+  .shelf-media :global(svg) { width: 80%; }
+  .shelf-arrow { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); transition: background 0.2s, color 0.2s, opacity 0.2s; }
+  .shelf-arrow:hover { background: var(--ink); color: var(--paper); }
+  .shelf-arrow:disabled { opacity: 0.35; pointer-events: none; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/call-art';
+
+  const shelf = document.querySelector<HTMLElement>('[data-shelf]')!;
+  const track = shelf.querySelector<HTMLElement>('[data-track]')!;
+  const arrows = [...shelf.querySelectorAll<HTMLButtonElement>('[data-move]')];
+  const update = () => {
+    arrows[0].disabled = track.scrollLeft < 8;
+    arrows[1].disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+  };
+  for (const arrow of arrows) arrow.addEventListener('click', () => track.scrollBy({ left: Number(arrow.dataset.move) * Math.max(track.clientWidth * 0.7, 340), behavior: reducedMotion() ? 'auto' : 'smooth' }));
+  track.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(track);
+</script>

@@ -1,0 +1,128 @@
+---
+import Icon from '../Icon.astro';
+import MaterialIcon from '../MaterialIcon.astro';
+import StatusBar from '../app/StatusBar.astro';
+import TabBar from '../app/TabBar.astro';
+import { contacts } from '../../data/calls';
+import { appTools } from '../../data/tools';
+import T from '../T.astro';
+import { modulesByGroup } from '../../data/modules';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+const base = import.meta.env.BASE_URL;
+const tools = modulesByGroup('tools');
+// Same sets as ToolsOrder.kt in the app.
+const presets = [
+  { id: 'essential', es: 'Teléfono esencial', en: 'Essential phone', tools: [] as string[] },
+  { id: 'organize', es: 'Teléfono + organizar', en: 'Phone + organize', tools: ['notes', 'qr', 'voice', 'calendar', 'pomodoro'] },
+  { id: 'everything', es: 'Todo', en: 'Everything', tools: tools.map((tool) => tool.slug) },
+];
+const faces = ['alex', 'daniel', 'emma', 'leo', 'marco', 'sofia'];
+---
+
+<section class="section" id="presets" data-tint="sand">
+  <div class="container-editorial grid items-center gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-24" data-picker>
+    <div>
+      <h3 class="reveal font-display-condensed text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold leading-[1.02] tracking-tight"><T es="Enciende solo las que uses." en="Turn on only the ones you use." /></h3>
+      <p class="lead reveal mt-4"><T es="Empieza con un conjunto listo y ajústalo a tu gusto. Lo que apagas desaparece del menú." en="Start with a ready-made set and adjust it. What you turn off disappears from the menu." /></p>
+      <div class="reveal mt-7 flex flex-wrap gap-2" role="group" aria-label={t('Conjuntos', 'Sets')}>
+        {presets.map((preset) => (
+          <button type="button" class="preset" data-preset={preset.tools.join(' ')} aria-pressed={preset.id === 'organize' ? 'true' : 'false'}><T es={preset.es} en={preset.en} /></button>
+        ))}
+      </div>
+      <ul class="reveal mt-6 grid gap-x-10 sm:grid-cols-2">
+        {tools.map((tool) => (
+          <li class="border-b border-ink/15">
+            <button type="button" role="switch" data-toggle={tool.slug} aria-checked={presets[1].tools.includes(tool.slug) ? 'true' : 'false'} class="flex min-h-[3.9rem] w-full items-center gap-3.5 text-left font-semibold">
+              <Icon name={tool.icon} class="h-5 w-5 shrink-0" />
+              <span class="flex-1"><T es={tool.name.es} en={tool.name.en} /></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="reveal mx-auto w-[min(78vw,22rem)]" aria-hidden="true">
+      <div class="device">
+        <div class="device-screen app-ui tools-ui" data-scheme="amoled" style="--ui-primary: #FFC27A">
+          <StatusBar />
+          <div class="t-bar"><p class="ui-title"><span data-when="some"><T es="Herramientas" en="Tools" /></span><span data-when="none"><T es="Favoritos" en="Favorites" /></span></p>
+            <p class="t-actions"><span data-when="some"><MaterialIcon name="tune" /><MaterialIcon name="settings" /></span><span data-when="none"><MaterialIcon name="display" /><MaterialIcon name="groupAdd" /></span></p>
+          </div>
+          <div class="t-scroll scrollbar-hide" data-when="some">
+            <ul class="t-list">
+              {appTools.map((tool) => (
+                <li data-tool={tool.module} class:list={[!presets[1].tools.includes(tool.module) && 'is-off']}><div><i><MaterialIcon name={tool.icon} /></i><span><b>{t.text(tool.name)}</b><small>{t.text(tool.about)}</small></span><MaterialIcon name="chevron" /></div></li>
+              ))}
+            </ul>
+          </div>
+          <div class="t-faces" data-when="none">
+            {contacts.filter((contact) => faces.includes(contact.photo)).sort((a, b) => a.name.localeCompare(b.name)).map((contact) => <p><img src={`${base}assets/app/contacts/${contact.photo}.webp`} width="240" height="240" alt="" loading="lazy" /><b>{contact.name}</b></p>)}
+          </div>
+          <TabBar active={3} />
+          <span class="ui-pill"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .preset { min-height: 46px; padding: 0 1.15rem; border-radius: 999px; background: var(--tint); font-weight: 600; transition: background 0.25s, color 0.25s; }
+  .preset:hover { background: color-mix(in srgb, var(--ink) 14%, var(--tint)); }
+  .preset[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .t-bar { position: absolute; z-index: 3; inset: 0 0 auto; height: 27.2cqw; background: linear-gradient(#000 92%, transparent); }
+  .t-bar :global(.ui-title) { position: absolute; left: 3.8cqw; top: 19.6cqw; translate: 0 -50%; }
+  .t-actions { position: absolute; right: 3.7cqw; top: 19.6cqw; translate: 0 -50%; }
+  .t-actions span { display: flex; gap: 5.6cqw; }
+  .t-scroll { position: absolute; inset: 27.2cqw 0 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.9cqw 3.8cqw 30cqw; }
+  .t-list { overflow: hidden; border-radius: 5.6cqw; background: var(--ui-card); box-shadow: inset 0 0 0 0.25cqw rgba(255, 255, 255, 0.12); }
+  .t-list li { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s var(--ease-out), opacity 0.3s; }
+  .t-list li.is-off { grid-template-rows: 0fr; opacity: 0; }
+  .t-list li > div { position: relative; display: flex; align-items: center; min-height: 0; overflow: hidden; padding: 0 3.8cqw; }
+  .t-list li > div::before { content: ""; width: 0; height: 18.5cqw; }
+  .t-list li > div::after { content: ""; position: absolute; inset: auto 3.8cqw 0 16.3cqw; border-bottom: 0.25cqw solid var(--ui-line); }
+  .t-list i { display: grid; place-items: center; flex: none; width: 9.5cqw; height: 9.5cqw; margin-right: 3.3cqw; border-radius: 2.8cqw; background: #3D3D40; }
+  .t-list i :global(svg) { width: 5.1cqw; height: 5.1cqw; }
+  .t-list span { flex: 1; min-width: 0; padding-right: 2cqw; }
+  .t-list b { display: block; font-size: 3.35cqw; font-weight: 600; line-height: 1.4; }
+  .t-list small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 3cqw; line-height: 1.27; letter-spacing: 0.02em; opacity: 0.9; }
+  .t-list li > div > :global(svg) { width: 4.7cqw; height: 4.7cqw; }
+  .t-faces { position: absolute; inset: 29.9cqw 2.8cqw auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2.8cqw; }
+  .t-faces p { position: relative; overflow: hidden; border-radius: 6.3cqw; aspect-ratio: 1; }
+  .t-faces p::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.62)); }
+  .t-faces img { width: 100%; height: 100%; object-fit: cover; }
+  .t-faces b { position: absolute; z-index: 1; left: 2.8cqw; bottom: 3.2cqw; font-size: 3.75cqw; font-weight: 700; color: #fff; }
+  .tools-ui :global(.ui-tab) { transition: flex 0.45s var(--ease-out), opacity 0.3s; overflow: hidden; }
+  [data-empty] .tools-ui { --ui-primary: #F3A6BB !important; }
+  [data-empty] .tools-ui :global(.ui-tab:last-child) { flex: 0 0 0; opacity: 0; }
+  [data-empty] .tools-ui :global(.ui-tab:first-child) { font-weight: 700; } [data-empty] .tools-ui :global(.ui-tab:first-child b) { background: var(--ui-lens); color: var(--ui-primary); }
+  [data-when] { transition: opacity 0.35s, visibility 0.35s, translate 0.45s var(--ease-out); }
+  [data-when="none"], [data-empty] [data-when="some"] { opacity: 0; visibility: hidden; }
+  [data-empty] [data-when="none"] { opacity: 1; visibility: visible; }
+  .t-bar [data-when="none"] { position: absolute; left: 0; top: 0; } .t-actions [data-when="none"] { left: auto; right: 0; }
+</style>
+
+<script>
+  const picker = document.querySelector<HTMLElement>('[data-picker]')!;
+  const toggles = [...picker.querySelectorAll<HTMLElement>('[data-toggle]')];
+  const presets = [...picker.querySelectorAll<HTMLElement>('[data-preset]')];
+  const update = () => {
+    const active = toggles.filter((item) => item.getAttribute('aria-checked') === 'true').map((item) => item.dataset.toggle!);
+    for (const row of picker.querySelectorAll<HTMLElement>('[data-tool]')) row.classList.toggle('is-off', !active.includes(row.dataset.tool!));
+    for (const preset of presets) {
+      const set = preset.dataset.preset!.split(' ').filter(Boolean);
+      preset.setAttribute('aria-pressed', String(set.length === active.length && set.every((item) => active.includes(item))));
+    }
+    // Like the app: with every tool off, the Tools tab goes away too.
+    picker.toggleAttribute('data-empty', active.length === 0);
+  };
+  for (const item of toggles) item.addEventListener('click', () => { item.setAttribute('aria-checked', String(item.getAttribute('aria-checked') !== 'true')); update(); });
+  for (const preset of presets) preset.addEventListener('click', () => {
+    const set = preset.dataset.preset!.split(' ');
+    for (const item of toggles) item.setAttribute('aria-checked', String(set.includes(item.dataset.toggle!)));
+    update();
+  });
+</script>

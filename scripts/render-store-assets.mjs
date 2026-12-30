@@ -25,7 +25,7 @@ const fonts = {
   '/fonts/serif-italic.woff2': path.join(repo, 'node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2'),
 };
 for (const lang of locales) {
-  const scenes = new Set([...campaign.feature.scenes, ...Object.values(campaign.export.webUi)]);
+  const scenes = new Set(campaign.feature.scenes);
   for (const slide of campaign.slides) for (const scene of [slide.scene, slide.paired, ...(slide.trio || [])]) if (scene) scenes.add(scene);
   if (webLocales.includes(lang)) for (const slide of webSlides) for (const scene of [slide.scene, slide.paired, ...(slide.trio || [])]) if (scene) scenes.add(scene);
   for (const scene of scenes) await stat(path.join(source, 'raw', lang, `${scene}.png`));
@@ -100,15 +100,10 @@ try {
     if (!webLocales.includes(lang)) continue;
     await copyFile(graphic, path.join(webAssets, lang, 'feature-graphic.jpg'));
     await sharp(graphic).webp({ quality: 92, effort: 6 }).toFile(path.join(webAssets, lang, 'feature-graphic.webp'));
-    // Small authentic UI assets let the web hero show the app without nesting an old marketing poster.
-    await mkdir(path.join(webAssets, 'ui', lang), { recursive: true });
-    for (const [name, scene] of Object.entries(campaign.export.webUi)) {
-      await sharp(path.join(source, 'raw', lang, `${scene}.png`)).resize({ width: 720 }).webp({ quality: 92, effort: 6 }).toFile(path.join(webAssets, 'ui', lang, `${name}.webp`));
-    }
   }
   const gallery = [...campaign.slides, ...webSlides].map(slide => ({
     ...slide,
-    ...Object.fromEntries(['headline', 'subtitle', 'label', 'alt'].map(field => [field, Object.fromEntries(webLocales.map(lang => [lang, slide[field][lang]]))])),
+    ...Object.fromEntries(['headline', 'subtitle', 'label', 'alt'].map(field => [field, Object.fromEntries(campaign.export.locales.filter(lang => slide[field]?.[lang]).map(lang => [lang, slide[field][lang]]))])),
   }));
   await writeFile(path.join(repo, 'src/data/store-screenshots.json'), JSON.stringify(gallery, null, 2)+'\n');
   exported.sort((a, b) => campaign.export.locales.indexOf(a.lang) - campaign.export.locales.indexOf(b.lang) || a.id.localeCompare(b.id));

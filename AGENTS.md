@@ -11,14 +11,30 @@ not here.
 - **Base path `/fun-phone-web/`.** Build internal URLs and asset paths with
   `import.meta.env.BASE_URL`; a hard-coded root path breaks on GitHub Pages. Routes use trailing
   slashes (`trailingSlash: 'always'`).
-- **Bilingual ES/EN on the client.** Every visible string needs both variants, toggled by the Alpine
-  `lang` state in `src/layouts/Base.astro`:
-  `<span x-cloak x-show="lang==='es'">…</span><span x-cloak x-show="lang==='en'">…</span>`.
+- **Five languages, one route each.** English is at the root and `/es/`, `/pt/`, `/fr/` and `/de/`
+  mirror it (`src/pages/[...lang]/`). Write each visible string in Spanish and English next to the
+  markup, with `<T es="…" en="…" />` or `t('…', '…')` from `useT(Astro.url)`; PT, FR and DE live in
+  `src/i18n/{pt,fr,de}.json`, keyed by the English text. The build fails when one is missing. Use the
+  app's own strings (`core/ui/src/main/res/values-*`) for anything the app names. Build internal links
+  with `t.url('features/')` so they stay in the language.
 - **Theme.** Dark mode is class-based (`html.dark`, declared with `@custom-variant dark` in
   `src/styles/global.css`). Colors come from the CSS variables (`--ink`, `--paper`, `--flame`,
   `--surface`) exposed through `@theme`; add tokens there rather than ad-hoc CSS or a
   `tailwind.config.*`. Use `.band-dark` for sections that stay dark in both themes.
-- **Product copy** lives in `src/data/` (`features.ts`, `faq.ts`, `site.ts`). The site speaks for
+- **Modules.** `src/data/modules.ts` lists every app module and feeds the menu, the footer, the
+  features index and one page per module (`/features/<slug>/`). Each module has a `data-tint`, defined
+  in `global.css` for both themes.
+- **App screens are recreated, not captured,** wherever people can touch them (`src/components/home/`,
+  `src/components/app/`). They share `src/styles/app-ui.css`, measured in `cqw` of the phone (100cqw is
+  427 dp), and must match the Compose code: same texts, order, sizes and gestures (the answer circle
+  acts only at the end of its travel, as in `IncomingSwipePolicy.kt`). `src/scripts/call-art.ts` ports
+  `CallBackgroundArt.kt` and `src/scripts/accent.ts` ports `AccentPalette.kt`: when the app changes,
+  update them. Module pages use the animated drawings of
+  `ToolVignette.astro`, never captures. Icons, contacts and ringtones come from `npm run import:app-assets`.
+- **Promo video.** `public/assets/video/` holds web copies in five languages and two formats. The film
+  is rendered from the built site, so re-render it when a demo changes noticeably.
+- **Motion** must have a still version for `prefers-reduced-motion`.
+- **Product copy** lives in `src/data/` (`modules.ts`, `calls.ts`, `style.ts`, `faq.ts`, `site.ts`). The site speaks for
   the app, so check every claim against the app repository (README, PLAY_STORE_LISTING, PRIVACY)
   before changing it.
 - **Google Play links** go through `playStoreUrl(content)` in `src/data/play-store.ts`, so each CTA
