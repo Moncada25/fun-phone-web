@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
 import FAQBlock from '../../components/FAQBlock.astro';
 import Icon from '../../components/Icon.astro';
 import InstallButtons from '../../components/InstallButtons.astro';
@@ -32,35 +33,23 @@ const help = [
 >
   <script is:inline type="application/ld+json" slot="head" set:html={faqSchema}></script>
 
-  <section class="relative overflow-hidden">
-    <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-editorial relative pb-14 pt-12 text-center md:pb-16 md:pt-20">
-      <p class="eyebrow">FAQ</p>
-      <h1 class="mx-auto mt-5 max-w-4xl text-balance font-display-condensed text-[2.75rem] font-extrabold leading-[0.95] tracking-tightest text-ink sm:text-[4rem] md:text-[5rem]">
-        <span x-cloak x-show="lang==='es'">Preguntas </span>
-        <span x-cloak x-show="lang==='en'">Frequently asked </span>
-        <span class="font-serif-italic font-normal text-flame">
-          <span x-cloak x-show="lang==='es'">frecuentes</span>
-          <span x-cloak x-show="lang==='en'">questions</span>
-        </span>
-      </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-ink-muted">
-        <span x-cloak x-show="lang==='es'">Instalación, código abierto, privacidad y funciones. ¿No encuentras tu respuesta? Escríbenos.</span>
-        <span x-cloak x-show="lang==='en'">Setup, open source, privacy and features. Can't find your answer? Get in touch.</span>
-      </p>
-    </div>
-  </section>
+  <header class="container-editorial pb-14 pt-12 md:pt-20">
+    <h1 class="max-w-6xl text-balance font-display-condensed text-[clamp(3rem,8.6vw,8rem)] font-extrabold leading-[0.9] tracking-tightest">
+      <T es="Preguntas" en="Frequently asked" /> <span class="font-serif-italic font-normal text-flame"><T es="frecuentes." en="questions." /></span>
+    </h1>
+    <p class="lead mt-7"><T es="Instalación, código abierto, privacidad y funciones. ¿No encuentras tu respuesta? Escríbenos." en="Setup, open source, privacy and features. Can’t find your answer? Get in touch." /></p>
+  </header>
 
   <section class="container-editorial pb-8">
-    <div class="mx-auto max-w-3xl">
+    <div>
       <FAQBlock />
     </div>
   </section>
 
   <section class="section">
     <div class="container-editorial">
-      <div class="mx-auto max-w-5xl">
-        <h2 class="section-title text-center text-ink">
+      <div>
+        <h2 class="section-title text-ink">
           <span x-cloak x-show="lang==='es'">¿Necesitas ayuda?</span>
           <span x-cloak x-show="lang==='en'">Need help?</span>
         </h2>
@@ -88,7 +77,7 @@ const help = [
             </a>
           ))}
         </div>
-        <div class="mt-14 flex justify-center">
+        <div class="mt-14">
           <InstallButtons content="faq_cta" />
         </div>
       </div>

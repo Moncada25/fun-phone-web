@@ -28,7 +28,7 @@
   <a href="https://moncada25.github.io/fun-phone-web/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/site-es-dark.jpg">
-      <img src="docs/media/site-es-light.jpg" width="880" alt="Portada del sitio de Fun Phone, con las pantallas del marcador y de favoritos junto al titular">
+      <img src="docs/media/site-es-light.jpg" width="880" alt="Portada del sitio de Fun Phone, con una llamada entrante en vivo junto al titular">
     </picture>
   </a>
 </p>
@@ -65,8 +65,9 @@ sitio web.
 
 | Página | Archivo | Contenido |
 | --- | --- | --- |
-| [Inicio](https://moncada25.github.io/fun-phone-web/) | `src/pages/index.astro` | Presentación, el video de 38 segundos, funciones, estilos, galería, privacidad y opciones de instalación |
-| [Funciones](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/features/index.astro` | Catálogo completo de funciones |
+| [Inicio](https://moncada25.github.io/fun-phone-web/) | `src/pages/index.astro` | Un recorrido interactivo: llamada entrante en vivo, marcador T9, tonos, reglas de spam, estudio de estilos, herramientas, un 2048 jugable, video, privacidad y opciones de instalación |
+| [Funciones](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/features/index.astro` | Todos los módulos, con buscador, y la galería |
+| Páginas de módulo (`/features/<slug>/`) | `src/pages/features/[slug].astro` | Una página para cada uno de los 18 módulos de la app |
 | [Preguntas](https://moncada25.github.io/fun-phone-web/faq/) | `src/pages/faq/index.astro` | Preguntas frecuentes |
 | [Privacidad](https://moncada25.github.io/fun-phone-web/privacy/) | `src/pages/privacy/index.astro` | Política de privacidad, flujos de datos y permisos |
 
@@ -121,6 +122,7 @@ El servidor de desarrollo muestra una URL local como `http://localhost:4321/fun-
 | `npm run check:lighthouse` | Presupuestos de Lighthouse y Web Vitals de las cuatro páginas. |
 | `npm run check:security` | `npm audit` de avisos de gravedad alta. |
 | `npm run render:store` | Genera las imágenes de Google Play a partir de las capturas de la app. |
+| `npm run import:app-assets` | Importa capturas, iconos, tonos y grabaciones del repositorio de la app (necesita ffmpeg). |
 
 ## Estructura del proyecto
 
@@ -130,7 +132,9 @@ fun-phone-web/
 │   ├── pages/        # una carpeta por ruta; las URLs terminan en barra
 │   ├── layouts/      # Base.astro: metadatos, tema, idioma y service worker
 │   ├── components/   # navegación, footer, botones de instalación, galería y bloques compartidos
-│   ├── data/         # textos del producto (funciones, preguntas), datos y enlaces de Google Play
+│   ├── data/         # textos del producto (módulos, preguntas), datos y enlaces de Google Play
+│   ├── scripts/      # código del navegador que comparten las demos
+│   ├── assets/       # fuentes recortadas
 │   └── styles/       # global.css (entrada de Tailwind y tokens de diseño) y fuentes
 ├── public/
 │   ├── assets/       # logo, capturas de la tienda y videos del promo

@@ -28,7 +28,7 @@
   <a href="https://moncada25.github.io/fun-phone-web/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/site-en-dark.jpg">
-      <img src="docs/media/site-en-light.jpg" width="880" alt="The Fun Phone website home page, with the dialer and favorites screens next to the headline">
+      <img src="docs/media/site-en-light.jpg" width="880" alt="The Fun Phone website home page, with a live incoming call next to the headline">
     </picture>
   </a>
 </p>
@@ -64,8 +64,9 @@ This repository holds only the website.
 
 | Page | Source | Contents |
 | --- | --- | --- |
-| [Home](https://moncada25.github.io/fun-phone-web/) | `src/pages/index.astro` | Introduction, the 38-second promo video, features, styles, gallery, privacy and install options |
-| [Features](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/features/index.astro` | The full feature catalog |
+| [Home](https://moncada25.github.io/fun-phone-web/) | `src/pages/index.astro` | An interactive tour: a live incoming call, T9 dialer, ringtones, spam rules, style studio, tools, a playable 2048, video, privacy and install options |
+| [Features](https://moncada25.github.io/fun-phone-web/features/) | `src/pages/features/index.astro` | Every module, with search, and the gallery |
+| Module pages (`/features/<slug>/`) | `src/pages/features/[slug].astro` | One page for each of the 18 app modules |
 | [FAQ](https://moncada25.github.io/fun-phone-web/faq/) | `src/pages/faq/index.astro` | Frequently asked questions |
 | [Privacy](https://moncada25.github.io/fun-phone-web/privacy/) | `src/pages/privacy/index.astro` | Privacy policy, data flows and permissions |
 
@@ -118,6 +119,7 @@ The dev server prints a local URL such as `http://localhost:4321/fun-phone-web/`
 | `npm run check:lighthouse` | Lighthouse and Web Vitals budgets for the four pages. |
 | `npm run check:security` | `npm audit` for high-severity advisories. |
 | `npm run render:store` | Renders the Google Play images from the app screenshots. |
+| `npm run import:app-assets` | Imports captures, icons, ringtones and recordings from the app repository (needs ffmpeg). |
 
 ## Project structure
 
@@ -127,7 +129,9 @@ fun-phone-web/
 │   ├── pages/        # one folder per route; URLs end with a slash
 │   ├── layouts/      # Base.astro: metadata, theme, language and the service worker
 │   ├── components/   # navigation, footer, install buttons, gallery and shared blocks
-│   ├── data/         # product copy (features, FAQ), facts and Google Play links
+│   ├── data/         # product copy (modules, FAQ), facts and Google Play links
+│   ├── scripts/      # browser code shared by the demos
+│   ├── assets/       # font subsets
 │   └── styles/       # global.css (Tailwind entry point and design tokens) and fonts
 ├── public/
 │   ├── assets/       # logo, store screenshots and the promo videos

@@ -1,0 +1,104 @@
+---
+import Icon from '../Icon.astro';
+import T from '../T.astro';
+import { modulesByGroup } from '../../data/modules';
+
+const tools = modulesByGroup('tools');
+// Same sets as ToolsOrder.kt in the app.
+const presets = [
+  { id: 'essential', es: 'Teléfono esencial', en: 'Essential phone', tools: [] as string[] },
+  { id: 'organize', es: 'Teléfono + organizar', en: 'Phone + organize', tools: ['notes', 'qr', 'voice', 'calendar', 'pomodoro'] },
+  { id: 'everything', es: 'Todo', en: 'Everything', tools: tools.map((tool) => tool.slug) },
+];
+const nav = [['heart', 'Favoritos', 'Favorites'], ['users', 'Contactos', 'Contacts'], ['history', 'Historial', 'History'], ['star', 'Herramientas', 'Tools']] as const;
+---
+
+<section class="section" id="presets" data-tint="sand">
+  <div class="container-editorial grid items-center gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-24" data-picker>
+    <div>
+      <h3 class="reveal font-display-condensed text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold leading-[1.02] tracking-tight"><T es="Enciende solo las que uses." en="Turn on only the ones you use." /></h3>
+      <p class="lead reveal mt-4"><T es="Empieza con un conjunto listo y ajústalo a tu gusto. Lo que apagas desaparece del menú." en="Start with a ready-made set and adjust it. What you turn off disappears from the menu." /></p>
+      <div class="reveal mt-7 flex flex-wrap gap-2" role="group" aria-label="Conjuntos" :aria-label="lang === 'es' ? 'Conjuntos' : 'Sets'">
+        {presets.map((preset) => (
+          <button type="button" class="preset" data-preset={preset.tools.join(' ')} aria-pressed={preset.id === 'organize' ? 'true' : 'false'}><T es={preset.es} en={preset.en} /></button>
+        ))}
+      </div>
+      <ul class="reveal mt-6 grid gap-x-10 sm:grid-cols-2">
+        {tools.map((tool) => (
+          <li class="border-b border-ink/15">
+            <button type="button" role="switch" data-toggle={tool.slug} aria-checked={presets[1].tools.includes(tool.slug) ? 'true' : 'false'} class="flex min-h-[3.9rem] w-full items-center gap-3.5 text-left font-semibold">
+              <Icon name={tool.icon} class="h-5 w-5 shrink-0" />
+              <span class="flex-1"><T es={tool.name.es} en={tool.name.en} /></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="reveal mx-auto w-[min(72vw,20rem)]" aria-hidden="true">
+      <div class="device">
+        <div class="device-screen tool-screen">
+          <p class="tool-title"><span data-when="some"><T es="Herramientas" en="Tools" /></span><span data-when="none"><T es="Favoritos" en="Favorites" /></span></p>
+          <ul class="tool-list">
+            {tools.map((tool) => (
+              <li data-tool={tool.slug} class:list={[!presets[1].tools.includes(tool.slug) && 'is-off']}><span><i><Icon name={tool.icon} class="tool-icon" /></i><b><T es={tool.name.es} en={tool.name.en} /></b></span></li>
+            ))}
+          </ul>
+          <div class="tool-faces">
+            {['alex', 'daniel', 'emma', 'leo'].map((photo) => <img src={`${import.meta.env.BASE_URL}assets/app/contacts/${photo}.webp`} width="240" height="240" alt="" loading="lazy" />)}
+          </div>
+          <div class="tool-nav">
+            {nav.map(([icon, es, en], i) => <span class:list={[i === 3 && 'is-tools', i === 0 && 'is-first']}><b><Icon name={icon} class="tool-icon" /></b><T es={es} en={en} /></span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .preset { min-height: 46px; padding: 0 1.15rem; border-radius: 999px; background: var(--tint); font-weight: 600; transition: background 0.25s, color 0.25s; }
+  .preset:hover { background: color-mix(in srgb, var(--ink) 14%, var(--tint)); }
+  .preset[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .tool-screen { padding: 11cqw 4.5cqw; background: #000; color: #F4F4F6; font-size: 4.4cqw; }
+  .tool-title { padding: 1cqw 1.5cqw 4cqw; font-size: 6cqw; font-weight: 700; }
+  .tool-list { overflow: hidden; border-radius: 6cqw; background: #26262A; }
+  .tool-list li { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s var(--ease-out), opacity 0.3s; }
+  .tool-list li > span { display: flex; align-items: center; gap: 3.5cqw; min-height: 0; height: 13.2cqw; padding: 0 3.5cqw; overflow: hidden; transition: height 0.45s var(--ease-out); }
+  .tool-list li.is-off { opacity: 0; } .tool-list li.is-off > span { height: 0; }
+  .tool-list i { display: grid; place-items: center; flex: none; width: 9cqw; height: 9cqw; border-radius: 2.5cqw; background: #3A3A40; }
+  .tool-list b { font-weight: 600; white-space: nowrap; }
+  :global(.tool-icon) { width: 5cqw; height: 5cqw; }
+  .tool-faces { position: absolute; inset: 26cqw 4.5cqw auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5cqw; opacity: 0; translate: 0 6cqw; transition: opacity 0.4s, translate 0.5s var(--ease-out); }
+  .tool-faces img { width: 100%; height: auto; border-radius: 5cqw; }
+  .tool-nav { position: absolute; inset: auto 4cqw 7cqw; display: flex; padding: 1.8cqw 1cqw; border-radius: 10cqw; background: rgba(54, 54, 60, 0.94); font-size: 2.9cqw; font-weight: 600; text-align: center; }
+  .tool-nav > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; transition: flex 0.45s var(--ease-out), opacity 0.3s; }
+  .tool-nav b { display: grid; place-items: center; width: 13cqw; height: 7.5cqw; margin: 0 auto 0.6cqw; border-radius: 999px; transition: background 0.3s; }
+  .tool-nav .is-tools b { background: #5A5148; color: #FFC46B; }
+  [data-empty] .tool-faces { opacity: 1; translate: 0 0; }
+  [data-empty] .tool-nav .is-tools { flex: 0; opacity: 0; } [data-empty] .tool-nav .is-first b { background: #5A4850; color: #F7A8BD; }
+  [data-when="none"], [data-empty] [data-when="some"] { display: none; } [data-empty] [data-when="none"] { display: inline; }
+</style>
+
+<script>
+  const picker = document.querySelector<HTMLElement>('[data-picker]')!;
+  const toggles = [...picker.querySelectorAll<HTMLElement>('[data-toggle]')];
+  const presets = [...picker.querySelectorAll<HTMLElement>('[data-preset]')];
+  const update = () => {
+    const active = toggles.filter((item) => item.getAttribute('aria-checked') === 'true').map((item) => item.dataset.toggle!);
+    for (const row of picker.querySelectorAll<HTMLElement>('[data-tool]')) row.classList.toggle('is-off', !active.includes(row.dataset.tool!));
+    for (const preset of presets) {
+      const set = preset.dataset.preset!.split(' ').filter(Boolean);
+      preset.setAttribute('aria-pressed', String(set.length === active.length && set.every((item) => active.includes(item))));
+    }
+    // Like the app: with every tool off, the Tools tab goes away too.
+    picker.toggleAttribute('data-empty', active.length === 0);
+  };
+  for (const item of toggles) item.addEventListener('click', () => { item.setAttribute('aria-checked', String(item.getAttribute('aria-checked') !== 'true')); update(); });
+  for (const preset of presets) preset.addEventListener('click', () => {
+    const set = preset.dataset.preset!.split(' ');
+    for (const item of toggles) item.setAttribute('aria-checked', String(set.includes(item.dataset.toggle!)));
+    update();
+  });
+</script>

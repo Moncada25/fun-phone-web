@@ -14,7 +14,8 @@
     "preview": "astro preview",
     "start": "astro dev",
     "check:security": "npm audit --audit-level=high",
-    "render:store": "node scripts/render-store-assets.mjs"
+    "render:store": "node scripts/render-store-assets.mjs",
+    "import:app-assets": "node scripts/import-app-assets.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

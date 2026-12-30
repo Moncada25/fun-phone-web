@@ -1,0 +1,169 @@
+---
+import Icon from '../Icon.astro';
+import T from '../T.astro';
+import { contacts } from '../../data/calls';
+import { accents, launcherIcons } from '../../data/style';
+
+export interface Props { onModulePage?: boolean }
+const { onModulePage = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const styles = [['modern', 'Moderno', 'Modern'], ['minimal', 'Minimalista', 'Minimalist'], ['retro', 'Retro', 'Retro']] as const;
+const themes = [['light', 'Claro', 'Light'], ['amoled', 'AMOLED', 'AMOLED'], ['gray', 'Gris oscuro', 'Dark gray'], ['dim', 'Atenuado', 'Dim']] as const;
+const people = contacts.filter((contact) => ['alex', 'daniel', 'emma', 'leo', 'liam', 'lucia', 'marco', 'mateo'].includes(contact.photo)).sort((a, b) => a.name.localeCompare(b.name));
+const nav = [['heart', 'Favoritos', 'Favorites'], ['users', 'Contactos', 'Contacts'], ['history', 'Historial', 'History'], ['star', 'Herramientas', 'Tools']] as const;
+const iconSrc = (id: string) => base + (id === 'classic' ? 'assets/logo-180.png' : `assets/app/icons/${id}.svg`);
+---
+
+<section class="studio section scroll-mt-20 overflow-hidden" id="style" data-studio data-style="modern" data-theme="light" style="--acc: #1E88E5; --on-acc: #fff">
+  <div class="container-editorial grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] lg:gap-12">
+    <div class="lg:self-start lg:pt-8">
+      <h2 class="section-title reveal"><T es="Hazla tan tuya que nadie la reconozca." en="Make it so yours that nobody recognizes it." /></h2>
+      <p class="lead reveal mt-6"><T es="Tres estilos completos, cuatro temas, 33 colores y 13 iconos. Cambia lo que quieras: el teléfono responde." en="Three complete styles, four themes, 33 colors and 13 icons. Change anything you like and watch the phone respond." /></p>
+      <button type="button" class="surprise reveal mt-8" data-surprise><Icon name="shuffle" class="h-5 w-5" /><T es="Sorpréndeme" en="Surprise me" /></button>
+      {!onModulePage && <p class="reveal mt-4"><a class="text-link" href={base + 'features/style/'}><T es="Ver toda la personalización" en="See every option" /></a></p>}
+    </div>
+
+    <div class="relative mx-auto w-[min(76vw,20rem)] lg:w-full">
+      <div class="device">
+        <div class="device-screen mini" aria-hidden="true">
+          <p class="mini-status"><span>9:41</span><span></span></p>
+          <div class="mini-bar"><span class="mini-title"><T es="Contactos" en="Contacts" /><i>12</i></span><span class="mini-actions"><Icon name="search" class="mini-icon" /></span></div>
+          <p class="mini-search"><Icon name="search" class="mini-icon" /><T es="Buscar contactos" en="Search contacts" /></p>
+          <ul class="mini-list">
+            {people.map((person, i) => (
+              <li>{person.name[0] !== people[i - 1]?.name[0] && <small>{person.name[0]}</small>}<span class="mini-row"><img src={`${base}assets/app/contacts/${person.photo}.webp`} width="48" height="48" alt="" loading="lazy" />{person.name}</span></li>
+            ))}
+          </ul>
+          <div class="mini-nav">
+            {nav.map(([icon, es, en], i) => <span class:list={[i === 1 && 'is-on']}><b><Icon name={icon} class="mini-icon" /></b><T es={es} en={en} /></span>)}
+          </div>
+        </div>
+      </div>
+      <div class="app-icon" aria-hidden="true"><img src={iconSrc('classic')} width="180" height="180" alt="" data-app-icon loading="lazy" /></div>
+    </div>
+
+    <div class="reveal grid min-w-0 gap-7">
+      <fieldset>
+        <legend><T es="Estilo" en="Style" /></legend>
+        <div class="choices">{styles.map(([id, es, en], i) => <button type="button" data-set="style" data-value={id} aria-pressed={i === 0 ? 'true' : 'false'}><T es={es} en={en} /></button>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend><T es="Tema" en="Theme" /></legend>
+        <div class="choices">{themes.map(([id, es, en], i) => <button type="button" data-set="theme" data-value={id} aria-pressed={i === 0 ? 'true' : 'false'}><T es={es} en={en} /></button>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend><T es="Color de acento" en="Accent color" /></legend>
+        <div class="colors">
+          {accents.map(([hex, es, en], i) => <button type="button" data-accent={hex} style={`--c:${hex}`} aria-label={es} :aria-label={`lang === 'es' ? '${es}' : '${en}'`} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><T es="Icono de la app" en="App icon" /></legend>
+        <div class="icons">
+          {launcherIcons.map(([id, es, en], i) => (
+            <button type="button" data-icon={iconSrc(id)} aria-label={es} :aria-label={`lang === 'es' ? '${es}' : '${en}'`} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <img src={iconSrc(id)} width="72" height="72" alt="" loading="lazy" class:list={[id === 'classic' && 'is-classic']} />
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<style>
+  .studio { background: color-mix(in oklab, var(--acc) 20%, var(--paper)); transition: background 0.6s; }
+  .surprise { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 52px; padding: 0 1.5rem; border-radius: 999px; background: var(--acc); color: var(--on-acc); font-weight: 700; transition: background 0.5s, scale 0.3s var(--ease-out); }
+  .surprise:hover { scale: 1.04; }
+  .surprise :global(svg) { transition: rotate 0.6s var(--ease-out); }
+  .surprise:active :global(svg) { rotate: 180deg; }
+  legend { margin-bottom: 0.7rem; font-weight: 700; }
+  .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .choices button { min-height: 46px; padding: 0 1.15rem; border-radius: 999px; background: color-mix(in srgb, var(--surface) 75%, transparent); font-weight: 600; transition: background 0.25s, color 0.25s; }
+  .choices button:hover { background: var(--surface); }
+  .choices button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .colors { display: grid; grid-template-columns: repeat(auto-fill, 44px); justify-content: space-between; margin: -6px; }
+  .colors button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  .colors button::before { content: ""; width: 30px; height: 30px; border-radius: 50%; background: var(--c); transition: scale 0.35s var(--ease-out), box-shadow 0.2s; }
+  .colors button:hover::before { scale: 1.15; }
+  .colors button[aria-pressed="true"]::before { box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 20%, var(--paper)), 0 0 0 5.5px var(--ink); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, 52px); gap: 0.6rem; }
+  .icons button { width: 52px; height: 52px; border-radius: 17px; overflow: hidden; background: #fff; transition: translate 0.35s var(--ease-out); }
+  .icons button:hover { translate: 0 -4px; }
+  .icons button[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+  .icons img { width: 100%; height: 100%; } .is-classic { padding: 7px; }
+
+  .app-icon { position: absolute; right: -7%; bottom: 17%; width: 25%; aspect-ratio: 1; overflow: hidden; border-radius: 30%; background: #fff; box-shadow: 0 24px 50px -16px rgba(10, 10, 14, 0.55); }
+  .app-icon img { width: 100%; height: 100%; } .app-icon img[src$=".png"] { padding: 13%; }
+  @media (max-width: 1023px) { .app-icon { right: -8%; } }
+
+  .mini { --bg: #E3E6EB; --card: #fff; --text: #17181C; --soft: #5B5E66; --bar: rgba(255, 255, 255, 0.82); --mark: color-mix(in oklab, var(--acc) 26%, var(--card)); display: flex; flex-direction: column; padding: 3.4cqw 4.5cqw 0; background: var(--bg); color: var(--text); font-size: 4.3cqw; font-weight: 600; transition: background 0.5s, color 0.5s; }
+  [data-theme="amoled"] .mini { --bg: #000; --card: #1C1C20; --text: #F4F4F6; --soft: #A5A7B0; --bar: rgba(48, 48, 54, 0.86); }
+  [data-theme="gray"] .mini { --bg: #1B1C1F; --card: #2C2D32; --text: #F4F4F6; --soft: #A9ABB4; --bar: rgba(62, 63, 70, 0.88); }
+  [data-theme="dim"] .mini { --bg: #35373D; --card: #474A52; --text: #F6F6F8; --soft: #C0C3CC; --bar: rgba(86, 89, 98, 0.9); }
+  .mini > * { position: relative; }
+  .mini-status { display: flex; justify-content: space-between; padding: 0 2cqw 4cqw; font-size: 3.8cqw; }
+  .mini-status span:last-child { width: 5.6cqw; height: 2.9cqw; border-radius: 0.9cqw; background: currentColor; }
+  .mini-bar { display: flex; align-items: center; justify-content: space-between; min-height: 13cqw; }
+  .mini-title { display: inline-flex; align-items: center; gap: 2.5cqw; font-size: 6cqw; font-weight: 700; transition: font-size 0.4s var(--ease-out), padding 0.4s var(--ease-out); }
+  .mini-title i { padding: 0.4cqw 2.2cqw; border-radius: 999px; background: var(--card); font-size: 3.4cqw; font-style: normal; }
+  :global(.mini-icon) { width: 5.4cqw; height: 5.4cqw; }
+  .mini-actions { opacity: 0; }
+  .mini-search { display: flex; align-items: center; gap: 2.5cqw; height: 11.5cqw; margin-block: 2cqw 3cqw; padding: 0 4cqw; border-radius: 999px; background: var(--card); color: var(--soft); font-weight: 500; transition: height 0.45s var(--ease-out), margin 0.45s var(--ease-out), opacity 0.2s; overflow: hidden; }
+  .mini-list { display: grid; gap: 1.2cqw; }
+  .mini-list small { display: block; padding: 1.2cqw 2cqw 0.8cqw; font-size: 3.5cqw; color: var(--soft); }
+  .mini-row { display: flex; align-items: center; gap: 3.5cqw; height: 14.5cqw; padding: 0 4cqw; border-radius: 4.5cqw; background: var(--card); transition: border-radius 0.4s, background 0.5s; }
+  .mini-row img { width: 9.5cqw; height: 9.5cqw; border-radius: 50%; }
+  .mini-nav { position: absolute !important; z-index: 2; inset: auto 4cqw 7cqw; display: flex; justify-content: space-around; padding: 1.8cqw 1cqw; border-radius: 10cqw; background: var(--bar); font-size: 2.9cqw; text-align: center; box-shadow: 0 2cqw 8cqw rgba(0, 0, 0, 0.2); transition: inset 0.5s var(--ease-out), border-radius 0.5s var(--ease-out), background 0.5s, padding 0.5s; }
+  .mini-nav > span { flex: 1; } .mini-nav b { display: grid; place-items: center; width: 13cqw; height: 7.5cqw; margin: 0 auto 0.6cqw; border-radius: 999px; }
+  .mini-nav .is-on b { background: var(--mark); } .mini-nav .is-on { color: color-mix(in oklab, var(--acc) 62%, var(--text)); }
+  [data-style="minimal"] .mini-title { padding: 2.2cqw 4cqw; border-radius: 999px; background: var(--card); font-size: 4.6cqw; }
+  [data-style="minimal"] .mini-title i { background: var(--bg); }
+  [data-style="minimal"] .mini-actions, [data-style="retro"] .mini-actions { opacity: 1; }
+  [data-style="minimal"] .mini-search, [data-style="retro"] .mini-search { height: 0; margin-block: 0.5cqw; opacity: 0; }
+  [data-style="minimal"] .mini-nav, [data-style="retro"] .mini-nav { inset: auto 0 0; padding-bottom: 6cqw; border-radius: 0; background: var(--card); box-shadow: none; }
+  .mini::before { content: ""; position: absolute; inset: 0 0 auto; height: 27cqw; background: var(--acc); translate: 0 -101%; transition: translate 0.5s var(--ease-out), background 0.5s; }
+  [data-style="retro"] .mini::before { translate: 0 0; }
+  [data-style="retro"] :is(.mini-status, .mini-bar) { color: var(--on-acc); }
+  [data-style="retro"] .mini-title i { background: color-mix(in srgb, var(--on-acc) 22%, transparent); }
+  [data-style="retro"] .mini-row { border-radius: 2cqw; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/call-art';
+
+  const studio = document.querySelector<HTMLElement>('[data-studio]')!;
+  const all = (selector: string) => [...studio.querySelectorAll<HTMLElement>(selector)];
+  const press = (selector: string, chosen: HTMLElement) => { for (const item of all(selector)) item.setAttribute('aria-pressed', String(item === chosen)); };
+  // Black or white over the accent, whichever reads better.
+  const onColor = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((at) => { const v = parseInt(hex.slice(at, at + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.183 ? '#101014' : '#fff';
+  };
+  const setAccent = (button: HTMLElement) => {
+    press('[data-accent]', button);
+    studio.style.setProperty('--acc', button.dataset.accent!);
+    studio.style.setProperty('--on-acc', onColor(button.dataset.accent!));
+  };
+  const setOption = (button: HTMLElement) => {
+    press(`[data-set="${button.dataset.set}"]`, button);
+    studio.setAttribute(`data-${button.dataset.set}`, button.dataset.value!);
+  };
+  const setIcon = (button: HTMLElement) => {
+    press('[data-icon]', button);
+    const icon = studio.querySelector<HTMLImageElement>('[data-app-icon]')!;
+    icon.src = button.dataset.icon!;
+    if (!reducedMotion()) icon.parentElement!.animate({ scale: [0.7, 1], rotate: ['-14deg', '0deg'] }, { duration: 550, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
+  };
+  setAccent(all('[data-accent]')[0]);
+  for (const button of all('[data-accent]')) button.addEventListener('click', () => setAccent(button));
+  for (const button of all('[data-set]')) button.addEventListener('click', () => setOption(button));
+  for (const button of all('[data-icon]')) button.addEventListener('click', () => setIcon(button));
+  studio.querySelector('[data-surprise]')!.addEventListener('click', () => {
+    const pick = (selector: string) => { const options = all(selector).filter((item) => item.getAttribute('aria-pressed') !== 'true'); return options[Math.floor(Math.random() * options.length)]; };
+    setAccent(pick('[data-accent]'));
+    setOption(pick('[data-set="style"]'));
+    setOption(pick('[data-set="theme"]'));
+    setIcon(pick('[data-icon]'));
+  });
+</script>

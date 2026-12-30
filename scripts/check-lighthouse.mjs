@@ -12,7 +12,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const distRoot = path.join(repoRoot, 'dist');
 const reportRoot = path.join(repoRoot, '.lighthouse-reports', new Date().toISOString().replaceAll(':', '-'));
 const basePath = '/fun-phone-web/';
-const routes = ['', 'features/', 'privacy/', 'faq/'];
+const routes = ['', 'features/', 'features/calls/', 'privacy/', 'faq/'];
 const categoryBudgets = {
   performance: 0.9,
   accessibility: 0.95,
@@ -30,6 +30,8 @@ const mimeTypes = {
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.m4a': 'audio/mp4',
+  '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json',

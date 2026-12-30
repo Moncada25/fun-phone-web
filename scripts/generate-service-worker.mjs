@@ -7,6 +7,8 @@ const { count, size, warnings } = await generateSW({
   directoryIndex: 'index.html',
   globDirectory: 'dist',
   globIgnores: [
+    'assets/app/**',
+    'features/*/index.html',
     'assets/screenshots/**',
     'service-worker.js',
   ],
@@ -15,6 +17,19 @@ const { count, size, warnings } = await generateSW({
     'licenses/*.txt',
   ],
   inlineWorkboxRuntime: true,
+  // Module pages and the media of the demos are kept as they are visited, not downloaded up front.
+  runtimeCaching: [
+    {
+      urlPattern: ({ request, url }) => request.mode === 'navigate' && /\/features\/[^/]+\/$/.test(url.pathname),
+      handler: 'NetworkFirst',
+      options: { cacheName: 'fun-phone-web-modules', networkTimeoutSeconds: 4 },
+    },
+    {
+      urlPattern: /\/assets\/app\/.+\.(?:webp|svg)$/,
+      handler: 'StaleWhileRevalidate',
+      options: { cacheName: 'fun-phone-web-app-media', expiration: { maxEntries: 120 } },
+    },
+  ],
   maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
   mode: 'production',
   skipWaiting: true,

@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
-import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
-import titleSerifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import displayFont from '../assets/fonts/bricolage-text.woff2?url';
+import headlineFont from '../assets/fonts/bricolage-headline.woff2?url';
+import titleSerifFont from '../assets/fonts/instrument-serif-italic.woff2?url';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import StickyCTA from '../components/StickyCTA.astro';
@@ -15,6 +16,8 @@ export interface Props {
   noSticky?: boolean;
   noChrome?: boolean;
   preloadSerifFont?: boolean;
+  /** The first section runs behind the navigation bar. */
+  bleed?: boolean;
 }
 
 const {
@@ -26,6 +29,7 @@ const {
   noSticky = false,
   noChrome = false,
   preloadSerifFont = true,
+  bleed = false,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
@@ -59,6 +63,7 @@ const heroImg = new URL(
     <link rel="icon" type="image/png" sizes="96x96" href={base + 'assets/logo-96.png'} />
     <link rel="apple-touch-icon" href={base + 'assets/logo-180.png'} />
 
+    <link rel="preload" href={headlineFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     {preloadSerifFont && <link rel="preload" href={titleSerifFont} as="font" type="font/woff2" crossorigin />}
 
@@ -107,7 +112,7 @@ const heroImg = new URL(
   <body class:list={["bg-paper text-ink antialiased selection:bg-flame selection:text-paper", bodyClass]}>
     {!noChrome && <Navbar />}
 
-    <main id="main-content" class={noChrome ? '' : 'pt-[88px]'}>
+    <main id="main-content" class={noChrome || bleed ? '' : 'pt-[88px]'}>
       <slot />
     </main>
 
@@ -122,6 +127,18 @@ const heroImg = new URL(
           else setTimeout(register, 500);
         });
       }
+    </script>
+
+    <script is:inline>
+      // A link marked data-morph hands its picture to the next page, where `.module-media` picks it up.
+      (function () {
+        const clear = () => document.querySelectorAll('[data-morph-target]').forEach((el) => { el.style.viewTransitionName = ''; });
+        document.addEventListener('click', (event) => {
+          const target = event.target.closest?.('a[data-morph]')?.querySelector('[data-morph-target]');
+          if (target) { clear(); target.style.viewTransitionName = 'module-media'; }
+        });
+        window.addEventListener('pageshow', (event) => { if (event.persisted) clear(); });
+      })();
     </script>
 
     <script is:inline>
@@ -141,6 +158,9 @@ const heroImg = new URL(
           });
         }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
         document.querySelectorAll('.reveal').forEach(function (el) {
+          // Siblings that enter together follow each other instead of moving as one block.
+          const order = Array.prototype.indexOf.call(el.parentElement.children, el);
+          el.style.setProperty('--reveal-delay', Math.min(order, 5) * 70 + 'ms');
           if (el.getBoundingClientRect().top >= window.innerHeight) el.classList.add('reveal-pending');
           io.observe(el);
         });

@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +11,9 @@ const pages = new Map([
   ['privacy/index.html', `${siteUrl}privacy/`],
   ['faq/index.html', `${siteUrl}faq/`],
 ]);
+const moduleDirs = (await readdir(path.join(distRoot, 'features'), { withFileTypes: true })).filter((entry) => entry.isDirectory());
+if (moduleDirs.length < 18) throw new Error(`Expected a page for each app module, found ${moduleDirs.length}.`);
+for (const { name } of moduleDirs) pages.set(`features/${name}/index.html`, `${siteUrl}features/${name}/`);
 
 function requireMatch(html, pattern, message) {
   const match = html.match(pattern);

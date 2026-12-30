@@ -1,0 +1,362 @@
+---
+// The app's Modern keypad: measures, colors and states come from DialerModernLayout.kt, NumberKeypad.kt
+// and the store capture of the same screen. One cqw is 4.27 dp.
+import Icon from '../Icon.astro';
+import MaterialIcon from '../MaterialIcon.astro';
+import T from '../T.astro';
+import { contacts } from '../../data/calls';
+
+export interface Props { onModulePage?: boolean }
+const { onModulePage = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']];
+const callControls = [
+  ['mic', 'Silenciar', 'Mute'], ['dialpad', 'Teclado', 'Keypad'], ['speaker', 'Altavoz', 'Speaker'],
+  ['add', 'Añadir llamada', 'Add call'], ['pause', 'Espera', 'Hold'], ['merge', 'Combinar', 'Merge'],
+] as const;
+---
+
+<section class="section scroll-mt-20" id="dialer" data-tint="sky">
+  <div class="container-editorial grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20">
+    <div>
+      <h2 class="section-title reveal"><T es="Escribe un nombre con los números." en="Spell a name with the numbers." /></h2>
+      <p class="lead reveal mt-6">
+        <T
+          es="La búsqueda T9 encuentra a tu gente mientras marcas, por nombre o por teléfono. Pruébala aquí: el teclado funciona, también con el de tu computador."
+          en="T9 search finds your people as you dial, by name or by number. Try it here: the keypad works, and so does your keyboard."
+        />
+      </p>
+      <div class="reveal mt-8 flex flex-wrap gap-2.5" data-tries>
+        {[['3662', { es: 'Emma', en: 'Emma' }], ['7634', { es: 'Sofía', en: 'Sofía' }], ['6272', { es: 'Marco', en: 'Marco' }], ['+57', { es: 'Colombia', en: 'Colombia' }]].map(([digits, label]) => (
+          <button type="button" class="try" data-try={digits as string}>
+            <span class="font-extrabold tabular-nums">{digits as string}</span>
+            <span class="text-ink-muted"><T es={(label as { es: string }).es} en={(label as { en: string }).en} /></span>
+          </button>
+        ))}
+      </div>
+      <button type="button" class="sound reveal mt-5" data-sound aria-pressed="true">
+        <span class="on"><Icon name="sound" /></span><span class="off"><Icon name="muted" /></span><T es="Tonos de marcación" en="Dial tones" />
+      </button>
+      {!onModulePage && <p class="reveal mt-5"><a class="text-link" href={base + 'features/dialer/'}><T es="Todo sobre el marcador" en="All about the dialer" /></a></p>}
+    </div>
+
+    <div class="dialer-phone reveal">
+      <div class="device">
+        <div class="device-screen dialer" data-dialer tabindex="0" role="group" aria-label="Marcador de prueba" :aria-label="lang === 'es' ? 'Marcador de prueba' : 'Demo dialer'">
+          <div class="d-status" aria-hidden="true"><span>9:41</span><span><MaterialIcon name="signal" /><MaterialIcon name="wifi" /><MaterialIcon name="battery" /></span></div>
+
+          <div class="d-keypad" data-keypad>
+            <p class="d-bar"><MaterialIcon name="back" /><T es="Teclado" en="Keypad" /></p>
+            <div class="d-results scrollbar-hide" data-results aria-live="polite"></div>
+            <div class="d-sheet">
+              <p class="d-context"><span class="d-chip d-flag" data-flag></span><button type="button" class="d-chip d-match" data-match><MaterialIcon name="person" /><span data-match-name></span></button></p>
+              <div class="d-line">
+                <span class="d-side" aria-hidden="true"><MaterialIcon name="personAdd" /></span>
+                <output class="d-number" data-output></output>
+                <button type="button" class="d-side" data-erase aria-label="Borrar" :aria-label="lang === 'es' ? 'Borrar' : 'Delete'"><MaterialIcon name="backspace" /></button>
+              </div>
+              <div class="d-keys">
+                {keys.map(([digit, letters]) => (
+                  <button type="button" data-key={digit}><b>{digit}</b>{digit === '1' ? <MaterialIcon name="voicemail" /> : letters && <small>{letters}</small>}</button>
+                ))}
+              </div>
+              <div class="d-actions">
+                <span class="d-whatsapp" aria-hidden="true"><MaterialIcon name="whatsapp" /></span>
+                <button type="button" class="d-call" data-call><MaterialIcon name="call" /><T es="Llamar" en="Call" /></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-calling" data-calling inert>
+            <span class="d-photo"><img alt="" width="240" height="240" data-calling-photo hidden /><MaterialIcon name="person" /></span>
+            <p class="d-state"><T es="Llamando…" en="Calling…" /></p>
+            <p class="d-name" data-calling-name></p>
+            <p class="d-phone" data-calling-number></p>
+            <div class="d-controls" aria-hidden="true">
+              {callControls.map(([icon, es, en], i) => <span class:list={[i > 2 && 'is-off']}><i><MaterialIcon name={icon} /></i><T es={es} en={en} /></span>)}
+            </div>
+            <button type="button" class="d-end" data-end aria-label="Finalizar llamada" :aria-label="lang === 'es' ? 'Finalizar llamada' : 'End call'"><MaterialIcon name="callEnd" /></button>
+          </div>
+          <span class="d-pill" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div hidden>{(['history', 'personAdd', 'call'] as const).map((name) => <span data-icon-source={name}><MaterialIcon name={name} /></span>)}</div>
+</section>
+
+<script type="application/json" is:inline id="demo-contacts" set:html={JSON.stringify({ base: `${base}assets/app/contacts/`, contacts })}></script>
+
+<style>
+  .try { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0 1.1rem; min-height: 48px; border-radius: 999px; background: var(--tint); transition: scale 0.3s var(--ease-out), background 0.2s; }
+  .try:hover { scale: 1.04; }
+  .sound { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; font-weight: 600; color: var(--ink-muted); }
+  .sound:hover { color: var(--ink); }
+  .sound[aria-pressed="false"] .on, .sound[aria-pressed="true"] .off { display: none; }
+  .sound[aria-pressed="false"] { text-decoration: line-through; }
+
+  .dialer-phone { width: min(100%, 23rem); margin-inline: auto; }
+  @media (min-width: 1024px) { .dialer-phone { width: clamp(20rem, calc((100svh - 8.5rem) * 0.448), 24.5rem); } }
+  .device:has(.dialer:focus-visible) { outline: 3px solid var(--flame); outline-offset: 5px; }
+
+  .dialer { --on: #161618; --accent: #1F66AD; background: #E3E5E8; color: var(--on); font-family: Roboto, system-ui, sans-serif; font-size: 3.75cqw; letter-spacing: 0.01em; outline: none; user-select: none; }
+  .dialer :global(svg) { width: 5.6cqw; height: 5.6cqw; }
+  .dialer button { min-width: 0; min-height: 0; touch-action: manipulation; }
+  .d-status { position: absolute; z-index: 4; inset: 3.4cqw 5.2cqw auto; display: flex; justify-content: space-between; align-items: center; font-size: 3.6cqw; font-weight: 600; pointer-events: none; transition: color 0.3s; }
+  .d-status span:last-child { display: flex; gap: 1.2cqw; }
+  .d-status :global(svg) { width: 3.7cqw; height: 3.7cqw; }
+  .d-keypad { position: absolute; inset: 0; }
+  .d-bar { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; align-items: center; gap: 3.5cqw; height: 27cqw; padding: 12.4cqw 3.8cqw 0; background: linear-gradient(#E2E4E7 88%, transparent); font-size: 5.15cqw; font-weight: 600; }
+  .d-results { position: absolute; inset: 27cqw 0 0; overflow-y: auto; overscroll-behavior: contain; padding: 5.6cqw 3.75cqw 126cqw; }
+  .d-results :global(h3) { padding: 0 1cqw 2.7cqw; font-size: 3.3cqw; font-weight: 600; line-height: 1.4; }
+  .d-results :global(.card) { overflow: hidden; border: 0; border-radius: 5.6cqw; background: #fff; }
+  .d-results :global(.row) { position: relative; display: flex; align-items: center; gap: 3.3cqw; height: 16.9cqw; padding: 0 3.75cqw; }
+  .d-results :global(.row + .row::before) { content: ""; position: absolute; inset: 0 3.75cqw auto 16.4cqw; border-top: 1px solid #C9CACD; }
+  .d-results :global(.row img) { width: 9.4cqw; height: 9.4cqw; border-radius: 50%; }
+  .d-results :global(.row > svg) { flex: none; color: #5B5B60; }
+  .d-results :global(.tile) { display: grid; place-items: center; flex: none; width: 9.8cqw; height: 9.8cqw; border-radius: 2.8cqw; background: #EAEAEB; }
+  .d-results :global(b) { display: block; font-weight: 600; line-height: 1.35; }
+  .d-results :global(small) { display: block; font-size: 3.25cqw; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .d-results :global(mark) { background: none; color: var(--accent); font-weight: 700; }
+  .d-results :global(.row button) { display: grid; place-items: center; width: 11.24cqw; height: 11.24cqw; margin-left: auto; border-radius: 50%; color: var(--accent); }
+  .d-results :global(.row button:hover) { background: rgba(31, 102, 173, 0.1); }
+  .d-results :global(.muted) { color: #5B5B60; }
+
+  .d-sheet { position: absolute; z-index: 2; inset: auto 0 4.8cqw; padding: 3cqw 3.75cqw 2.8cqw; border-radius: 7.5cqw 7.5cqw 0 0; background: linear-gradient(#F0F0F0, #EAEAEA 28%, #E4E4E4 58%, #EBEBEB); box-shadow: inset 0 0.25cqw 0 #fff, 0 6cqw 0 #E3E5E8; }
+  .d-context { display: flex; justify-content: center; gap: 1.9cqw; height: 6.1cqw; }
+  .d-chip { display: inline-flex; align-items: center; gap: 1cqw; height: 6.1cqw; padding: 0 2.35cqw; border-radius: 999px; background: #E1E1E1; color: rgba(22, 22, 24, 0.82); font-size: 3.3cqw; font-weight: 600; white-space: nowrap; }
+  .d-chip :global(svg) { width: 4.2cqw; height: 4.2cqw; opacity: 0.88; }
+  .d-flag { font-size: 3.9cqw; }
+  .d-match[hidden] { display: none; }
+  .d-line { display: flex; align-items: center; height: 15cqw; margin-bottom: 1.4cqw; }
+  .d-side { display: grid; place-items: center; flex: none; width: 11.24cqw; height: 11.24cqw; border-radius: 50%; color: rgba(22, 22, 24, 0.78); transition: opacity 0.18s; }
+  .d-side :global(svg) { width: 6.1cqw; height: 6.1cqw; }
+  .dialer:not([data-filled]) .d-side { opacity: 0; pointer-events: none; }
+  .d-number { flex: 1; overflow: hidden; text-align: center; white-space: nowrap; font-size: 8cqw; font-weight: 400; letter-spacing: 0; }
+  .d-number.is-long { font-size: 7cqw; }
+  .dialer:not([data-filled]) .d-number { font-size: 3.75cqw; font-weight: 500; color: rgba(22, 22, 24, 0.62); }
+  .d-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.87cqw; }
+  .d-keys button, .d-whatsapp { display: grid; place-content: center; justify-items: center; height: 15.85cqw; border-radius: 999px; background: rgba(22, 22, 24, 0.065); transition: scale 0.5s cubic-bezier(0.3, 1.8, 0.5, 1), background 0.35s; }
+  .d-keys button:hover { background: rgba(22, 22, 24, 0.1); }
+  .d-keys button:active, .d-keys button.is-down { background: rgba(30, 136, 229, 0.5); scale: 0.9; transition-duration: 0.08s; }
+  .d-keys b { font-size: 6.9cqw; font-weight: 550; line-height: 1.08; letter-spacing: 0; }
+  .d-keys small { font-size: 2.85cqw; font-weight: 400; line-height: 1.2; letter-spacing: 0.04em; color: rgba(22, 22, 24, 0.75); }
+  .d-keys :global(svg) { width: 4.3cqw; height: 4.3cqw; margin-block: -0.45cqw; opacity: 0.7; }
+  .d-actions { display: grid; grid-template-columns: calc((100% - 3.74cqw) / 3) 1fr; gap: 1.87cqw; margin-top: 3.3cqw; }
+  .d-whatsapp :global(svg) { width: 6.1cqw; height: 6.1cqw; }
+  .d-call { display: flex; align-items: center; justify-content: center; gap: 1.9cqw; height: 15.85cqw; border-radius: 999px; background: #4CAF50; font-size: 3.85cqw; font-weight: 600; transition: scale 0.16s, background 0.2s; }
+  .d-call:hover { background: #46A34A; }
+  .d-call:active { scale: 0.95; }
+  .d-pill { position: absolute; z-index: 4; left: 50%; bottom: 1.9cqw; width: 25.3cqw; height: 0.95cqw; border-radius: 999px; background: #535356; translate: -50%; transition: background 0.3s; }
+
+  .d-calling { position: absolute; z-index: 3; inset: 0; background: linear-gradient(#2B2D2D, #0C0D0D 26%, #000 46%); color: #EDEDED; text-align: center; opacity: 0; visibility: hidden; scale: 1.04; transition: opacity 0.3s, scale 0.45s var(--ease-out), visibility 0s 0.3s; }
+  [data-in-call] .d-calling { opacity: 1; visibility: visible; scale: 1; transition-delay: 0s; }
+  [data-in-call] .d-status { color: #fff; } [data-in-call] .d-pill { background: #B9B9BC; }
+  .d-photo { display: grid; place-items: center; width: 29.6cqw; height: 29.6cqw; margin: 49cqw auto 0; border-radius: 50%; background: #3A3C3E; box-shadow: 0 0 0 1.6cqw #222424, 0 0 0 3.4cqw #161717; }
+  .d-photo img { grid-area: 1 / 1; z-index: 1; width: 100%; height: 100%; border-radius: 50%; }
+  .d-photo :global(svg) { grid-area: 1 / 1; width: 14cqw; height: 14cqw; }
+  .d-state { margin-top: 6.2cqw; font-weight: 500; line-height: 1.4; }
+  .d-name { margin-top: 1cqw; padding-inline: 4cqw; overflow: hidden; font-size: 7.7cqw; font-weight: 600; line-height: 1.4; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+  .d-phone { font-size: 3.8cqw; line-height: 2; }
+  .d-controls { position: absolute; inset: 138cqw 4.6cqw auto; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 5.4cqw; font-size: 2.9cqw; font-weight: 500; }
+  .d-controls i { display: grid; place-items: center; width: 17cqw; height: 17cqw; margin: 0 auto 1.9cqw; border-radius: 50%; background: #333435; }
+  .d-controls .is-off { opacity: 0.32; }
+  .d-end { position: absolute; left: 50%; bottom: 12.4cqw; display: grid; place-items: center; width: 39.3cqw; height: 16.4cqw; border-radius: 999px; background: #E53935; translate: -50%; transition: background 0.2s; }
+  .d-end:hover { background: #C62F2B; }
+  .d-end :global(svg) { width: 7.4cqw; height: 7.4cqw; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/call-art';
+  import { el, onLanguage, say, whenNear } from '../../scripts/i18n';
+
+  const pad = document.querySelector<HTMLElement>('[data-dialer]')!;
+  const { base, contacts } = JSON.parse(document.getElementById('demo-contacts')!.textContent!) as { base: string; contacts: { name: string; number: string; photo: string }[] };
+  const output = pad.querySelector<HTMLElement>('[data-output]')!;
+  const results = pad.querySelector<HTMLElement>('[data-results]')!;
+  const soundButton = document.querySelector<HTMLElement>('#dialer [data-sound]')!;
+  const callingScreen = pad.querySelector<HTMLElement>('[data-calling]')!;
+  const keypad = pad.querySelector<HTMLElement>('[data-keypad]')!;
+  const match = pad.querySelector<HTMLElement>('[data-match]')!;
+  const t9 = 'abcdefghijklmnopqrstuvwxyz';
+  const onKey = '22233344455566677778889999';
+  const countries: Record<string, string> = { 1: '🇺🇸', 34: '🇪🇸', 33: '🇫🇷', 44: '🇬🇧', 49: '🇩🇪', 51: '🇵🇪', 52: '🇲🇽', 54: '🇦🇷', 55: '🇧🇷', 56: '🇨🇱', 57: '🇨🇴', 351: '🇵🇹', 593: '🇪🇨' };
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const digitsOf = (text: string) => [...plain(text)].map((letter) => onKey[t9.indexOf(letter)] ?? '').join('');
+  const pretty = (number: string) => `+${number[0]} ${number.slice(1, 4)} ${number.slice(4, 7)} ${number.slice(7)}`;
+  let typed = '';
+  let calling = 0;
+
+  // The two frequencies of each key, as on a real line.
+  let audio: AudioContext | undefined;
+  function tone(key: string) {
+    // Browsers allow sound only after the visitor's first gesture.
+    if (soundButton.getAttribute('aria-pressed') !== 'true' || !navigator.userActivation?.hasBeenActive) return;
+    const index = '123456789*0#'.indexOf(key);
+    if (index < 0) return;
+    audio ??= new AudioContext();
+    void audio.resume();
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.045, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.17);
+    gain.connect(audio.destination);
+    for (const frequency of [[697, 770, 852, 941][Math.floor(index / 3)], [1209, 1336, 1477][index % 3]]) {
+      const oscillator = audio.createOscillator();
+      oscillator.frequency.value = frequency;
+      oscillator.connect(gain);
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.18);
+    }
+  }
+
+  type Contact = (typeof contacts)[number];
+  function search(query: string) {
+    const digits = query.replace(/\D/g, '');
+    if (!digits) return [];
+    // Same rules as filterDialerContacts in the app: names first, and only numbers after +, * or #.
+    const nameKeys = (name: string) => name.split(/[^\p{L}\d]+/u).map((_, i, words) => digitsOf(words.slice(i).join('')));
+    const sorted = [...contacts].sort((a, b) => a.name.localeCompare(b.name));
+    const named = /[+*#]/.test(query) ? [] : sorted.filter((contact) => nameKeys(contact.name).some((key) => key.startsWith(digits)));
+    return [...named, ...sorted.filter((contact) => !named.includes(contact) && contact.number.includes(digits))];
+  }
+
+  const icon = (name: string) => {
+    const svg = document.querySelector(`#dialer [data-icon-source="${name}"]`)!.firstElementChild!.cloneNode(true) as SVGElement;
+    return svg;
+  };
+  const heading = (es: string, en: string) => el('h3', '', say({ es, en }));
+  const row = (lead: Node, title: string, detail: Node | string, tone = '') => {
+    const node = el('div', `row ${tone}`);
+    const text = el('div');
+    if (title) text.append(el('b', '', title));
+    if (detail) { const small = el('small'); small.append(detail); text.append(small); }
+    node.append(lead, text);
+    return node;
+  };
+  // The app marks the typed digits inside the number.
+  const marked = (number: string, digits: string) => {
+    const node = el('span');
+    const at = number.indexOf(digits);
+    if (at < 0) node.append(`+${number}`);
+    else node.append(`+${number.slice(0, at)}`, el('mark', '', digits), number.slice(at + digits.length));
+    return node;
+  };
+
+  let shown = '';
+  function render() {
+    const prefix = typed.startsWith('+') ? [3, 2, 1].map((size) => typed.slice(1, 1 + size)).find((code) => countries[code]) : undefined;
+    const found = search(typed);
+    pad.toggleAttribute('data-filled', typed !== '');
+    output.textContent = typed || say({ es: 'Ingresa un número', en: 'Enter a number' });
+    output.classList.toggle('is-long', typed.length > 11);
+    pad.querySelector('[data-flag]')!.textContent = countries[prefix ?? '1'];
+    match.hidden = found.length !== 1;
+    if (found.length === 1) pad.querySelector('[data-match-name]')!.textContent = found[0].name;
+
+    const card = el('div', 'card');
+    if (!typed) {
+      card.append(row(icon('history'), '', say({ es: 'Sin operaciones recientes', en: 'No recent operations' }), 'muted'));
+      results.replaceChildren(heading('Sugerencias', 'Suggestions'), card);
+    } else if (!found.length) {
+      if (/[*#]/.test(typed)) { results.replaceChildren(); shown = ''; return; }
+      const tile = el('span', 'tile');
+      tile.append(icon('personAdd'));
+      card.append(row(tile, say({ es: 'Añadir contacto', en: 'Add contact' }), typed));
+      results.replaceChildren(card);
+    } else {
+      card.append(...found.map((contact) => {
+        const photo = el('img');
+        Object.assign(photo, { src: `${base}${contact.photo}.webp`, alt: '', width: 40, height: 40 });
+        const item = row(photo, contact.name, marked(contact.number, typed.replace(/\D/g, '')));
+        const button = el('button');
+        button.type = 'button';
+        button.setAttribute('aria-label', say({ es: `Llamar a ${contact.name}`, en: `Call ${contact.name}` }));
+        button.append(icon('call'));
+        button.addEventListener('click', () => call(contact));
+        item.append(button);
+        return item;
+      }));
+      results.replaceChildren(heading('Tus contactos', 'Your contacts'), card);
+    }
+    const key = found.map((contact) => contact.photo).join() || String(Boolean(typed));
+    if (key !== shown && !reducedMotion()) card.animate({ opacity: [0.35, 1] }, { duration: 180 });
+    if (key !== shown) results.scrollTop = 0;
+    shown = key;
+  }
+
+  function press(key: string) {
+    if (calling) return;
+    if (typed.length >= 15) return;
+    typed += key;
+    tone(key);
+    render();
+    const button = pad.querySelector(`[data-key="${key === '+' ? '0' : CSS.escape(key)}"]`);
+    button?.classList.add('is-down');
+    window.setTimeout(() => button?.classList.remove('is-down'), 130);
+  }
+
+  function hangUp() {
+    window.clearTimeout(calling);
+    calling = 0;
+    const hadFocus = callingScreen.contains(document.activeElement);
+    pad.removeAttribute('data-in-call');
+    callingScreen.inert = true;
+    keypad.inert = false;
+    if (hadFocus) pad.querySelector<HTMLElement>('[data-call]')!.focus({ preventScroll: true });
+  }
+
+  function call(contact?: Contact) {
+    const photo = pad.querySelector<HTMLImageElement>('[data-calling-photo]')!;
+    photo.hidden = !contact;
+    if (contact) photo.src = `${base}${contact.photo}.webp`;
+    pad.querySelector('[data-calling-name]')!.textContent = contact?.name ?? typed;
+    pad.querySelector('[data-calling-number]')!.textContent = contact ? pretty(contact.number) : '';
+    pad.setAttribute('data-in-call', '');
+    callingScreen.inert = false;
+    keypad.inert = true;
+    pad.querySelector<HTMLElement>('[data-end]')!.focus({ preventScroll: true });
+    calling = window.setTimeout(hangUp, 5000);
+  }
+
+  for (const button of pad.querySelectorAll<HTMLElement>('[data-key]')) {
+    let hold = 0;
+    button.addEventListener('click', () => { if (hold !== -1) press(button.dataset.key!); hold = 0; });
+    if (button.dataset.key !== '0') continue;
+    // Holding 0 writes +, as on any phone.
+    button.addEventListener('pointerdown', () => { hold = window.setTimeout(() => { hold = -1; press('+'); }, 500); });
+    for (const event of ['pointerup', 'pointerleave']) button.addEventListener(event, () => { if (hold > 0) { window.clearTimeout(hold); hold = 0; } });
+  }
+  const erase = pad.querySelector<HTMLElement>('[data-erase]')!;
+  let erasing = 0;
+  erase.addEventListener('pointerdown', () => { erasing = window.setTimeout(() => { typed = ''; render(); }, 500); });
+  for (const event of ['pointerup', 'pointerleave']) erase.addEventListener(event, () => window.clearTimeout(erasing));
+  erase.addEventListener('click', () => { typed = typed.slice(0, -1); render(); });
+  const callTyped = () => {
+    // Like the app, Call dials what is typed; the chip and the rows call the contact.
+    const digits = typed.replace(/\D/g, '');
+    if (typed) call(contacts.find((contact) => digits.length >= 10 && contact.number.endsWith(digits)));
+    else pad.focus({ preventScroll: true });
+  };
+  pad.querySelector('[data-call]')!.addEventListener('click', callTyped);
+  match.addEventListener('click', () => call(search(typed)[0]));
+  pad.querySelector('[data-end]')!.addEventListener('click', hangUp);
+  soundButton.addEventListener('click', () => soundButton.setAttribute('aria-pressed', String(soundButton.getAttribute('aria-pressed') !== 'true')));
+  pad.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || calling) return;
+    if (/^[0-9*#+]$/.test(event.key)) { event.preventDefault(); press(event.key); }
+    else if (/^[a-z]$/i.test(event.key)) press(digitsOf(event.key));
+    else if (event.key === 'Backspace') { typed = typed.slice(0, -1); render(); }
+  });
+  let typing = 0;
+  function type(text: string) {
+    window.clearInterval(typing);
+    if (calling) hangUp();
+    typed = '';
+    const queue = [...text];
+    press(queue.shift()!);
+    typing = window.setInterval(() => { const key = queue.shift(); if (key) press(key); else window.clearInterval(typing); }, 210);
+  }
+  for (const button of document.querySelectorAll<HTMLElement>('[data-try]')) button.addEventListener('click', () => type(button.dataset.try!));
+  onLanguage(render);
+  whenNear(pad, () => { if (typed) return; if (reducedMotion()) { typed = '3662'; render(); } else type('3662'); }, '-30% 0px');
+</script>

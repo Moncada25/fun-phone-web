@@ -1,0 +1,6 @@
+---
+// A visible string in both languages, toggled by the Alpine `lang` state of the layout.
+export interface Props { es: string; en: string }
+const { es, en } = Astro.props;
+---
+<span x-cloak x-show="lang==='es'">{es}</span><span x-cloak x-show="lang==='en'">{en}</span>

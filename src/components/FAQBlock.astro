@@ -1,32 +1,18 @@
 ---
+import Icon from './Icon.astro';
+import T from './T.astro';
 import { faqGroups } from '../data/faq';
 ---
 
-<div class="space-y-14">
+<div>
   {faqGroups.map((group) => (
-    <section>
-      <h2 class="font-display-condensed text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
-        <span x-cloak x-show="lang==='es'">{group.title.es}</span>
-        <span x-cloak x-show="lang==='en'">{group.title.en}</span>
-      </h2>
-      <div class="mt-5 space-y-3">
-        {group.items.map((faq) => (
-          <details class="card group overflow-hidden transition-colors open:border-ink/30" id={`faq-${faq.id}`}>
-            <summary class="flex cursor-pointer select-none items-center justify-between gap-4 px-5 py-4 text-[0.98rem] font-semibold text-ink md:px-6 md:py-5">
-              <span class="text-pretty">
-                <span x-cloak x-show="lang==='es'">{faq.q.es}</span>
-                <span x-cloak x-show="lang==='en'">{faq.q.en}</span>
-              </span>
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink-muted transition-transform duration-300 group-open:rotate-45 group-open:border-flame group-open:bg-flame group-open:text-paper">
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
-            </summary>
-            <div class="px-5 pb-5 leading-relaxed text-ink-muted md:px-6">
-              <p class="text-pretty">
-                <span x-cloak x-show="lang==='es'">{faq.a.es}</span>
-                <span x-cloak x-show="lang==='en'">{faq.a.en}</span>
-              </p>
-            </div>
+    <section class="grid gap-x-16 border-t border-ink/15 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+      <h2 class="font-display-condensed text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-4xl"><T es={group.title.es} en={group.title.en} /></h2>
+      <div class="mt-4 lg:-mt-4">
+        {group.items.map((faq, i) => (
+          <details class:list={['faq scroll-mt-28 border-ink/15', i > 0 && 'border-t']} id={`faq-${faq.id}`}>
+            <summary><span class="text-pretty"><T es={faq.q.es} en={faq.q.en} /></span><Icon name="plus" class="faq-icon h-6 w-6 shrink-0" /></summary>
+            <p class="max-w-2xl text-pretty pb-6 leading-relaxed text-ink-muted"><T es={faq.a.es} en={faq.a.en} /></p>
           </details>
         ))}
       </div>

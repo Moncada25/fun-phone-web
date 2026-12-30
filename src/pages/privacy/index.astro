@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PermissionsBlock from '../../components/PermissionsBlock.astro';
-import PrivacyBadge from '../../components/PrivacyBadge.astro';
+import T from '../../components/T.astro';
 
 const lastUpdated = { es: '3 nov 2026', en: 'November 3, 2026' };
 const rows = [
@@ -15,38 +15,26 @@ const rows = [
 ---
 
 <Base
+  bleed
   title="Privacy Policy — Fun Phone"
   description="Fun Phone is local-first, contains no ads or analytics, with optional disclosed public-holidays lookup and user-requested HTTPS social/web previews."
   canonical="https://moncada25.github.io/fun-phone-web/privacy/"
 >
-  <section class="relative overflow-hidden">
-    <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-editorial relative pb-16 pt-12 text-center md:pb-20 md:pt-20">
-      <p class="eyebrow"><span x-cloak x-show="lang==='es'">Privacidad por diseño</span><span x-cloak x-show="lang==='en'">Privacy by design</span></p>
-      <h1 class="mx-auto mt-5 max-w-4xl text-balance font-display-condensed text-[2.75rem] font-extrabold leading-[0.95] tracking-tightest text-ink sm:text-[4rem] md:text-[5rem]">
-        <span x-cloak x-show="lang==='es'">Tus datos permanecen </span>
-        <span x-cloak x-show="lang==='en'">Your data stays </span>
-        <span class="font-serif-italic font-normal text-flame">
-          <span x-cloak x-show="lang==='es'">contigo.</span>
-          <span x-cloak x-show="lang==='en'">with you.</span>
-        </span>
+  <header class="bg-tint" data-tint="forest">
+    <div class="container-editorial pb-16 pt-32 md:pb-20 md:pt-40">
+      <h1 class="max-w-6xl text-balance font-display-condensed text-[clamp(3rem,8.6vw,8rem)] font-extrabold leading-[0.9] tracking-tightest">
+        <T es="Tus datos permanecen" en="Your data stays" /> <span class="font-serif-italic font-normal text-tint-ink"><T es="contigo." en="with you." /></span>
       </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-ink-muted">
-        <span x-cloak x-show="lang==='es'">Fun Phone no contiene Firebase, publicidad, analítica, telemetría, autenticación remota ni nube del desarrollador. Las únicas conexiones directas son la consulta opcional de festivos y el preview social/web que abres explícitamente.</span>
-        <span x-cloak x-show="lang==='en'">Fun Phone contains no Firebase, ads, analytics, telemetry, remote authentication, or developer cloud. Its only direct connections are optional public-holidays lookup and social/web previews you explicitly open.</span>
-      </p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-        <PrivacyBadge />
-        <span class="font-mono text-xs uppercase tracking-[0.18em] text-ink-ghost">
-          <span x-cloak x-show="lang==='es'">Actualizado: {lastUpdated.es}</span>
-          <span x-cloak x-show="lang==='en'">Updated: {lastUpdated.en}</span>
-        </span>
-      </div>
+      <p class="lead mt-7 !max-w-3xl !text-ink/85"><T
+        es="Fun Phone no contiene Firebase, publicidad, analítica, telemetría, autenticación remota ni nube del desarrollador. Las únicas conexiones directas son la consulta opcional de festivos y el preview social/web que abres explícitamente."
+        en="Fun Phone contains no Firebase, ads, analytics, telemetry, remote authentication, or developer cloud. Its only direct connections are optional public-holidays lookup and social/web previews you explicitly open."
+      /></p>
+      <p class="mt-6 font-semibold text-tint-ink"><T es={`Política de privacidad. Actualizada: ${lastUpdated.es}`} en={`Privacy policy. Updated: ${lastUpdated.en}`} /></p>
     </div>
-  </section>
+  </header>
 
-  <section class="container-editorial pb-16 md:pb-24">
-    <div class="mx-auto max-w-4xl">
+  <section class="container-editorial py-16 md:py-24">
+    <div class="max-w-5xl">
       <div class="grid gap-4 md:grid-cols-3">
         <article class="card p-6"><p class="font-display-condensed text-5xl font-extrabold text-flame">0</p><p class="mt-2 font-semibold"><span x-cloak x-show="lang==='es'">Datos recopilados por el desarrollador</span><span x-cloak x-show="lang==='en'">Data collected by the developer</span></p></article>
         <article class="card p-6"><p class="font-display-condensed text-5xl font-extrabold text-ink">0</p><p class="mt-2 font-semibold"><span x-cloak x-show="lang==='es'">SDKs de anuncios o analítica</span><span x-cloak x-show="lang==='en'">Ads or analytics SDKs</span></p></article>

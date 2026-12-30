@@ -1,86 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
+import FinalCall from '../../components/FinalCall.astro';
 import Icon from '../../components/Icon.astro';
-import InstallButtons from '../../components/InstallButtons.astro';
-import LocalizedImage from '../../components/LocalizedImage.astro';
-import { coreFeatures, customization, gameNames, toolFeatures } from '../../data/features';
+import ScreenshotCarousel from '../../components/ScreenshotCarousel.astro';
+import T from '../../components/T.astro';
+import { groups, modulesByGroup, type AppModule, type ModuleGroup } from '../../data/modules';
 import { productFacts } from '../../data/site';
 
 const base = import.meta.env.BASE_URL;
-
-type Bullets = { es: string[]; en: string[] };
-
-const coreDetails: Record<string, Bullets> = {
-  dialer: {
-    es: ['Búsqueda T9 en nombres y números', 'Bandera y prefijo del país mientras marcas', 'Si un solo contacto coincide, aparece listo para llamar', 'Dual-SIM según el dispositivo y el operador'],
-    en: ['T9 search across names and numbers', 'Country flag and code as you dial', 'When a single contact matches, it is ready to call', 'Dual SIM depending on device and carrier'],
-  },
-  contacts: {
-    es: ['Favoritos y widget para la pantalla de inicio', 'Cuentas de Google o del dispositivo, gestionadas por Android', 'Importa y exporta vCard o JSON', 'Encuentra y combina duplicados', 'Comparte contactos por QR o como archivo'],
-    en: ['Favorites and a home-screen widget', 'Google or device accounts, managed by Android', 'vCard and JSON import and export', 'Find and merge duplicates', 'Share contacts by QR or as a file'],
-  },
-  calls: {
-    es: ['18 fondos de llamada incluidos, o tu propia foto para cada persona', 'Contesta, rechaza o responde con un mensaje', 'Retener, silenciar, altavoz, teclado y Bluetooth', 'Recientes, perdidas y búsqueda en el historial', 'Filtro de spam con el filtrado de llamadas de Android', 'Estado del dispositivo para revisar permisos y el rol de marcador'],
-    en: ['18 built-in call backgrounds, or your own photo for each person', 'Answer, decline or reply with a message', 'Hold, mute, speaker, keypad and Bluetooth', 'Recents, missed calls and history search', 'Spam filter built on Android call screening', 'Device Status to review permissions and the dialer role'],
-  },
-};
-
-const toolDetails: Record<string, Bullets> = {
-  notes: {
-    es: ['Texto enriquecido y checklists', 'Recordatorios con alarma', 'Notas de audio', 'Bloqueo con PIN o biometría'],
-    en: ['Rich text and checklists', 'Reminders with alarms', 'Audio notes', 'PIN or biometric lock'],
-  },
-  vault: {
-    es: ['Cifrado local con Android Keystore', 'Desbloqueo con PIN o biometría', 'Generador de contraseñas', 'Códigos de verificación en dos pasos', 'Servicio de autocompletado de Android'],
-    en: ['Local encryption with Android Keystore', 'Unlock with PIN or biometrics', 'Password generator', 'Two-step verification codes', 'Android autofill service'],
-  },
-  expenses: {
-    es: ['Gastos fijos y variables', 'Categorías y presupuestos', 'Estadísticas en el dispositivo', 'Importación y exportación'],
-    en: ['Fixed and variable expenses', 'Categories and budgets', 'On-device statistics', 'Import and export'],
-  },
-  qr: {
-    es: ['Escáner con zoom, enfoque y linterna', 'Lectura desde la galería', 'Generador de códigos', 'Contactos en QR'],
-    en: ['Scanner with zoom, focus and flashlight', 'Read codes from your gallery', 'Code generator', 'Contacts as QR codes'],
-  },
-  voice: {
-    es: ['Dictado de voz a texto', 'Lectura en voz alta con selector de voz', 'Usa el proveedor de voz de Android'],
-    en: ['Speech-to-text dictation', 'Text-to-speech with a voice picker', 'Uses your Android speech provider'],
-  },
-  calendar: {
-    es: ['Cumpleaños de tus contactos', 'Eventos de los calendarios de Android', 'Festivos públicos opcionales (Nager.Date)'],
-    en: ['Your contacts’ birthdays', 'Events from your Android calendars', 'Optional public holidays (Nager.Date)'],
-  },
-  pomodoro: {
-    es: ['Ciclos 25/5 configurables', 'Sonidos y notificaciones', 'Sigue en segundo plano'],
-    en: ['Configurable 25/5 cycles', 'Sounds and notifications', 'Keeps running in the background'],
-  },
-  wellbeing: {
-    es: ['Calendario de ciclo con predicciones', 'Fases del ciclo', 'Datos solo en tu dispositivo'],
-    en: ['Cycle calendar with predictions', 'Cycle phases', 'Data stays on your device'],
-  },
-  paint: {
-    es: ['Lápiz, borrador, desenfoque, texto y formas', 'Importa imágenes', 'Exporta y comparte'],
-    en: ['Pencil, eraser, blur, text and shapes', 'Import images', 'Export and share'],
-  },
-  games: {
-    es: [gameNames.es, 'Estadísticas y récords por juego', 'Sin micropagos'],
-    en: [gameNames.en, 'Stats and records for each game', 'No in-app purchases'],
-  },
-};
-
-const extras = [
-  { icon: 'globe' as const, es: `${productFacts.supportedAppLanguages} idiomas: español, inglés, portugués, francés y alemán`, en: `${productFacts.supportedAppLanguages} languages: English, Spanish, Portuguese, French and German` },
-  { icon: 'sliders' as const, es: 'Presets al empezar y un interruptor para cada herramienta', en: 'Presets on first launch and a switch for every tool' },
-  { icon: 'device' as const, es: 'Widget de favoritos y atajos de la app', en: 'Favorites widget and app shortcuts' },
-  { icon: 'refresh' as const, es: 'Papelera para recuperar lo que borras', en: 'A recycle bin to restore what you delete' },
-];
-
-const jump = [
-  { href: '#calls', es: 'Llamadas y contactos', en: 'Calls and contacts' },
-  { href: '#tools', es: 'Herramientas', en: 'Tools' },
-  { href: '#style', es: 'Personalización', en: 'Personalization' },
-  { href: '#more', es: 'Y más', en: 'And more' },
-];
+const order: ModuleGroup[] = ['phone', 'tools', 'yours'];
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const searchable = (module: AppModule, lang: 'es' | 'en') =>
+  plain([module.name[lang], module.short[lang], module.intro[lang], ...module.points.flatMap((point) => [point.title[lang], point.text[lang]])].join(' '));
+// Wide cards close each row of the three-column grid.
+const wide = ['calls', 'notes', 'games'];
+const total = order.flatMap(modulesByGroup).length;
 ---
 
 <Base
@@ -88,261 +22,102 @@ const jump = [
   description="Every Fun Phone feature: a T9 dialer, contacts and favorites, spam filtering, notes, an encrypted vault with autofill, expenses, QR, voice, calendar, Pomodoro, paint and 10 mini games."
   canonical="https://moncada25.github.io/fun-phone-web/features/"
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden">
-    <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-editorial relative pb-16 pt-12 text-center md:pb-20 md:pt-20">
-      <p class="eyebrow">
-        <span x-cloak x-show="lang==='es'">Funciones</span>
-        <span x-cloak x-show="lang==='en'">Features</span>
-      </p>
-      <h1 class="mx-auto mt-5 max-w-4xl text-balance font-display-condensed text-[2.75rem] font-extrabold leading-[0.95] tracking-tightest text-ink sm:text-[4rem] md:text-[5rem]">
-        <span x-cloak x-show="lang==='es'">Todo lo que hace </span>
-        <span x-cloak x-show="lang==='en'">Everything </span>
-        <span class="font-serif-italic font-normal text-flame">Fun Phone</span>
-        <span x-cloak x-show="lang==='en'"> does</span><span>.</span>
+  <div data-finder>
+    <section class="container-editorial pb-10 pt-12 md:pt-20">
+      <h1 class="max-w-6xl text-balance font-display-condensed text-[clamp(3rem,8.6vw,8rem)] font-extrabold leading-[0.9] tracking-tightest">
+        <T es="Todo lo que hace" en="Everything inside" /> <span class="font-serif-italic font-normal text-flame">Fun Phone.</span>
       </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-ink-muted">
-        <span x-cloak x-show="lang==='es'">Un marcador completo y, si las quieres, diez herramientas más. Las capacidades de llamada dependen de tu dispositivo y de tu versión de Android.</span>
-        <span x-cloak x-show="lang==='en'">A complete dialer and, if you want them, ten more tools. Calling capabilities depend on your device and Android version.</span>
-      </p>
-      <nav class="mt-9 flex flex-wrap justify-center gap-2" aria-label="Secciones" :aria-label="lang === 'es' ? 'Secciones' : 'Sections'">
-        {jump.map((item) => (
-          <a href={item.href} class="rounded-full border border-ink/15 bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/40">
-            <span x-cloak x-show="lang==='es'">{item.es}</span>
-            <span x-cloak x-show="lang==='en'">{item.en}</span>
-          </a>
-        ))}
-      </nav>
-    </div>
-  </section>
-
-  <!-- Calls and contacts -->
-  <section id="calls" class="section scroll-mt-28 border-t border-ink/10">
-    <div class="container-editorial">
-      <div class="max-w-3xl">
-        <p class="eyebrow">
-          <span x-cloak x-show="lang==='es'">Llamadas y contactos</span>
-          <span x-cloak x-show="lang==='en'">Calls and contacts</span>
-        </p>
-        <h2 class="section-title mt-4 text-ink">
-          <span x-cloak x-show="lang==='es'">Lo primero, siempre.</span>
-          <span x-cloak x-show="lang==='en'">Always first.</span>
-        </h2>
+      <p class="lead mt-7"><T es={`${total} módulos: un teléfono completo y, si las quieres, diez herramientas más. Algunas funciones de llamada dependen de tu dispositivo y de tu versión de Android.`} en={`${total} modules: a complete phone app and, if you want them, ten more tools. Some calling features depend on your device and Android version.`} /></p>
+      <div class="finder mt-10">
+        <Icon name="search" class="h-6 w-6 shrink-0" />
+        <label class="sr-only" for="finder"><T es="Buscar una función" en="Search for a feature" /></label>
+        <input id="finder" type="search" autocomplete="off" placeholder="Prueba con «huella», «Wi-Fi» o «duplicados»" :placeholder="lang === 'es' ? 'Prueba con «huella», «Wi-Fi» o «duplicados»' : 'Try “biometrics”, “Wi-Fi” or “duplicates”'" />
       </div>
+      <p class="mt-4 min-h-6 text-ink-muted" aria-live="polite" data-found></p>
+    </section>
 
-      <div class="mt-14 space-y-6">
-        {coreFeatures.map((feature, i) => (
-          <article class:list={['card reveal grid items-center gap-8 overflow-hidden p-7 md:gap-14 md:p-12', i % 2 === 1 ? 'md:grid-cols-[0.8fr_1.2fr]' : 'md:grid-cols-[1.2fr_0.8fr]']}>
-            <div class:list={[i % 2 === 1 && 'md:order-2']}>
-              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-flame/10 text-flame">
-                <Icon name={feature.icon} class="h-6 w-6" />
-              </span>
-              <h3 class="mt-6 font-display-condensed text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
-                <span x-cloak x-show="lang==='es'">{feature.title.es}</span>
-                <span x-cloak x-show="lang==='en'">{feature.title.en}</span>
-              </h3>
-              <p class="mt-3 max-w-lg text-lg leading-relaxed text-ink-muted">
-                <span x-cloak x-show="lang==='es'">{feature.desc.es}</span>
-                <span x-cloak x-show="lang==='en'">{feature.desc.en}</span>
-              </p>
-              <ul class="mt-7 grid gap-3 sm:grid-cols-2">
-                {coreDetails[feature.id].es.map((point, j) => (
-                  <li class="flex items-start gap-2.5 text-[0.95rem] text-ink">
-                    <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-flame" strokeWidth={2.4} />
-                    <span>
-                      <span x-cloak x-show="lang==='es'">{point}</span>
-                      <span x-cloak x-show="lang==='en'">{coreDetails[feature.id].en[j]}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div class:list={['mx-auto w-full max-w-[280px]', i % 2 === 1 && 'md:order-1']}>
-              <div class="phone-frame">
-                <LocalizedImage
-                  src={`assets/store/ui/{lang}/${feature.screen}.webp`}
-                  alt={{ es: `Pantalla de ${feature.title.es} en Fun Phone`, en: `Fun Phone ${feature.title.en} screen` }}
-                  width={720}
-                  height={1607}
-                />
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Tools -->
-  <section id="tools" class="section scroll-mt-28 border-t border-ink/10 bg-surface/60">
-    <div class="container-editorial">
-      <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
-        <div>
-          <p class="eyebrow">
-            <span x-cloak x-show="lang==='es'">Herramientas opcionales</span>
-            <span x-cloak x-show="lang==='en'">Optional tools</span>
-          </p>
-          <h2 class="section-title mt-4 text-ink">
-            <span x-cloak x-show="lang==='es'">Diez herramientas. Tú decides cuáles.</span>
-            <span x-cloak x-show="lang==='en'">Ten tools. You pick which.</span>
-          </h2>
-        </div>
-        <p class="max-w-xl text-pretty text-lg leading-relaxed text-ink-muted lg:justify-self-end">
-          <span x-cloak x-show="lang==='es'">Todas guardan sus datos en el teléfono. Actívalas durante la configuración o más tarde desde Ajustes.</span>
-          <span x-cloak x-show="lang==='en'">All of them keep their data on your phone. Turn them on during setup or later in Settings.</span>
-        </p>
-      </div>
-
-      <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {toolFeatures.map((tool) => (
-          <article id={tool.id} class="card reveal flex scroll-mt-28 flex-col p-7">
-            <div class="flex items-center gap-4">
-              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper">
-                <Icon name={tool.icon} class="h-5 w-5" />
-              </span>
-              <h3 class="font-display text-xl font-bold text-ink">
-                <span x-cloak x-show="lang==='es'">{tool.title.es}</span>
-                <span x-cloak x-show="lang==='en'">{tool.title.en}</span>
-              </h3>
-            </div>
-            <p class="mt-4 text-[0.95rem] leading-relaxed text-ink-muted">
-              <span x-cloak x-show="lang==='es'">{tool.desc.es}</span>
-              <span x-cloak x-show="lang==='en'">{tool.desc.en}</span>
-            </p>
-            <ul class="mt-5 space-y-2 border-t border-ink/10 pt-5">
-              {toolDetails[tool.id].es.map((point, j) => (
-                <li class="flex items-start gap-2.5 text-sm text-ink">
-                  <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-flame" strokeWidth={2.4} />
-                  <span>
-                    <span x-cloak x-show="lang==='es'">{point}</span>
-                    <span x-cloak x-show="lang==='en'">{toolDetails[tool.id].en[j]}</span>
+    {order.map((id) => (
+      <section id={id} class="scroll-mt-28 pb-16 pt-6" data-group>
+        <div class="container-editorial">
+          <h2 class="font-display-condensed text-[clamp(2rem,4vw,3.25rem)] font-extrabold tracking-tight"><T es={groups[id].name.es} en={groups[id].name.en} /></h2>
+          <p class="mt-1 text-lg text-ink-muted"><T es={groups[id].lead.es} en={groups[id].lead.en} /></p>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {modulesByGroup(id).map((module) => (
+              <li id={module.slug} class:list={['reveal scroll-mt-28', wide.includes(module.slug) && 'lg:col-span-2']} data-es={searchable(module, 'es')} data-en={searchable(module, 'en')}>
+                <a href={`${base}features/${module.slug}/`} data-tint={module.tint} class="module">
+                  <span class="flex items-center gap-3 text-tint-ink"><Icon name={module.icon} class="h-7 w-7" /></span>
+                  <span class="mt-6 block font-display-condensed text-[1.9rem] font-extrabold leading-[1.05] tracking-tight"><T es={module.name.es} en={module.name.en} /></span>
+                  <span class="mt-2 block leading-relaxed text-ink/80"><T es={module.intro.es} en={module.intro.en} /></span>
+                  <span class="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-[0.95rem] font-semibold text-tint-ink">
+                    {module.points.slice(0, 4).map((point) => <span><T es={point.title.es} en={point.title.en} /></span>)}
                   </span>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-
-        <article class="card reveal flex flex-col justify-between overflow-hidden p-7 md:col-span-2">
-          <div class="grid items-center gap-6 sm:grid-cols-2">
-            <div>
-              <h3 class="font-display text-xl font-bold text-ink">
-                <span x-cloak x-show="lang==='es'">Todas en un solo lugar</span>
-                <span x-cloak x-show="lang==='en'">All in one place</span>
-              </h3>
-              <p class="mt-3 text-[0.95rem] leading-relaxed text-ink-muted">
-                <span x-cloak x-show="lang==='es'">El menú de herramientas reúne lo que activaste, sin instalar otra app para cada tarea.</span>
-                <span x-cloak x-show="lang==='en'">The tools menu gathers what you turned on, without installing another app for each task.</span>
-              </p>
-            </div>
-            <div class="mx-auto h-64 w-full max-w-[240px] overflow-hidden">
-              <div class="phone-frame">
-                <LocalizedImage
-                  src="assets/store/ui/{lang}/tools.webp"
-                  alt={{ es: 'Menú de herramientas de Fun Phone', en: 'Fun Phone tools menu' }}
-                  width={720}
-                  height={1607}
-                />
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Personalization -->
-  <section id="style" class="section scroll-mt-28 border-t border-ink/10">
-    <div class="container-editorial grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-      <div>
-        <p class="eyebrow">
-          <span x-cloak x-show="lang==='es'">Personalización y accesibilidad</span>
-          <span x-cloak x-show="lang==='en'">Personalization and accessibility</span>
-        </p>
-        <h2 class="section-title mt-4 text-ink">
-          <span x-cloak x-show="lang==='es'">{customization.title.es}.</span>
-          <span x-cloak x-show="lang==='en'">{customization.title.en}.</span>
-        </h2>
-        <p class="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-ink-muted">
-          <span x-cloak x-show="lang==='es'">{customization.desc.es} Las vistas compactas y de texto grande se adaptan a cada pantalla.</span>
-          <span x-cloak x-show="lang==='en'">{customization.desc.en} Compact and large-text layouts adapt to every screen.</span>
-        </p>
-        <ul class="mt-8 grid gap-3 sm:grid-cols-2">
-          {customization.points?.es.map((point, i) => (
-            <li class="card flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-ink">
-              <Icon name="check" class="h-4 w-4 shrink-0 text-flame" strokeWidth={2.4} />
-              <span>
-                <span x-cloak x-show="lang==='es'">{point}</span>
-                <span x-cloak x-show="lang==='en'">{customization.points?.en[i]}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="grid grid-cols-2 gap-4 sm:gap-6">
-        <div class="phone-frame mt-10">
-          <LocalizedImage
-            src="assets/store/ui/{lang}/settings.webp"
-            alt={{ es: 'Ajustes de Fun Phone en modo claro', en: 'Fun Phone settings in light mode' }}
-            width={720}
-            height={1607}
-          />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div class="phone-frame">
-          <LocalizedImage
-            src="assets/store/ui/{lang}/settings-dark.webp"
-            alt={{ es: 'Ajustes de Fun Phone en modo oscuro', en: 'Fun Phone settings in dark mode' }}
-            width={720}
-            height={1607}
-          />
-        </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    ))}
+  </div>
 
-  <!-- More -->
-  <section id="more" class="section scroll-mt-28 border-t border-ink/10 bg-surface/60">
+  <section class="section scroll-mt-20 bg-surface" id="gallery"><div class="container-editorial"><ScreenshotCarousel /></div></section>
+
+  <section class="section">
     <div class="container-editorial">
-      <p class="eyebrow">
-        <span x-cloak x-show="lang==='es'">Y más</span>
-        <span x-cloak x-show="lang==='en'">And more</span>
-      </p>
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {extras.map((extra) => (
-          <div class="card flex items-start gap-4 p-6">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-flame/10 text-flame">
-              <Icon name={extra.icon} class="h-5 w-5" />
-            </span>
-            <p class="text-[0.95rem] font-semibold leading-snug text-ink">
-              <span x-cloak x-show="lang==='es'">{extra.es}</span>
-              <span x-cloak x-show="lang==='en'">{extra.en}</span>
-            </p>
+      <h2 class="section-title reveal max-w-5xl"><T es="Pensada para que cualquiera pueda usarla." en="Built so anyone can use it." /></h2>
+      <dl class="mt-12 grid gap-x-16 md:grid-cols-3">
+        {[
+          { t: { es: `${productFacts.supportedAppLanguages} idiomas`, en: `${productFacts.supportedAppLanguages} languages` }, d: { es: 'Español, inglés, portugués, francés y alemán.', en: 'English, Spanish, Portuguese, French and German.' } },
+          { t: { es: 'TalkBack y texto grande', en: 'TalkBack and large text' }, d: { es: 'Etiquetas, orden de navegación y pantallas que se adaptan al tamaño de letra.', en: 'Labels, navigation order and screens that adapt to the text size.' } },
+          { t: { es: 'A tu ritmo', en: 'At your own pace' }, d: { es: 'Un conjunto de herramientas al empezar y un interruptor para cada una después.', en: 'A set of tools when you start, and a switch for each one later.' } },
+        ].map((item) => (
+          <div class="reveal border-t border-ink/15 py-6">
+            <dt class="text-xl font-bold"><T es={item.t.es} en={item.t.en} /></dt>
+            <dd class="mt-1.5 leading-relaxed text-ink-muted"><T es={item.d.es} en={item.d.en} /></dd>
           </div>
         ))}
-      </div>
-      <p class="mt-10 max-w-3xl text-pretty leading-relaxed text-ink-muted">
-        <span x-cloak x-show="lang==='es'">¿Te preocupa la privacidad? Revisa los permisos, las dos conexiones opcionales y cómo se guardan tus datos en la </span>
-        <span x-cloak x-show="lang==='en'">Curious about privacy? See the permissions, the two optional connections and how your data is stored in the </span>
-        <a href={base + 'privacy/'} class="font-semibold text-ink underline underline-offset-4 hover:text-flame">
-          <span x-cloak x-show="lang==='es'">política de privacidad</span>
-          <span x-cloak x-show="lang==='en'">privacy policy</span>
-        </a>.
-      </p>
+      </dl>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="container-editorial pt-20 md:pt-28">
-    <div class="band-dark relative overflow-hidden rounded-[2rem] bg-ink px-7 py-14 text-paper md:px-14 md:py-16">
-      <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-flame/30 blur-3xl" aria-hidden="true"></div>
-      <div class="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-        <h2 class="section-title">
-          <span x-cloak x-show="lang==='es'">¿Listo para probarla?</span>
-          <span x-cloak x-show="lang==='en'">Ready to try it?</span>
-        </h2>
-        <InstallButtons content="features_final_cta" inverted class="lg:justify-end" />
-      </div>
-    </div>
-  </section>
+  <FinalCall content="features_final_cta" background="sunset" />
 </Base>
+
+<style>
+  .finder { display: flex; align-items: center; gap: 1rem; max-width: 46rem; height: 4.5rem; padding: 0 1.6rem; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); transition: box-shadow 0.2s; }
+  .finder:focus-within { box-shadow: inset 0 0 0 3px var(--flame); }
+  .finder input { flex: 1; min-width: 0; height: 100%; background: none; outline: none; font-size: 1.2rem; font-weight: 500; text-overflow: ellipsis; }
+  .finder input::placeholder { color: var(--ink-ghost); opacity: 1; }
+  .module { display: flex; flex-direction: column; height: 100%; padding: 1.9rem; border-radius: 32px; background: var(--tint); transition: border-radius 0.5s var(--ease-out), translate 0.5s var(--ease-out); }
+  .module:hover { border-radius: 18px; translate: 0 -4px; }
+  .module > :last-child { margin-top: auto; padding-top: 1.5rem; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/call-art';
+  import { lang, onLanguage, say } from '../../scripts/i18n';
+
+  const finder = document.querySelector<HTMLElement>('[data-finder]')!;
+  const input = finder.querySelector<HTMLInputElement>('input')!;
+  const found = finder.querySelector<HTMLElement>('[data-found]')!;
+  const sections = [...finder.querySelectorAll<HTMLElement>('[data-group]')];
+  const filter = () => {
+    const words = input.value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const section of sections) {
+      const items = [...section.querySelectorAll<HTMLElement>('li[data-es]')];
+      for (const item of items) item.hidden = !words.every((word) => item.dataset[lang()]!.includes(word));
+      const visible = items.filter((item) => !item.hidden).length;
+      section.hidden = visible === 0;
+      count += visible;
+    }
+    found.textContent = !words.length ? '' : count
+      ? say({ es: `${count} ${count === 1 ? 'módulo' : 'módulos'}`, en: `${count} ${count === 1 ? 'module' : 'modules'}` })
+      : say({ es: 'Nada con esas palabras. Prueba con una más corta.', en: 'Nothing with those words. Try a shorter one.' });
+  };
+  input.addEventListener('input', () => {
+    filter();
+    if (!reducedMotion()) for (const item of finder.querySelectorAll<HTMLElement>('li[data-es]:not([hidden])')) item.animate({ opacity: [0.4, 1], transform: ['scale(0.98)', 'none'] }, { duration: 260, easing: 'ease-out' });
+  });
+  onLanguage(filter);
+</script>

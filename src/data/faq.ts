@@ -1,5 +1,4 @@
-import { gameNames } from './features';
-import { supportEmail } from './site';
+import { gameNames, supportEmail } from './site';
 
 export interface FaqItem {
   id: string;

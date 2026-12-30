@@ -1,0 +1,55 @@
+---
+import LocalizedImage from './LocalizedImage.astro';
+import ToolVignette from './ToolVignette.astro';
+import type { AppModule } from '../data/modules';
+
+export interface Props { module: AppModule; loading?: 'lazy' | 'eager'; class?: string }
+const { module: { media, name }, loading = 'lazy', class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const alt = { es: `${name.es} en Fun Phone`, en: `${name.en} in Fun Phone` };
+---
+
+{media.kind === 'vignette' ? <div class={className}><ToolVignette name={media.name} /></div> : (
+  <div class:list={['device', className]}>
+    <div class="device-screen">
+      {media.kind === 'screen' && <LocalizedImage src={media.src} alt={alt} width={media.width} height={media.height} loading={loading} />}
+      {media.kind === 'clip' && (['es', 'en'] as const).map((lang) => (
+        <video
+          data-clip
+          data-lang={lang}
+          data-src={`${base}assets/app/clips/${lang}/${media.src}.mp4`}
+          poster={undefined}
+          data-poster={`${base}assets/app/clips/${lang}/${media.src}.webp`}
+          width="460"
+          height="1026"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label={alt[lang]}
+          x-cloak
+          x-show={`lang==='${lang}'`}
+        ></video>
+      ))}
+    </div>
+  </div>
+)}
+
+<script>
+  // Silent recordings of the app: they load near the viewport, play only while visible
+  // and stay on their first frame when the visitor prefers less motion.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    const video = target as HTMLVideoElement;
+    if (!video.poster) video.poster = video.dataset.poster!;
+    load.unobserve(video);
+  }), { rootMargin: '500px' });
+  const play = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+    const video = target as HTMLVideoElement;
+    if (!isIntersecting || still) { video.pause(); return; }
+    if (!video.src) video.src = video.dataset.src!;
+    void video.play().catch(() => {});
+  }), { threshold: 0.35 });
+  for (const video of document.querySelectorAll<HTMLVideoElement>('[data-clip]')) { load.observe(video); play.observe(video); }
+</script>

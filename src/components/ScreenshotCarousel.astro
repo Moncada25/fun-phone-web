@@ -20,11 +20,7 @@ const carouselData = JSON.stringify(screenshots);
   <!-- Editorial header strip -->
   <div class="mb-12 flex items-end justify-between gap-6">
     <div>
-      <p class="eyebrow">
-        <span x-cloak x-show="lang==='es'">Galería</span>
-        <span x-cloak x-show="lang==='en'">Gallery</span>
-      </p>
-      <h2 class="section-title mt-4 text-ink">
+      <h2 class="section-title text-ink">
         <span x-cloak x-show="lang==='es'">Una vuelta por la app.</span>
         <span x-cloak x-show="lang==='en'">A tour of the app.</span>
       </h2>
@@ -51,13 +47,11 @@ const carouselData = JSON.stringify(screenshots);
       <div class="order-2 md:order-1">
         <div class="space-y-6">
           <div>
-            <span class="inline-flex items-center gap-2 font-mono text-[0.7rem] font-bold uppercase tracking-[0.2em] text-flame">
-              <span x-text="screens[currentIndex].num"></span>
-              <span class="h-px w-6 bg-flame"></span>
+            <span class="inline-flex items-center gap-2 font-bold text-flame">
               <span x-cloak x-show="lang==='es'" x-text="screens[currentIndex].col.es">{screenshots[0].col.es}</span>
               <span x-cloak x-show="lang==='en'" x-text="screens[currentIndex].col.en">{screenshots[0].col.en}</span>
             </span>
-            <p class="mt-4 max-w-md text-balance font-display-condensed text-2xl font-bold leading-tight tracking-tight md:text-3xl">
+            <p class="mt-4 max-w-md text-balance font-display-condensed text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
               <span x-cloak x-show="lang==='es'" x-text="screens[currentIndex].caption.es">{screenshots[0].caption.es}</span>
               <span x-cloak x-show="lang==='en'" x-text="screens[currentIndex].caption.en">{screenshots[0].caption.en}</span>
             </p>
@@ -69,7 +63,7 @@ const carouselData = JSON.stringify(screenshots);
               <button
                 type="button"
                 x-on:click="scrollTo(i)"
-                class="h-12 w-9 overflow-hidden border transition-all"
+                class="h-20 w-11 overflow-hidden rounded-lg border transition-all"
                 :class="currentIndex === i ? 'border-flame ring-2 ring-flame/30' : 'border-ink/15 opacity-60 hover:opacity-100'"
                 :aria-label="lang === 'es' ? `Captura ${i + 1}: ${s.col.es}` : `Screenshot ${i + 1}: ${s.col.en}`"
                 :aria-pressed="currentIndex === i"
@@ -82,7 +76,7 @@ const carouselData = JSON.stringify(screenshots);
           <button
             type="button"
             x-on:click="openLightbox()"
-            class="inline-flex items-center gap-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.2em] text-ink underline underline-offset-4 hover:text-flame"
+            class="text-link gap-2 text-ink"
           >
             <span x-cloak x-show="lang==='es'">Ver en grande</span>
             <span x-cloak x-show="lang==='en'">View fullscreen</span>

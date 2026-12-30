@@ -1,0 +1,27 @@
+---
+// Closing call to action over one of the app's call backgrounds.
+import InstallButtons from './InstallButtons.astro';
+import T from './T.astro';
+export interface Props { content: string; background?: string }
+const { content, background = 'aurora' } = Astro.props;
+---
+
+<section class="final band-dark relative isolate overflow-hidden text-paper" data-final={background}>
+  <div class="absolute inset-0 -z-10" data-final-art aria-hidden="true"></div>
+  <div class="container-editorial py-24 text-center md:py-36">
+    <h2 class="reveal mx-auto max-w-5xl text-balance font-display-condensed text-[clamp(2.75rem,8vw,7rem)] font-extrabold leading-[0.92] tracking-tightest"><T es="Tu próxima llamada puede verse así." en="Your next call could look like this." /></h2>
+    <p class="reveal mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed text-paper/85"><T es="Gratis, sin anuncios y en cinco idiomas: español, inglés, portugués, francés y alemán." en="Free, with no ads, in five languages: English, Spanish, Portuguese, French and German." /></p>
+    <InstallButtons content={content} inverted class="reveal mt-10 justify-center" />
+  </div>
+</section>
+
+<style>
+  .final { background: #0A0E24; }
+  .final :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  import { ArtStage } from '../scripts/call-art';
+  import { whenNear } from '../scripts/i18n';
+  for (const section of document.querySelectorAll<HTMLElement>('[data-final]')) whenNear(section, () => new ArtStage(section.querySelector<HTMLElement>('[data-final-art]')!, section.dataset.final!));
+</script>

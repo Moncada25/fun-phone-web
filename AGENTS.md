@@ -13,12 +13,20 @@ not here.
   slashes (`trailingSlash: 'always'`).
 - **Bilingual ES/EN on the client.** Every visible string needs both variants, toggled by the Alpine
   `lang` state in `src/layouts/Base.astro`:
-  `<span x-cloak x-show="lang==='es'">…</span><span x-cloak x-show="lang==='en'">…</span>`.
+  `<span x-cloak x-show="lang==='es'">…</span><span x-cloak x-show="lang==='en'">…</span>`, or
+  `<T es="…" en="…" />` (`src/components/T.astro`), which renders the same pair.
 - **Theme.** Dark mode is class-based (`html.dark`, declared with `@custom-variant dark` in
   `src/styles/global.css`). Colors come from the CSS variables (`--ink`, `--paper`, `--flame`,
   `--surface`) exposed through `@theme`; add tokens there rather than ad-hoc CSS or a
   `tailwind.config.*`. Use `.band-dark` for sections that stay dark in both themes.
-- **Product copy** lives in `src/data/` (`features.ts`, `faq.ts`, `site.ts`). The site speaks for
+- **Modules.** `src/data/modules.ts` lists every app module and feeds the menu, the footer, the
+  features index and one page per module (`/features/<slug>/`). Each module has a `data-tint`, defined
+  in `global.css` for both themes.
+- **Demos** in `src/components/home/` reproduce app behavior (backgrounds, T9, spam rules, styles,
+  2048). `src/scripts/call-art.ts` is a port of `CallBackgroundArt.kt`: when the app changes, update it.
+  Real captures, icons and ringtones come from `npm run import:app-assets`.
+- **Motion** must have a still version for `prefers-reduced-motion`.
+- **Product copy** lives in `src/data/` (`modules.ts`, `calls.ts`, `style.ts`, `faq.ts`, `site.ts`). The site speaks for
   the app, so check every claim against the app repository (README, PLAY_STORE_LISTING, PRIVACY)
   before changing it.
 - **Google Play links** go through `playStoreUrl(content)` in `src/data/play-store.ts`, so each CTA
