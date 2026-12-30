@@ -48,12 +48,13 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
           <div class="absolute inset-0 -z-10" data-stage aria-hidden="true"></div>
           <StatusBar />
           <p class="call-label only-ringing"><MaterialIcon name="callIncoming" /><T es="Llamada entrante" en="Incoming call" /></p>
+          <p class="call-label only-rejected" role="status"><MaterialIcon name="callEnd" /><T es="Llamada rechazada" en="Rejected call" /></p>
           <span class="call-avatar">
             {callers.map((caller, i) => (
               <img src={i === 0 ? `${base}assets/app/contacts/${caller.photo}.webp` : undefined} data-src={`${base}assets/app/contacts/${caller.photo}.webp`} width="240" height="240" alt="" class:list={[i === 0 && 'is-on']} data-photo={i} decoding="async" />
             ))}
           </span>
-          <p class="ui-call-state only-active" data-timer>0:00</p>
+          <p class="ui-call-state only-active" data-timer data-ended={t('Llamada finalizada', 'Call ended')}>0:00</p>
           <p class="call-name" data-name>{first.name}</p>
           <p class="call-number" data-number>{first.number}</p>
 
@@ -69,7 +70,7 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
             {callControls.map(([icon, es, en], i) => <span class:list={[i === 5 && 'is-off']}><i><MaterialIcon name={icon} /></i><T es={es} en={en} /></span>)}
           </div>
           <button type="button" class="ui-call-end only-talking" data-end aria-label={t('Finalizar llamada', 'End call')}><MaterialIcon name="callEnd" /></button>
-          <button type="button" class="ui-call-end call-again only-ended" data-again aria-label={t('Recibir otra llamada', 'Get another call')}><MaterialIcon name="callFilled" /></button>
+          <button type="button" class="call-again only-over" data-again><T es="Recibir otra llamada" en="Get another call" /></button>
 
           <div class="call-replies" data-replies inert>
             <span class="call-handle"></span>
@@ -83,7 +84,7 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
       <p class="hint" data-hint>
         <span class="only-ringing"><T es="Desliza el círculo para contestar" en="Slide the circle to answer" /></span>
         <span class="only-talking" data-caption aria-live="polite"></span>
-        <span class="only-ended"><T es="Cambia el fondo y prueba otra vez" en="Change the background and try again" /></span>
+        <span class="only-over"><T es="Cambia el fondo y prueba otra vez" en="Change the background and try again" /></span>
       </p>
     </div>
 
@@ -145,13 +146,15 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
     @keyframes ring { 0% { opacity: 0.7; transform: scale(1.06); } 100% { opacity: 0; transform: scale(1.7); } }
   }
 
-  .only-ringing, .only-talking, .only-ended, .only-active { display: none; }
-  [data-state="ringing"] .only-ringing, [data-state="talking"] .only-talking, [data-state="ended"] .only-ended { display: flex; }
+  .only-ringing, .only-talking, .only-rejected, .only-over, .only-active { display: none; }
+  [data-state="ringing"] .only-ringing, [data-state="talking"] .only-talking, [data-state="rejected"] .only-rejected, :is([data-state="ended"], [data-state="rejected"]) .only-over { display: flex; }
+  [data-state="rejected"] :is(.call-avatar, .call-name, .call-number) { opacity: 0.62; } .only-rejected :global(svg) { color: #FF8A80; }
   :is([data-state="talking"], [data-state="ended"]) .only-active { display: grid; justify-content: center; }
   .ui-call-controls.only-active { justify-content: stretch; }
   [data-state="ended"] .ui-call-controls { opacity: 0.35; }
   .ui-call-end { align-items: center; justify-content: center; }
-  .call-again { background: #43A047; } .call-again:hover { background: #388E3C; }
+  .call-again { position: absolute; left: 50%; top: 183cqw; align-items: center; height: 12.8cqw; padding: 0 6cqw; border-radius: 99px; background: #fff; color: #10141F; font-size: 3.6cqw; font-weight: 700; white-space: nowrap; translate: -50%; transition: background 0.2s; }
+  .call-again:hover { background: #DDE6F0; } [data-state="ended"] .call-again { top: 196cqw; }
 
   .call-reply { position: absolute; left: 50%; top: 163.1cqw; translate: -50%; align-items: center; gap: 2.6cqw; height: 11.2cqw; padding: 0 4.8cqw; border-radius: 999px; background: rgba(6, 10, 18, 0.72); font-size: 3.35cqw; font-weight: 600; white-space: nowrap; transition: background 0.2s; }
   .call-reply:hover { background: rgba(6, 10, 18, 0.95); }
@@ -234,9 +237,11 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
     setBackground(callers[index].background);
   }
 
-  function setState(state: 'ringing' | 'talking' | 'ended') {
+  // Rejected keeps the incoming screen: only an answered call has a timer and controls.
+  function setState(state: 'ringing' | 'talking' | 'ended' | 'rejected') {
     hero.dataset.state = state;
     window.clearInterval(clock);
+    if (state === 'ended') find('[data-timer]').textContent = find('[data-timer]').dataset.ended!;
     if (state !== 'talking') return;
     seconds = 0;
     const tick = () => {
@@ -260,22 +265,34 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
     replies.inert = !open;
   }
 
-  const answer = () => { touched = true; openReplies(false); setState('talking'); find('[data-end]').focus({ preventScroll: true }); };
-  const decline = () => { touched = true; openReplies(false); setState('ended'); find('[data-again]').focus({ preventScroll: true }); };
+  // The next control takes the focus only when the last one was used without a pointer.
+  const go = (state: 'ringing' | 'talking' | 'ended' | 'rejected', next: string, event?: MouseEvent) => {
+    touched = true;
+    openReplies(false);
+    setState(state);
+    if (event?.detail === 0) find(next).focus({ preventScroll: true });
+  };
+  const answer = (event?: MouseEvent) => go('talking', '[data-end]', event);
+  const reject = (event?: MouseEvent) => go('rejected', '[data-again]', event);
   // As in the app, a tap on an icon does not act: it only shows which way to slide. Keyboards and screen
   // readers, which send a click without a pointer, do answer and reject.
-  const side = (action: () => void, direction: number) => (event: MouseEvent) => {
-    if (event.detail === 0) { action(); return; }
+  const side = (action: (event: MouseEvent) => void, direction: number) => (event: MouseEvent) => {
+    if (event.detail === 0) { action(event); return; }
     touched = true;
     if (!reducedMotion()) knob.animate({ translate: ['0 0', `${direction * 16}px 0`, '0 0'] }, { duration: 420, easing: 'ease-in-out' });
   };
   find('[data-accept]').addEventListener('click', side(answer, 1));
-  find('[data-decline]').addEventListener('click', side(decline, -1));
-  find('[data-end]').addEventListener('click', decline);
-  find('[data-again]').addEventListener('click', () => { setCaller((caller + 1) % callers.length); setState('ringing'); find('[data-accept]').focus({ preventScroll: true }); });
-  find('[data-open-replies]').addEventListener('click', () => { touched = true; openReplies(true); replies.querySelector('button')?.focus({ preventScroll: true }); });
-  for (const reply of hero.querySelectorAll('[data-reply]')) reply.addEventListener('click', decline);
-  replies.addEventListener('keydown', (event) => { if (event.key === 'Escape') { openReplies(false); find('[data-open-replies]').focus(); } });
+  find('[data-decline]').addEventListener('click', side(reject, -1));
+  find('[data-end]').addEventListener('click', (event) => go('ended', '[data-again]', event));
+  find('[data-again]').addEventListener('click', (event) => { setCaller((caller + 1) % callers.length); go('ringing', '[data-accept]', event); });
+  find('[data-open-replies]').addEventListener('click', (event) => { touched = true; openReplies(true); if (event.detail === 0) replies.querySelector('button')?.focus({ preventScroll: true }); });
+  for (const reply of hero.querySelectorAll<HTMLElement>('[data-reply]')) reply.addEventListener('click', reject);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || replies.inert) return;
+    const inside = replies.contains(document.activeElement);
+    openReplies(false);
+    if (inside) find('[data-open-replies]').focus({ preventScroll: true });
+  });
 
   for (const item of swatches) item.addEventListener('click', (event) => {
     touched = true;
@@ -329,7 +346,7 @@ const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.m
     paintSlider();
     answerBar.removeAttribute('data-dragging');
     if (answered) answer();
-    else decline();
+    else reject();
   };
   knob.addEventListener('pointerdown', (event) => {
     touched = true;

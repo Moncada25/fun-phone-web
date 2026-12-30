@@ -29,7 +29,8 @@ not here.
   427 dp), and must match the Compose code: same texts, order, sizes and gestures (the answer circle
   acts only at the end of its travel, as in `IncomingSwipePolicy.kt`). `src/scripts/call-art.ts` ports
   `CallBackgroundArt.kt` and `src/scripts/accent.ts` ports `AccentPalette.kt`: when the app changes,
-  update them. Still captures, icons and ringtones come from `npm run import:app-assets`.
+  update them. Module pages use the animated drawings of
+  `ToolVignette.astro`, never captures. Icons, contacts and ringtones come from `npm run import:app-assets`.
 - **Promo video.** `public/assets/video/` holds web copies in five languages and two formats. The film
   is rendered from the built site, so re-render it when a demo changes noticeably.
 - **Motion** must have a still version for `prefers-reduced-motion`.

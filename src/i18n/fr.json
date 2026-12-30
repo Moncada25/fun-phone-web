@@ -719,15 +719,6 @@
   "{name} is no longer a favorite": "{name} n’est plus dans les favoris",
   "{n} modules": "{n} modules",
   "{n} points": "{n} points",
-  "Settings": "Paramètres",
-  "Call appearance": "Apparence des appels",
-  "Answer style, name position and background of your calls": "Style de réponse, position du nom et fond de vos appels",
-  "Call backgrounds": "Fonds d’appel",
-  "Colors": "Couleurs",
-  "Scenes": "Scènes",
-  "Preview": "Aperçu",
-  "Incoming": "Entrant",
-  "Ongoing": "En cours",
-  "Close the preview": "Fermer l’aperçu",
-  "Mobile": "Portable"
+  "Rejected call": "Appel refusé",
+  "Call ended": "Appel terminé"
 }

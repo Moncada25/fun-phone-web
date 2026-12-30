@@ -3,8 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import FinalCall from '../../../components/FinalCall.astro';
 import Icon from '../../../components/Icon.astro';
 import InstallButtons from '../../../components/InstallButtons.astro';
-import ModuleMedia from '../../../components/ModuleMedia.astro';
 import T from '../../../components/T.astro';
+import ToolVignette from '../../../components/ToolVignette.astro';
 import Arcade from '../../../components/home/Arcade.astro';
 import CallersDemo from '../../../components/home/CallersDemo.astro';
 import DialerDemo from '../../../components/home/DialerDemo.astro';
@@ -61,8 +61,8 @@ const site = (path = '') => new URL(t.url(path), Astro.site).href;
           <p class="lead mt-7 !text-ink/85"><T es={module.intro.es} en={module.intro.en} /></p>
           <InstallButtons content={`module_${module.slug.replace('-', '_')}`} class="mt-9" />
         </div>
-        <div class:list={['mx-auto w-full', module.media.kind === 'vignette' ? 'max-w-[24rem] self-center pb-16' : 'max-w-[19rem] self-end lg:max-w-[21.5rem]']}>
-          <ModuleMedia module={module} loading="eager" class:list={['module-media', module.media.kind === 'screen' && '-mb-[38%] lg:-mb-[24%]', module.media.kind === 'backgrounds' && 'mb-12 lg:mb-16']} />
+        <div class="mx-auto w-full max-w-[24rem] self-center pb-16">
+          <div class="module-media"><ToolVignette name={module.drawing} /></div>
         </div>
       </div>
     </header>

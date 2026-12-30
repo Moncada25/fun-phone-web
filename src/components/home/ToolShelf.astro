@@ -2,7 +2,7 @@
 import Icon from '../Icon.astro';
 import ToolVignette from '../ToolVignette.astro';
 import T from '../T.astro';
-import { modulesByGroup, type VignetteName } from '../../data/modules';
+import { modulesByGroup } from '../../data/modules';
 import { useT } from '../../i18n';
 
 const t = useT(Astro.url);
@@ -24,12 +24,12 @@ const tools = modulesByGroup('tools');
   <ul class="shelf scrollbar-hide" data-track>
     {tools.map((tool) => (
       <li>
-        <a href={t.url(`features/${tool.slug}/`)} class="shelf-card" data-tint={tool.tint} data-morph={tool.media.kind === 'vignette' || undefined}>
+        <a href={t.url(`features/${tool.slug}/`)} class="shelf-card" data-tint={tool.tint} data-morph>
           <span class="flex items-center gap-2.5 font-bold text-tint-ink"><Icon name={tool.icon} class="h-5 w-5" /><T es={tool.name.es} en={tool.name.en} /></span>
           <span class="mt-4 block font-display-condensed text-[2rem] font-extrabold leading-[1.02] tracking-tight">
             <T es={tool.headline.es[0]} en={tool.headline.en[0]} /> <T es={tool.headline.es[1]} en={tool.headline.en[1]} />
           </span>
-          <span class="shelf-media" data-morph-target><ToolVignette name={tool.slug as VignetteName} /></span>
+          <span class="shelf-media" data-morph-target><ToolVignette name={tool.drawing} /></span>
         </a>
       </li>
     ))}

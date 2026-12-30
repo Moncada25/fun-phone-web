@@ -120,10 +120,17 @@ const sections: FooterSection[] = [
     </div>
 
     <div class="mt-14 flex flex-col gap-3 border-t border-ink/10 pt-8 text-sm text-ink-ghost md:flex-row md:items-center md:justify-between">
-      <p>© {year} Bookverse · Fun Phone</p>
+      <p>© <span data-year>{year}</span> Bookverse · Fun Phone</p>
       <p>
         <T es={`App bajo licencia ${productFacts.license}. Google Play es una marca de Google LLC.`} en={`App licensed under ${productFacts.license}. Google Play is a trademark of Google LLC.`} />
       </p>
     </div>
   </div>
 </footer>
+
+<script>
+  // The page is built once, so the visitor's clock moves the year on without a new deploy.
+  const year = document.querySelector<HTMLElement>('[data-year]');
+  const now = new Date().getFullYear();
+  if (year && now > Number(year.textContent)) year.textContent = String(now);
+</script>

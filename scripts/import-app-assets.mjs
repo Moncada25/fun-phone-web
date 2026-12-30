@@ -1,4 +1,4 @@
-// Imports real app material (UI captures, demo contacts, game covers, launcher icons, ringtones and
+// Imports real app material (demo contacts, game covers, launcher icons, ringtones and
 // call pictures) from the sibling app and media repositories into public/assets/app.
 // Usage: node scripts/import-app-assets.mjs [app repo] [media folder]. Ringtones need ffmpeg.
 import { execFile } from 'node:child_process';
@@ -13,10 +13,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const app = path.resolve(process.argv[2] || path.join(repo, '../fun-phone'));
 const media = path.resolve(process.argv[3] || path.join(repo, '../fun-phone-media'));
 const out = path.join(repo, 'public/assets/app');
-const langs = ['es', 'en', 'pt', 'fr', 'de'];
 
-const screens = ['call', 'contacts', 'dialer', 'expenses', 'games', 'notes', 'spam-filter', 'style-retro', 'vault'];
-const captureOf = { contacts: 'style-modern' };
 // Slides of the store listing, for the gallery in the languages the site does not render itself.
 const slides = ['01-call', '02-backgrounds', '03-personalization', '04-favorites', '05-dialer', '06-spam-filter', '07-privacy', '08-tools'];
 const contacts = ['alex', 'daniel', 'emma', 'leo', 'liam', 'lucia', 'marco', 'mateo', 'maya', 'sofia'];
@@ -95,8 +92,6 @@ const benchmark = path.join(app, 'app/src/benchmark/res/drawable-nodpi');
 const [contactsDir, gamesDir, iconsDir, ringtonesDir] = await Promise.all(['contacts', 'games', 'icons', 'ringtones'].map((name) => dir(name)));
 
 await Promise.all([
-  ...langs.flatMap((lang) => screens.map(async (name) =>
-    webp(path.join(app, 'screenshots/store/raw', lang, `${captureOf[name] || name}.png`), path.join(await dir('screens', lang), `${name}.webp`), 640, 78))),
   ...['pt', 'fr', 'de'].flatMap((lang) => slides.map(async (name) => {
     const target = path.join(repo, 'public/assets/store', lang);
     await mkdir(target, { recursive: true });

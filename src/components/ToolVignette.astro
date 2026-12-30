@@ -1,6 +1,7 @@
 ---
-// One animated drawing per tool. Colors follow the module tint.
-export interface Props { name: 'notes' | 'vault' | 'expenses' | 'qr' | 'games' | 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup'; class?: string }
+// One animated drawing per module, for its page and the tools shelf. Colors follow the module tint.
+import type { VignetteName } from '../data/modules';
+export interface Props { name: VignetteName; class?: string }
 const { name, class: className = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const bars = [30, 62, 96, 54, 128, 84, 150, 104, 60, 118, 72, 40, 88, 52, 26];
@@ -12,6 +13,27 @@ const qr = Array.from({ length: 17 * 17 }, (_, i) => ({ x: i % 17, y: Math.floor
   if (finder(0, 0) || finder(12, 0) || finder(0, 12)) return false;
   return (x * 7 + y * 13 + x * y * 3) % 5 < 2;
 });
+// The app's own icons (MaterialIcon.astro), placed by their center.
+const glyphs = {
+  answer: 'M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.98.98 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z',
+  end: 'M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.99.99 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.99.99 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z',
+  key: 'M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z',
+  text: 'M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z',
+  whatsapp: 'M19.05 4.91A9.82 9.82 0 0 0 12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01zm-7.01 15.24c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.41c.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18s-.22-.16-.47-.28z',
+};
+const placed = (x: number, y: number, scale: number) => `translate(${x - 12 * scale} ${y - 12 * scale}) scale(${scale})`;
+const pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+const faces = [['alex', 36, 36], ['sofia', 166, 36], ['emma', 36, 166], ['leo', 166, 166]] as const;
+const actions = [{ glyph: 'answer', x: -7, y: -84 }, { glyph: 'text', x: 49, y: -68 }, { glyph: 'whatsapp', x: 82, y: -20 }, { glyph: 'heart', x: 76, y: 38 }] as const;
+const accents = ['#1E88E5', '#43A047', '#7E57C2', '#D81B60', '#FB8C00', '#00ACC1', '#D32F2F', '#009688'];
+// Each person with a background of the app. The last one repeats the first, so the loop closes on itself.
+const worlds = [
+  { photo: 'emma', sky: ['#0B1730', '#1C385A', '#3F627F'], ridges: ['#2A4A6B', '#172F4C', '#0A1626'] },
+  { photo: 'leo', sky: ['#0A2426', '#125850', '#0B1F1E'], ridges: [] },
+  { photo: 'sofia', sky: ['#3B1D52', '#A23A55', '#D27A3C'], ridges: ['#7A3145', '#4E1F38', '#2A1226'] },
+  { photo: 'alex', sky: ['#1D2B7A', '#4A2290', '#0E5C5A'], ridges: [] },
+];
+const tone = [16, 26, 38, 22, 34, 14, 30, 40, 24, 36, 18, 28, 12];
 const year = [58, 74, 66, 92, 80, 112, 98, 124];
 const ring = (r: number, from: number, to: number) => {
   const point = (turn: number) => `${160 + r * Math.sin(turn * Math.PI * 2)} ${160 - r * Math.cos(turn * Math.PI * 2)}`;
@@ -39,7 +61,7 @@ const ring = (r: number, from: number, to: number) => {
     <>
       <rect x="20" y="30" width="280" height="150" rx="30" class="v-surface" />
       <circle cx="66" cy="76" r="24" class="v-soft" />
-      <path d="M60 76a7 7 0 1 0 0-.1M67 76h18M80 76v7" class="v-stroke" stroke-width="4.5" />
+      <path d={glyphs.key} transform={placed(66, 76, 1.35)} class="v-ink" />
       <rect x="106" y="60" width="104" height="11" rx="5.5" class="v-ink" />
       <g class="v-dots">{Array.from({ length: 9 }, (_, i) => <circle cx={111 + i * 13} cy="90" r="4" class="v-ink" style={`--i:${i}`} />)}</g>
       <circle cx="58" cy="140" r="14" class="v-track" stroke-width="5" /><circle cx="58" cy="140" r="14" class="v-stroke v-countdown" stroke-width="5" pathLength="100" transform="rotate(-90 58 140)" />
@@ -147,6 +169,99 @@ const ring = (r: number, from: number, to: number) => {
       <circle cx="155" cy="238" r="9" class="v-on-ink" /><rect x="151" y="240" width="8" height="20" rx="4" class="v-on-ink" />
     </>
   )}
+  {name === 'calls' && (
+    <>
+      <clipPath id="calls-face"><circle cx="160" cy="96" r="50" /></clipPath><clipPath id="calls-bar"><rect x="20" y="206" width="280" height="92" rx="46" /></clipPath>
+      {[0, 1].map((i) => <circle cx="160" cy="96" r="50" class="v-stroke v-wave" stroke-width="3" style={`--i:${i}`} />)}
+      <circle cx="160" cy="96" r="57" class="v-soft" />
+      <image href={`${base}assets/app/contacts/emma.webp`} x="110" y="46" width="100" height="100" clip-path="url(#calls-face)" />
+      <rect x="20" y="206" width="280" height="92" rx="46" class="v-surface" />
+      <path d={glyphs.end} transform={placed(66, 252, 1.6)} class="v-no" /><path d={glyphs.answer} transform={placed(254, 252, 1.5)} class="v-yes" />
+      <g class="v-hints">{[106, 121, 199, 214].map((x, i) => <circle cx={x} cy="252" r={i % 3 ? 4 : 2.5} class="v-soft" />)}</g>
+      <g class="v-slide"><circle cx="160" cy="252" r="31" class="v-stroke" stroke-width="5" /><circle cx="160" cy="252" r="4" class="v-ink" /></g>
+      <g clip-path="url(#calls-bar)" class="v-talk"><circle cx="254" cy="252" r="31" class="v-yes v-answer" /><g class="v-voice">{[26, 44, 62, 38, 54, 30, 46].map((height, i) => <rect x={98 + i * 20} y={252 - height / 2} width="8" height={height} rx="4" style={`--i:${i}`} />)}</g></g>
+    </>
+  )}
+  {name === 'backgrounds' && (
+    <>
+      <clipPath id="world-card"><rect x="20" y="20" width="280" height="204" rx="34" /></clipPath>
+      <clipPath id="world-face"><circle cx="160" cy="112" r="44" /></clipPath>
+      <g clip-path="url(#world-card)">
+        {[...worlds, worlds[0]].map(({ photo, sky, ridges }, i) => (
+          <>
+            <linearGradient id={`world-sky-${i}`} x1="0" y1="0" x2={ridges.length ? '0' : '0.8'} y2="1">{sky.map((color, j) => <stop offset={j / 2} stop-color={color} />)}</linearGradient>
+            <g class={i > 0 ? 'v-world' : undefined} style={i > 0 ? `animation-name: v-open-${i}` : undefined}>
+              <rect x="20" y="20" width="280" height="204" fill={`url(#world-sky-${i})`} />
+              {ridges.map((color, j) => <path d={['M20 170l46-34 38 26 52-40 44 34 40-26 60 42v60H20z', 'M20 196l58-30 46 24 50-34 56 32 70-22v64H20z', 'M20 214l70-20 70 16 74-22 66 20v30H20z'][j]} fill={color} />)}
+              <circle cx="160" cy="112" r="51" fill="#fff" opacity="0.24" />
+              <image href={`${base}assets/app/contacts/${photo}.webp`} x="116" y="68" width="88" height="88" clip-path="url(#world-face)" />
+            </g>
+          </>
+        ))}
+        {[0, 1].map((i) => <circle cx="160" cy="112" r="51" class="v-halo" style={`--i:${i}`} />)}
+      </g>
+      <rect x="20" y="240" width="280" height="62" rx="31" class="v-surface" />
+      <circle cx="54" cy="271" r="19" class="v-ink" /><path d="M49 262.5v17l13-8.5z" class="v-on-ink" />
+      <g class="v-bars">{tone.map((height, i) => <rect x={92 + i * 15} y={271 - height / 2} width="7" height={height} rx="3.5" style={`--i:${i}`} />)}</g>
+    </>
+  )}
+  {name === 'dialer' && (
+    <>
+      <rect x="20" y="14" width="280" height="292" rx="30" class="v-surface" />
+      <g class="v-typed">{[...'3662'].map((digit, i) => <text x={106 + i * 36} y="78" class="v-digit" style={`--i:${i}`}>{digit}</text>)}</g>
+      <g class="v-found">
+        <clipPath id="dialer-face"><circle cx="106" cy="62" r="22" /></clipPath>
+        <image href={`${base}assets/app/contacts/emma.webp`} x="84" y="40" width="44" height="44" clip-path="url(#dialer-face)" />
+        <text x="140" y="75" class="v-name">Emma</text>
+      </g>
+      {pad.map((key, i) => <g class:list={['v-key', key === '3' && 'is-first', key === '6' && 'is-twice', key === '2' && 'is-last']}><rect x={40 + (i % 3) * 82} y={104 + Math.floor(i / 3) * 48} width="76" height="42" rx="21" />{'362'.includes(key) && <rect x={40 + (i % 3) * 82} y={104 + Math.floor(i / 3) * 48} width="76" height="42" rx="21" class="v-press" />}<text x={78 + (i % 3) * 82} y={132 + Math.floor(i / 3) * 48}>{key}</text></g>)}
+    </>
+  )}
+  {name === 'contacts' && (
+    <>
+      <rect x="20" y="20" width="280" height="280" rx="34" class="v-surface" />
+      {faces.map(([photo, x, y]) => (
+        <g class:list={['v-face', photo === 'emma' && 'is-held']}>
+          <clipPath id={`face-${photo}`}><rect x={x} y={y} width="118" height="118" rx="26" /></clipPath>
+          <image href={`${base}assets/app/contacts/${photo}.webp`} x={x} y={y} width="118" height="118" clip-path={`url(#face-${photo})`} />
+        </g>
+      ))}
+      <circle cx="95" cy="228" r="20" class="v-finger" />
+      <g transform="translate(95 228)">
+        {actions.map(({ glyph, x, y }, i) => (
+          <g class="v-action" style={`--x:${-x}px;--y:${-y}px;--i:${i}`}><g transform={`translate(${x} ${y})`}><g class="v-hot">
+            <circle r="25" />
+            {glyph === 'heart'
+              ? <path d="M0 10l-11-10.500a6.8 6.8 0 0 1 9.6-9.600l1.4 1.4 1.4-1.400a6.8 6.8 0 0 1 9.6 9.600zM0-7l-4 6 6 4-3 6" class="v-line" />
+              : <path d={glyphs[glyph]} transform={placed(0, 0, 1.05)} />}
+          </g></g></g>
+        ))}
+      </g>
+    </>
+  )}
+  {name === 'spam-filter' && (
+    <>
+      {[0, 1].map((i) => <circle cx="288" cy="150" r="24" class="v-stroke v-ringing" stroke-width="3" style={`--i:${i}`} />)}
+      <g class="v-good"><circle r="25" class="v-yes" /><path d={glyphs.answer} transform={placed(0, 0, 1.15)} class="v-white" /></g>
+      <g class="v-bad"><circle r="25" class="v-no" /><path d={glyphs.answer} transform={placed(0, 0, 1.15)} class="v-white" /></g>
+      <g class="v-shield">
+        <path d="M160 36l82 31v76c0 62-35 105-82 131-47-26-82-69-82-131V67z" class="v-ink" />
+        <path d="M160 58l62 23v62c0 48-26 83-62 105-36-22-62-57-62-105V81z" class="v-surface" />
+        <path d="M130 152l22 22 40-44" class="v-stroke v-pass" stroke-width="15" /><path d="M138 130l44 44M182 130l-44 44" class="v-stroke v-stop" stroke-width="15" />
+      </g>
+    </>
+  )}
+  {name === 'style' && (
+    <>
+      <rect x="20" y="20" width="164" height="280" rx="32" class="v-surface" />
+      <rect x="38" y="42" width="72" height="15" rx="7.5" class="v-accent" /><circle cx="156" cy="49.5" r="9" class="v-soft" />
+      {[0, 1, 2, 3].map((i) => <g><rect x="34" y={76 + i * 42} width="136" height="35" rx="17" class="v-track-fill v-shape" /><circle cx="54" cy={93.5 + i * 42} r="10" class="v-soft" /><rect x="72" y={89.5 + i * 42} width={[62, 78, 50, 70][i]} height="8" rx="4" class="v-soft" /></g>)}
+      <rect x="34" y="254" width="42" height="26" rx="13" class="v-accent" />{[96, 124, 152].map((x) => <circle cx={x} cy="267" r="6" class="v-soft" />)}
+      {accents.map((color, i) => <circle cx={228 + (i % 2) * 48} cy={42 + Math.floor(i / 2) * 44} r="15" fill={color} />)}
+      <circle cx="228" cy="42" r="20" class="v-stroke is-strong v-pick" stroke-width="4" />
+      <rect x="204" y="204" width="96" height="96" rx="28" class="v-accent" /><path d={glyphs.answer} transform={placed(252, 252, 2.1)} class="v-white" />
+    </>
+  )}
 </svg>
 
 <style>
@@ -173,7 +288,60 @@ const ring = (r: number, from: number, to: number) => {
   .v-beam { fill: color-mix(in srgb, var(--tint-ink) 20%, transparent); } .v-scan { transform: translateY(170px); }
   .v-apple { fill: #D9483B; }
   .v-snake { stroke-dasharray: 26 74; stroke-dashoffset: -8; }
+  .v-yes { fill: #3D9A4C; } .v-no { fill: #D9483B; } .v-white, .v-voice rect { fill: #fff; }
+  .v-wave, .v-ringing { opacity: 0; } .v-talk, .v-found, .v-stop { opacity: 0; }
+  .v-world { visibility: hidden; } .v-halo { fill: none; stroke: #fff; stroke-width: 3; opacity: 0; }
+  .v-digit, .v-name { font-size: 44px; font-weight: 700; fill: var(--ink); } .v-digit { text-anchor: middle; } .v-name { font-size: 38px; letter-spacing: -0.02em; }
+  .v-key rect { fill: color-mix(in srgb, var(--tint-ink) 16%, var(--surface)); } .v-key .v-press { fill: var(--tint-ink); opacity: 0; } .v-key text { font-size: 21px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
+  .v-face:not(.is-held) { opacity: 0.28; } .v-finger { fill: rgba(255, 255, 255, 0.35); stroke: #fff; stroke-width: 3; }
+  .v-hot { fill: var(--tint-ink); } .v-hot circle { fill: var(--surface); stroke: color-mix(in srgb, var(--tint-ink) 30%, var(--surface)); stroke-width: 1.5; }
+  .v-line { fill: none; stroke: var(--tint-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .v-good { transform: translate(288px, 150px); } .v-bad { transform: translate(36px, 262px) rotate(-70deg); opacity: 0.55; }
+  .v-accent { fill: #1E88E5; }
   @media (prefers-reduced-motion: no-preference) {
+    .v-wave { transform-box: fill-box; transform-origin: center; animation: v-wave 7s calc(var(--i) * 0.55s) infinite both ease-out; }
+    @keyframes v-wave { 0%, 26%, 100% { opacity: 0; transform: none; } 2%, 14% { opacity: 0.8; } 13% { opacity: 0; transform: scale(1.55); } 13.1% { opacity: 0.8; transform: none; } 25% { opacity: 0; transform: scale(1.55); } }
+    .v-slide { animation: v-slide 7s infinite; }
+    @keyframes v-slide { 0%, 24% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); } 32%, 36% { transform: translateX(42px); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); } 45%, 88% { transform: translateX(94px); } 93%, 100% { transform: none; } }
+    .v-hints { animation: v-hints 7s infinite; } @keyframes v-hints { 0%, 23%, 100% { opacity: 1; } 8%, 18% { opacity: 0.35; } 13% { opacity: 1; } 26%, 92% { opacity: 0; } }
+    .v-talk { animation: v-talk 7s infinite; } @keyframes v-talk { 0%, 45% { opacity: 0; } 46%, 87% { opacity: 1; } 92%, 100% { opacity: 0; } }
+    .v-answer { transform-box: fill-box; transform-origin: center; animation: v-answer 7s infinite cubic-bezier(0.3, 0.7, 0.2, 1); } @keyframes v-answer { 0%, 45% { transform: scale(0.3); } 57%, 100% { transform: scale(9); } }
+    .v-voice { animation: v-voice 7s infinite; } @keyframes v-voice { 0%, 52% { opacity: 0; } 57%, 100% { opacity: 1; } }
+    .v-voice rect { transform-box: fill-box; transform-origin: center; animation: v-bar 0.6s calc(var(--i) * -0.17s) infinite alternate ease-in-out; }
+
+    .v-halo { transform-box: fill-box; transform-origin: center; animation: v-halo 2s calc(var(--i) * 0.45s) infinite ease-out; } @keyframes v-halo { 0% { opacity: 0.7; } 80%, 100% { opacity: 0; transform: scale(1.6); } }
+    /* Each world sets its own animation-name, so the rest is written in longhand: the minifier drops a shorthand without a name. */
+    .v-world { visibility: visible; animation-duration: 10s; animation-iteration-count: infinite; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes v-open-1 { 0%, 17% { clip-path: circle(0 at 140px 92px); } 25%, 100% { clip-path: circle(190px at 140px 92px); } } @keyframes v-open-2 { 0%, 42% { clip-path: circle(0 at 140px 92px); } 50%, 100% { clip-path: circle(190px at 140px 92px); } }
+    @keyframes v-open-3 { 0%, 67% { clip-path: circle(0 at 140px 92px); } 75%, 100% { clip-path: circle(190px at 140px 92px); } } @keyframes v-open-4 { 0%, 92% { clip-path: circle(0 at 140px 92px); } 100% { clip-path: circle(190px at 140px 92px); } }
+
+    .v-digit { transform-box: fill-box; transform-origin: center; animation: v-digit 8s calc(0.6s + var(--i) * 0.6s) infinite both; } @keyframes v-digit { 0% { opacity: 0; transform: translateY(-14px) scale(0.6); } 3%, 60% { opacity: 1; transform: none; } 61%, 100% { opacity: 0; transform: none; } }
+    .v-typed { animation: v-typed 8s infinite; } @keyframes v-typed { 0%, 40% { opacity: 1; transform: none; } 44%, 97% { opacity: 0; transform: translateY(-16px); } 100% { opacity: 1; transform: none; } }
+    .v-found { animation: v-found 8s infinite both cubic-bezier(0.2, 1.3, 0.4, 1); } @keyframes v-found { 0%, 41% { opacity: 0; transform: translateY(18px); } 47%, 91% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(-14px); } }
+    .is-first .v-press { animation: v-press 8s 0.6s infinite both; } .is-last .v-press { animation: v-press 8s 2.4s infinite both; } .is-twice .v-press { animation: v-press-twice 8s 1.2s infinite both; }
+    .is-first text { animation: v-label 8s 0.6s infinite both; } .is-last text { animation: v-label 8s 2.4s infinite both; } .is-twice text { animation: v-label-twice 8s 1.2s infinite both; }
+    @keyframes v-press { 0%, 7%, 100% { opacity: 0; } 1%, 3.5% { opacity: 1; } } @keyframes v-press-twice { 0%, 5.5%, 7.5%, 14.5%, 100% { opacity: 0; } 1%, 3.5%, 8.5%, 11% { opacity: 1; } }
+    @keyframes v-label { 0%, 7%, 100% { fill: var(--ink); } 1%, 3.5% { fill: var(--tint); } } @keyframes v-label-twice { 0%, 5.5%, 7.5%, 14.5%, 100% { fill: var(--ink); } 1%, 3.5%, 8.5%, 11% { fill: var(--tint); } }
+
+    .v-face:not(.is-held) { animation: v-dim 7s infinite both; } @keyframes v-dim { 0%, 14%, 92%, 100% { opacity: 1; } 19%, 86% { opacity: 0.28; } }
+    .v-face.is-held { transform-box: fill-box; transform-origin: center; animation: v-hold 7s infinite; } @keyframes v-hold { 0%, 7%, 92%, 100% { transform: none; } 12% { transform: scale(0.95); } 19%, 86% { transform: scale(1.04); } }
+    .v-finger { transform-box: fill-box; transform-origin: center; animation: v-finger 7s infinite; } @keyframes v-finger { 0%, 4% { opacity: 0; transform: scale(1.8); } 9%, 20% { opacity: 1; transform: none; } 28%, 100% { opacity: 0; transform: none; } }
+    .v-action { animation: v-action 7s calc(var(--i) * 0.05s) infinite both cubic-bezier(0.2, 1.3, 0.4, 1); } @keyframes v-action { 0%, 14% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.2); } 22%, 85% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.2); } }
+    .v-hot, .v-hot circle, .v-line { animation: v-hot 7s calc(2.1s + var(--i) * 0.9s) infinite both; } .v-hot circle { animation-name: v-hot-back; } .v-line { animation-name: v-hot-line; }
+    @keyframes v-hot { 0%, 13.5%, 100% { transform: none; fill: var(--tint-ink); } 1.5%, 12% { transform: scale(1.2); fill: var(--tint); } }
+    @keyframes v-hot-back { 0%, 13.5%, 100% { fill: var(--surface); } 1.5%, 12% { fill: var(--tint-ink); } }
+    @keyframes v-hot-line { 0%, 13.5%, 100% { stroke: var(--tint-ink); } 1.5%, 12% { stroke: var(--tint); } }
+
+    .v-good { animation: v-good 6s infinite both; } @keyframes v-good { 0% { opacity: 0; transform: translate(4px, 150px) scale(0.6); } 6% { opacity: 1; transform: translate(34px, 150px); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); } 28%, 48% { opacity: 1; transform: translate(288px, 150px); } 54%, 100% { opacity: 0; transform: translate(288px, 150px) scale(0.6); } }
+    .v-ringing { transform-box: fill-box; transform-origin: center; animation: v-ringing 6s calc(var(--i) * 0.35s) infinite both ease-out; } @keyframes v-ringing { 0%, 27% { opacity: 0; transform: none; } 28% { opacity: 0.8; transform: none; } 41%, 100% { opacity: 0; transform: scale(1.3); } }
+    .v-bad { animation: v-bad 6s infinite both; } @keyframes v-bad { 0%, 46% { opacity: 0; transform: translate(4px, 150px) scale(0.6); } 52% { opacity: 1; transform: translate(28px, 150px); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); } 60% { opacity: 1; transform: translate(56px, 150px); animation-timing-function: ease-out; } 66% { opacity: 1; transform: translate(34px, 134px) rotate(-30deg); animation-timing-function: ease-in; } 82%, 100% { opacity: 0; transform: translate(20px, 300px) rotate(-120deg); } }
+    .v-shield { transform-box: fill-box; transform-origin: center; animation: v-shield 6s infinite; } @keyframes v-shield { 0%, 59%, 74%, 100% { transform: none; } 62% { transform: translateX(7px) scale(1.04); } 66% { transform: translateX(-5px); } 70% { transform: translateX(3px); } }
+    .v-pass { animation: v-pass 6s infinite; } @keyframes v-pass { 0%, 59%, 88%, 100% { opacity: 1; } 61%, 85% { opacity: 0; } }
+    .v-stop { transform-box: fill-box; transform-origin: center; animation: v-stop 6s infinite both; } @keyframes v-stop { 0%, 59% { opacity: 0; transform: scale(0.5); } 63%, 83% { opacity: 1; transform: none; } 87%, 100% { opacity: 0; transform: scale(0.8); } }
+
+    .v-accent { animation: v-accent 8s infinite; } @keyframes v-accent { 0%, 21%, 100% { fill: #1E88E5; } 25%, 46% { fill: #D81B60; } 50%, 71% { fill: #FB8C00; } 75%, 96% { fill: #009688; } }
+    .v-pick { animation: v-pick 8s infinite cubic-bezier(0.5, 0, 0.2, 1); } @keyframes v-pick { 0%, 21%, 100% { transform: none; } 25%, 46% { transform: translate(48px, 44px); } 50%, 71% { transform: translate(0, 88px); } 75%, 96% { transform: translate(48px, 132px); } }
+    .v-shape { animation: v-shape 8s infinite; } @keyframes v-shape { 0%, 21%, 75%, 100% { rx: 17px; } 25%, 46% { rx: 9px; } 50%, 71% { rx: 2px; } }
     .v-task .v-box { animation: v-box 7s calc(var(--i) * 0.7s + 0.4s) infinite both; }
     @keyframes v-box { 0%, 6% { fill: transparent; } 9%, 88% { fill: var(--tint-ink); } 94%, 100% { fill: transparent; } }
     .v-task .v-tick { stroke-dasharray: 10; animation: v-tick 7s calc(var(--i) * 0.7s + 0.4s) infinite both; }

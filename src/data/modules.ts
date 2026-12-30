@@ -6,8 +6,7 @@ export type Localized = { es: string; en: string };
 export type Tint = 'sky' | 'lilac' | 'sand' | 'rose' | 'mint' | 'honey' | 'peach' | 'forest';
 export type ModuleGroup = 'phone' | 'tools' | 'yours';
 
-export type VignetteName = 'notes' | 'vault' | 'expenses' | 'qr' | 'games' | 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup';
-export type ModuleMedia = { kind: 'screen'; src: string } | { kind: 'vignette'; name: VignetteName } | { kind: 'backgrounds' };
+export type VignetteName = 'calls' | 'backgrounds' | 'dialer' | 'contacts' | 'spam-filter' | 'style' | 'notes' | 'vault' | 'expenses' | 'qr' | 'games' | 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup';
 
 export interface AppModule {
   slug: string;
@@ -22,10 +21,10 @@ export interface AppModule {
   points: { title: Localized; text: Localized }[];
   /** What the module reads, stores or connects to. */
   data: Localized;
-  media: ModuleMedia;
+  /** Animated drawing in ToolVignette.astro. */
+  drawing: VignetteName;
 }
 
-const captured = (src: string): ModuleMedia => ({ kind: 'screen', src });
 const p = (es: string, en: string, esText: string, enText: string) => ({ title: { es, en }, text: { es: esText, en: enText } });
 
 export const groups: Record<ModuleGroup, { name: Localized; lead: Localized }> = {
@@ -62,7 +61,7 @@ export const modules: AppModule[] = [
       p('Historial claro', 'A clear history', 'Recientes, perdidas y llamadas filtradas en un solo lugar.', 'Recents, missed and filtered calls in one place.'),
     ],
     data: { es: 'Usa los permisos de teléfono y registro de llamadas. Nada de eso sale del dispositivo.', en: 'Uses the phone and call log permissions. None of it leaves the device.' },
-    media: captured('call'),
+    drawing: 'calls',
   },
   {
     slug: 'backgrounds', group: 'phone', icon: 'image', tint: 'lilac',
@@ -81,7 +80,7 @@ export const modules: AppModule[] = [
       p('Un tono por contacto', 'A ringtone per contact', 'El predeterminado, un sonido del teléfono, uno de Fun Phone o silencio.', 'The phone default, a sound from the phone, one from Fun Phone or silent.'),
     ],
     data: { es: 'Tus fotos se copian al almacenamiento privado de la app y no se incluyen al exportar contactos.', en: 'Your photos are copied to the app’s private storage and are left out of contact exports.' },
-    media: { kind: 'backgrounds' },
+    drawing: 'backgrounds',
   },
   {
     slug: 'dialer', group: 'phone', icon: 'keypad', tint: 'sky',
@@ -100,7 +99,7 @@ export const modules: AppModule[] = [
       p('Tonos y vibración', 'Tones and vibration', 'Los tonos siguen el ajuste de tu teléfono; la vibración tiene patrón y duración.', 'Tones follow your phone’s own setting; vibration has its own pattern and length.'),
     ],
     data: { es: 'Busca en tus contactos dentro del teléfono.', en: 'Searches your contacts on the phone itself.' },
-    media: captured('dialer'),
+    drawing: 'dialer',
   },
   {
     slug: 'contacts', group: 'phone', icon: 'users', tint: 'rose',
@@ -120,7 +119,7 @@ export const modules: AppModule[] = [
       p('Comparte por QR', 'Share by QR', 'Muestra un código y la otra persona guarda el contacto.', 'Show a code and the other person saves the contact.'),
     ],
     data: { es: 'Las cuentas que conectes en Android, como Google, pueden sincronizar contactos según sus propios ajustes.', en: 'Accounts you connect in Android, such as Google, may sync contacts under their own settings.' },
-    media: captured('contacts'),
+    drawing: 'contacts',
   },
   {
     slug: 'spam-filter', group: 'phone', icon: 'shield', tint: 'mint',
@@ -139,7 +138,7 @@ export const modules: AppModule[] = [
       p('Desconocidos, con excepciones', 'Unknown, with exceptions', 'Bloquéalos o déjalos sonar en silencio. Puedes permitir a quien llamaste hace poco o a quien insiste.', 'Block them or let them ring silently. You can allow people you called recently or repeated calls.'),
     ],
     data: { es: 'Ningún número se consulta en internet.', en: 'No number is ever looked up online.' },
-    media: captured('spam-filter'),
+    drawing: 'spam-filter',
   },
   {
     slug: 'notes', group: 'tools', icon: 'note', tint: 'peach',
@@ -159,7 +158,7 @@ export const modules: AppModule[] = [
       p('Papelera', 'Recycle bin', 'Lo borrado se puede recuperar.', 'What you delete can be restored.'),
     ],
     data: { es: 'Se guardan en el teléfono. El micrófono se pide solo al grabar.', en: 'Stored on the phone. The microphone is requested only when you record.' },
-    media: captured('notes'),
+    drawing: 'notes',
   },
   {
     slug: 'vault', group: 'tools', icon: 'lock', tint: 'forest',
@@ -179,7 +178,7 @@ export const modules: AppModule[] = [
       p('Carpetas y papelera', 'Folders and recycle bin', 'Orden para muchas cuentas y margen para arrepentirte.', 'Order for many accounts, and room to change your mind.'),
     ],
     data: { es: 'Las credenciales permanecen cifradas en el dispositivo.', en: 'Your credentials stay encrypted on the device.' },
-    media: captured('vault'),
+    drawing: 'vault',
   },
   {
     slug: 'expenses', group: 'tools', icon: 'wallet', tint: 'mint',
@@ -199,7 +198,7 @@ export const modules: AppModule[] = [
       p('CSV', 'CSV', 'Exporta e importa tus movimientos.', 'Export and import your entries.'),
     ],
     data: { es: 'Todo se calcula en el teléfono. Puedes pedir PIN o biometría para abrir esta sección.', en: 'Everything is worked out on the phone. You can require PIN or biometrics to open this section.' },
-    media: captured('expenses'),
+    drawing: 'expenses',
   },
   {
     slug: 'qr', group: 'tools', icon: 'qr', tint: 'forest',
@@ -218,7 +217,7 @@ export const modules: AppModule[] = [
       p('Historial', 'History', 'Vuelve a los códigos que creaste o leíste.', 'Go back to codes you created or read.'),
     ],
     data: { es: 'La imagen se procesa en el dispositivo. Los códigos Wi-Fi no se guardan en el historial porque llevan la contraseña.', en: 'Images are processed on the device. Wi-Fi codes are kept out of the history because they hold the password.' },
-    media: { kind: 'vignette', name: 'qr' },
+    drawing: 'qr',
   },
   {
     slug: 'voice', group: 'tools', icon: 'mic', tint: 'lilac',
@@ -236,7 +235,7 @@ export const modules: AppModule[] = [
       p('Desde tus notas', 'From your notes', 'Pasa una nota a audio sin copiar y pegar.', 'Turn a note into audio without copy and paste.'),
     ],
     data: { es: 'Usa el proveedor de voz de tu Android, que puede necesitar conexión.', en: 'Uses your Android speech provider, which may need a connection.' },
-    media: { kind: 'vignette', name: 'voice' },
+    drawing: 'voice',
   },
   {
     slug: 'calendar', group: 'tools', icon: 'calendar', tint: 'rose',
@@ -254,7 +253,7 @@ export const modules: AppModule[] = [
       p('Recordatorio en un toque', 'A reminder in one tap', 'Toca un día y créalo. Se guarda en Notas.', 'Tap a day and create one. It is saved in Notes.'),
     ],
     data: { es: 'Los festivos envían solo país y año a Nager.Date, tras tu aprobación. Tus eventos nunca se envían.', en: 'Holidays send only the country and year to Nager.Date, after you approve. Your events are never sent.' },
-    media: { kind: 'vignette', name: 'calendar' },
+    drawing: 'calendar',
   },
   {
     slug: 'pomodoro', group: 'tools', icon: 'timer', tint: 'peach',
@@ -271,7 +270,7 @@ export const modules: AppModule[] = [
       p('En segundo plano', 'In the background', 'Una notificación te avisa al terminar cada bloque.', 'A notification tells you when each block ends.'),
     ],
     data: { es: 'No necesita internet ni datos personales.', en: 'Needs no internet and no personal data.' },
-    media: { kind: 'vignette', name: 'pomodoro' },
+    drawing: 'pomodoro',
   },
   {
     slug: 'cycle', group: 'tools', icon: 'heart', tint: 'rose',
@@ -289,7 +288,7 @@ export const modules: AppModule[] = [
       p('Bórralo cuando quieras', 'Erase it any time', 'Restablecer elimina la configuración del dispositivo.', 'Reset removes the settings from the device.'),
     ],
     data: { es: 'Se guarda solo en este dispositivo. Son estimaciones con fines educativos, no un registro clínico.', en: 'Stored only on this device. These are educational estimates, not a medical record.' },
-    media: { kind: 'vignette', name: 'cycle' },
+    drawing: 'cycle',
   },
   {
     slug: 'paint', group: 'tools', icon: 'brush', tint: 'honey',
@@ -307,7 +306,7 @@ export const modules: AppModule[] = [
       p('Desenfoque', 'Blur', 'Oculta una cara o un dato antes de compartir.', 'Hide a face or a detail before sharing.'),
     ],
     data: { es: 'Las imágenes se editan en el teléfono y tú decides con quién compartirlas.', en: 'Images are edited on the phone, and you decide who gets them.' },
-    media: { kind: 'vignette', name: 'paint' },
+    drawing: 'paint',
   },
   {
     slug: 'games', group: 'tools', icon: 'gamepad', tint: 'honey',
@@ -325,7 +324,7 @@ export const modules: AppModule[] = [
       p('Tus récords', 'Your records', 'Mejor puntaje, mejor tiempo, partidas y juego favorito.', 'High score, best time, games played and favorite game.'),
     ],
     data: { es: 'Sin anuncios, sin compras y sin conexión.', en: 'No ads, no purchases and no connection.' },
-    media: captured('games'),
+    drawing: 'games',
   },
   {
     slug: 'style', group: 'yours', icon: 'palette', tint: 'sand',
@@ -345,7 +344,7 @@ export const modules: AppModule[] = [
       p('Texto grande y TalkBack', 'Large text and TalkBack', 'Etiquetas y navegación pensadas para servicios de accesibilidad.', 'Labels and navigation built for accessibility services.'),
     ],
     data: { es: 'Tus ajustes se pueden exportar y restaurar en otro teléfono.', en: 'You can export your settings and restore them on another phone.' },
-    media: captured('style-retro'),
+    drawing: 'style',
   },
   {
     slug: 'widgets', group: 'yours', icon: 'widgets', tint: 'sky',
@@ -364,7 +363,7 @@ export const modules: AppModule[] = [
       p('Accesos directos', 'Shortcuts', 'Ancla el marcador, las notas, las contraseñas, los juegos y más.', 'Pin the dialer, notes, passwords, games and more.'),
     ],
     data: { es: 'Las notas protegidas y los gastos bloqueados no muestran su contenido en el widget.', en: 'Protected notes and locked expenses never show their content in the widget.' },
-    media: { kind: 'vignette', name: 'widgets' },
+    drawing: 'widgets',
   },
   {
     slug: 'backup', group: 'yours', icon: 'archive', tint: 'forest',
@@ -382,7 +381,7 @@ export const modules: AppModule[] = [
       p('Formatos abiertos', 'Open formats', 'Contactos en vCard y JSON, gastos en CSV.', 'Contacts as vCard and JSON, expenses as CSV.'),
     ],
     data: { es: 'El respaldo en la nube de Android está desactivado para la app.', en: 'Android cloud backup is turned off for the app.' },
-    media: { kind: 'vignette', name: 'backup' },
+    drawing: 'backup',
   },
 ];
 
