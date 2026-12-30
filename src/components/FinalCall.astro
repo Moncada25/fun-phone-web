@@ -22,6 +22,6 @@ const { content, background = 'aurora' } = Astro.props;
 
 <script>
   import { ArtStage } from '../scripts/call-art';
-  import { whenNear } from '../scripts/i18n';
+  import { whenNear } from '../scripts/dom';
   for (const section of document.querySelectorAll<HTMLElement>('[data-final]')) whenNear(section, () => new ArtStage(section.querySelector<HTMLElement>('[data-final-art]')!, section.dataset.final!));
 </script>

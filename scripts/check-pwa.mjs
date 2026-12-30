@@ -45,9 +45,22 @@ for (const expectedAsset of ['index.html', 'features/index.html', 'privacy/index
   }
 }
 
-const homeHtml = await readFile(await requireFile('index.html'), 'utf8');
-if (!homeHtml.includes('service-worker.js') || !homeHtml.includes('serviceWorker.register')) {
-  throw new Error('Home page does not register the generated service worker.');
+if (/"url":"(?:es|pt|fr|de)\/|url:"(?:es|pt|fr|de)\//.test(serviceWorker)) {
+  throw new Error('Pages in other languages must be cached as they are visited, not precached.');
+}
+if (!serviceWorker.includes('fun-phone-web-pages')) throw new Error('Localized pages have no offline route.');
+
+for (const home of ['index.html', 'es/index.html', 'pt/index.html', 'fr/index.html', 'de/index.html']) {
+  const homeHtml = await readFile(await requireFile(home), 'utf8');
+  if (!homeHtml.includes('service-worker.js') || !homeHtml.includes('serviceWorker.register')) {
+    throw new Error(`${home} does not register the generated service worker.`);
+  }
+}
+for (const language of ['es', 'en', 'pt', 'fr', 'de']) {
+  for (const video of [`promo-${language}`, `promo-vertical-${language}`]) {
+    await requireFile(`assets/video/${video}.mp4`);
+    await requireFile(`assets/video/${video}.webp`);
+  }
 }
 
 console.log('PWA manifest, registration, icon, and offline route precache passed.');

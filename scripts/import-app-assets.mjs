@@ -1,6 +1,6 @@
 // Imports real app material (UI captures, demo contacts, game covers, launcher icons, ringtones and
-// screen recordings) from the sibling app and media repositories into public/assets/app.
-// Usage: node scripts/import-app-assets.mjs [app repo] [media folder]. Clips and ringtones need ffmpeg.
+// call pictures) from the sibling app and media repositories into public/assets/app.
+// Usage: node scripts/import-app-assets.mjs [app repo] [media folder]. Ringtones need ffmpeg.
 import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -13,21 +13,16 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const app = path.resolve(process.argv[2] || path.join(repo, '../fun-phone'));
 const media = path.resolve(process.argv[3] || path.join(repo, '../fun-phone-media'));
 const out = path.join(repo, 'public/assets/app');
-const langs = ['es', 'en'];
+const langs = ['es', 'en', 'pt', 'fr', 'de'];
 
-const screens = [
-  'backgrounds', 'call-reply', 'contacts', 'custom-icons', 'expenses', 'games', 'notes', 'qr',
-  'spam-filter', 'style-minimal', 'style-retro', 'vault', 'welcome',
-];
+const screens = ['call', 'contacts', 'dialer', 'expenses', 'games', 'notes', 'spam-filter', 'style-retro', 'vault'];
 const captureOf = { contacts: 'style-modern' };
+// Slides of the store listing, for the gallery in the languages the site does not render itself.
+const slides = ['01-call', '02-backgrounds', '03-personalization', '04-favorites', '05-dialer', '06-spam-filter', '07-privacy', '08-tools'];
 const contacts = ['alex', 'daniel', 'emma', 'leo', 'liam', 'lucia', 'marco', 'mateo', 'maya', 'sofia'];
 const games = ['fun_bird', 'snake', 'minesweeper', '2048', 'puzzle', 'tictactoe', 'hangman', 'breakout', 'sudoku', 'memory'];
 const icons = ['handset', 'night', 'bubble', 'keypad', 'sketch', 'rotary', 'sunset', 'ripple', 'dots', 'neon', 'aurora', 'gold'];
 const ringtones = ['dawn', 'forest', 'crystal', 'neon', 'breeze', 'classic', 'pulse', 'fiesta'];
-const clips = [
-  { name: 'favorites-fan', source: 'fan' },
-  { name: 'answer-hold', source: 'hold' },
-];
 const callers = ['mom', 'boss', 'friend'];
 
 async function dir(...parts) {
@@ -102,6 +97,12 @@ const [contactsDir, gamesDir, iconsDir, ringtonesDir] = await Promise.all(['cont
 await Promise.all([
   ...langs.flatMap((lang) => screens.map(async (name) =>
     webp(path.join(app, 'screenshots/store/raw', lang, `${captureOf[name] || name}.png`), path.join(await dir('screens', lang), `${name}.webp`), 640, 78))),
+  ...['pt', 'fr', 'de'].flatMap((lang) => slides.map(async (name) => {
+    const target = path.join(repo, 'public/assets/store', lang);
+    await mkdir(target, { recursive: true });
+    await webp(path.join(app, 'screenshots/store', lang, `${name}.jpg`), path.join(target, `${name}.webp`), 1080, 82);
+  })),
+  ...callers.map(async (name) => webp(path.join(media, `shorts-v4/_build/art/store_bg_${name}.jpg`), path.join(await dir('callers'), `${name}.webp`), 480, 78)),
   ...contacts.map((name) => webp(path.join(benchmark, `store_contact_${name}.jpg`), path.join(contactsDir, `${name}.webp`), 240)),
   ...games.map((name) => webp(path.join(nodpi, `game_${name}.webp`), path.join(gamesDir, `${name.replace('_', '-')}.webp`), 320, 82)),
   ...icons.map(async (name) => {
@@ -113,25 +114,7 @@ await Promise.all([
   }),
 ]);
 
-await Promise.all([
-  ...ringtones.map((name) => run('ffmpeg', ['-v', 'error', '-y', '-i', path.join(app, `core/ui/src/main/res/raw/ringtone_${name}.ogg`),
-    '-vn', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(ringtonesDir, `${name}.m4a`)])),
-  ...langs.flatMap((lang) => [
-    ...clips.map(async ({ name, source }) => {
-      const target = await dir('clips', lang);
-      const input = path.join(media, `shorts-v4/_build/raw/${lang}-${source}.mp4`);
-      await run('ffmpeg', ['-v', 'error', '-y', '-i', input, '-an', '-vf', 'fps=30,scale=460:-2', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow',
-        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(target, `${name}.mp4`)]);
-      const { stdout } = await run('ffmpeg', ['-v', 'error', '-ss', '0.4', '-i', input, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { encoding: 'buffer', maxBuffer: 32e6 });
-      await webp(stdout, path.join(target, `${name}.webp`), 460, 76);
-    }),
-    ...callers.map(async (name) => {
-      const target = await dir('screens', lang);
-      const input = path.join(media, `shorts-v4/_build/raw/${lang}-${name}.mp4`);
-      const { stdout } = await run('ffmpeg', ['-v', 'error', '-ss', '1', '-i', input, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { encoding: 'buffer', maxBuffer: 32e6 });
-      await webp(stdout, path.join(target, `caller-${name}.webp`), 520, 76);
-    }),
-  ]),
-]);
+await Promise.all(ringtones.map((name) => run('ffmpeg', ['-v', 'error', '-y', '-i', path.join(app, `core/ui/src/main/res/raw/ringtone_${name}.ogg`),
+  '-vn', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(ringtonesDir, `${name}.m4a`)])));
 
 console.log(`App assets imported into ${path.relative(repo, out)}.`);

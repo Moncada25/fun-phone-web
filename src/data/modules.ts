@@ -6,10 +6,8 @@ export type Localized = { es: string; en: string };
 export type Tint = 'sky' | 'lilac' | 'sand' | 'rose' | 'mint' | 'honey' | 'peach' | 'forest';
 export type ModuleGroup = 'phone' | 'tools' | 'yours';
 
-export type ModuleMedia =
-  | { kind: 'screen'; src: string; width: number; height: number }
-  | { kind: 'clip'; src: string }
-  | { kind: 'vignette'; name: 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup' };
+export type VignetteName = 'notes' | 'vault' | 'expenses' | 'qr' | 'games' | 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup';
+export type ModuleMedia = { kind: 'screen'; src: string } | { kind: 'vignette'; name: VignetteName } | { kind: 'backgrounds' };
 
 export interface AppModule {
   slug: string;
@@ -27,7 +25,7 @@ export interface AppModule {
   media: ModuleMedia;
 }
 
-const captured = (name: string): ModuleMedia => ({ kind: 'screen', src: `assets/app/screens/{lang}/${name}.webp`, width: 640, height: 1428 });
+const captured = (src: string): ModuleMedia => ({ kind: 'screen', src });
 const p = (es: string, en: string, esText: string, enText: string) => ({ title: { es, en }, text: { es: esText, en: enText } });
 
 export const groups: Record<ModuleGroup, { name: Localized; lead: Localized }> = {
@@ -64,7 +62,7 @@ export const modules: AppModule[] = [
       p('Historial claro', 'A clear history', 'Recientes, perdidas y llamadas filtradas en un solo lugar.', 'Recents, missed and filtered calls in one place.'),
     ],
     data: { es: 'Usa los permisos de teléfono y registro de llamadas. Nada de eso sale del dispositivo.', en: 'Uses the phone and call log permissions. None of it leaves the device.' },
-    media: { kind: 'clip', src: 'answer-hold' },
+    media: captured('call'),
   },
   {
     slug: 'backgrounds', group: 'phone', icon: 'image', tint: 'lilac',
@@ -83,7 +81,7 @@ export const modules: AppModule[] = [
       p('Un tono por contacto', 'A ringtone per contact', 'El predeterminado, un sonido del teléfono, uno de Fun Phone o silencio.', 'The phone default, a sound from the phone, one from Fun Phone or silent.'),
     ],
     data: { es: 'Tus fotos se copian al almacenamiento privado de la app y no se incluyen al exportar contactos.', en: 'Your photos are copied to the app’s private storage and are left out of contact exports.' },
-    media: captured('backgrounds'),
+    media: { kind: 'backgrounds' },
   },
   {
     slug: 'dialer', group: 'phone', icon: 'keypad', tint: 'sky',
@@ -102,7 +100,7 @@ export const modules: AppModule[] = [
       p('Tonos y vibración', 'Tones and vibration', 'Los tonos siguen el ajuste de tu teléfono; la vibración tiene patrón y duración.', 'Tones follow your phone’s own setting; vibration has its own pattern and length.'),
     ],
     data: { es: 'Busca en tus contactos dentro del teléfono.', en: 'Searches your contacts on the phone itself.' },
-    media: { kind: 'screen', src: 'assets/store/ui/{lang}/dialer.webp', width: 720, height: 1607 },
+    media: captured('dialer'),
   },
   {
     slug: 'contacts', group: 'phone', icon: 'users', tint: 'rose',
@@ -122,7 +120,7 @@ export const modules: AppModule[] = [
       p('Comparte por QR', 'Share by QR', 'Muestra un código y la otra persona guarda el contacto.', 'Show a code and the other person saves the contact.'),
     ],
     data: { es: 'Las cuentas que conectes en Android, como Google, pueden sincronizar contactos según sus propios ajustes.', en: 'Accounts you connect in Android, such as Google, may sync contacts under their own settings.' },
-    media: { kind: 'clip', src: 'favorites-fan' },
+    media: captured('contacts'),
   },
   {
     slug: 'spam-filter', group: 'phone', icon: 'shield', tint: 'mint',
@@ -220,7 +218,7 @@ export const modules: AppModule[] = [
       p('Historial', 'History', 'Vuelve a los códigos que creaste o leíste.', 'Go back to codes you created or read.'),
     ],
     data: { es: 'La imagen se procesa en el dispositivo. Los códigos Wi-Fi no se guardan en el historial porque llevan la contraseña.', en: 'Images are processed on the device. Wi-Fi codes are kept out of the history because they hold the password.' },
-    media: captured('qr'),
+    media: { kind: 'vignette', name: 'qr' },
   },
   {
     slug: 'voice', group: 'tools', icon: 'mic', tint: 'lilac',

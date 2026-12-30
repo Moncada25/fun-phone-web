@@ -1,11 +1,18 @@
 ---
-// Small animated drawings for the modules that have no store capture. Colors follow the module tint.
-export interface Props { name: 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup'; class?: string }
+// One animated drawing per tool. Colors follow the module tint.
+export interface Props { name: 'notes' | 'vault' | 'expenses' | 'qr' | 'games' | 'voice' | 'calendar' | 'pomodoro' | 'cycle' | 'paint' | 'widgets' | 'backup'; class?: string }
 const { name, class: className = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const bars = [30, 62, 96, 54, 128, 84, 150, 104, 60, 118, 72, 40, 88, 52, 26];
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
 const cell = (day: number) => ({ x: 46 + ((day + 2) % 7) * 38, y: 112 + Math.floor((day + 2) / 7) * 38 });
+// A 17 × 17 code with its three finder squares: a drawing, not a real QR.
+const qr = Array.from({ length: 17 * 17 }, (_, i) => ({ x: i % 17, y: Math.floor(i / 17) })).filter(({ x, y }) => {
+  const finder = (fx: number, fy: number) => x >= fx - 1 && x < fx + 6 && y >= fy - 1 && y < fy + 6;
+  if (finder(0, 0) || finder(12, 0) || finder(0, 12)) return false;
+  return (x * 7 + y * 13 + x * y * 3) % 5 < 2;
+});
+const year = [58, 74, 66, 92, 80, 112, 98, 124];
 const ring = (r: number, from: number, to: number) => {
   const point = (turn: number) => `${160 + r * Math.sin(turn * Math.PI * 2)} ${160 - r * Math.cos(turn * Math.PI * 2)}`;
   return `M${point(from)}A${r} ${r} 0 ${to - from > 0.5 ? 1 : 0} 1 ${point(to)}`;
@@ -13,6 +20,59 @@ const ring = (r: number, from: number, to: number) => {
 ---
 
 <svg viewBox="0 0 320 320" class:list={['vignette', className]} aria-hidden="true">
+  {name === 'notes' && (
+    <>
+      <path d="M62 22h196a24 24 0 0 1 24 24v170l-58 60H62a24 24 0 0 1-24-24V46a24 24 0 0 1 24-24z" class="v-surface" />
+      <path d="M282 216l-58 60v-36a24 24 0 0 1 24-24z" class="v-soft" />
+      <rect x="66" y="52" width="118" height="16" rx="8" class="v-ink" />
+      {[150, 112, 134, 84].map((width, i) => (
+        <g class="v-task" style={`--i:${i}`}>
+          <rect x="66" y={94 + i * 41} width="24" height="24" rx="8" class="v-box" />
+          <path d={`M72 ${106 + i * 41}l5 5 9-10`} class="v-tick" pathLength="10" />
+          <rect x="106" y={101 + i * 41} width={width} height="10" rx="5" class="v-soft" />
+          <rect x="102" y={105 + i * 41} width={width + 8} height="3" rx="1.5" class="v-strike" />
+        </g>
+      ))}
+    </>
+  )}
+  {name === 'vault' && (
+    <>
+      <rect x="20" y="30" width="280" height="150" rx="30" class="v-surface" />
+      <circle cx="66" cy="76" r="24" class="v-soft" />
+      <path d="M60 76a7 7 0 1 0 0-.1M67 76h18M80 76v7" class="v-stroke" stroke-width="4.5" />
+      <rect x="106" y="60" width="104" height="11" rx="5.5" class="v-ink" />
+      <g class="v-dots">{Array.from({ length: 9 }, (_, i) => <circle cx={111 + i * 13} cy="90" r="4" class="v-ink" style={`--i:${i}`} />)}</g>
+      <circle cx="58" cy="140" r="14" class="v-track" stroke-width="5" /><circle cx="58" cy="140" r="14" class="v-stroke v-countdown" stroke-width="5" pathLength="100" transform="rotate(-90 58 140)" />
+      <g class="v-codes"><text x="90" y="151">148 299</text><text x="90" y="151">602 817</text><text x="90" y="151">375 046</text></g>
+      <path d="M130 236v-14a30 30 0 0 1 60 0v14" class="v-stroke v-shackle" stroke-width="13" />
+      <rect x="108" y="232" width="104" height="72" rx="20" class="v-ink" />
+      <circle cx="160" cy="262" r="8.5" class="v-on-ink" /><rect x="156" y="264" width="8" height="19" rx="4" class="v-on-ink" />
+    </>
+  )}
+  {name === 'expenses' && (
+    <>
+      <rect x="20" y="24" width="280" height="272" rx="30" class="v-surface" />
+      <rect x="46" y="50" width="70" height="9" rx="4.5" class="v-soft" /><rect x="46" y="68" width="128" height="18" rx="9" class="v-ink" />
+      {year.map((height, i) => <g style={`--i:${i}`}><rect x={46 + i * 29.4} y={240 - height} width="11" height={height} rx="4" class="v-ink v-grow" /><rect x={59 + i * 29.4} y={240 - height * 0.46} width="11" height={height * 0.46} rx="4" class="v-soft v-grow" /></g>)}
+      <rect x="46" y="260" width="228" height="12" rx="6" class="v-track-fill" /><rect x="46" y="260" width="171" height="12" rx="6" class="v-ink v-budget" />
+    </>
+  )}
+  {name === 'qr' && (
+    <>
+      <rect x="34" y="34" width="252" height="252" rx="30" class="v-surface" />
+      {qr.map(({ x, y }) => <rect x={58 + x * 12} y={58 + y * 12} width="11" height="11" rx="3" class="v-ink v-module" style={`--i:${(x + y) % 12}`} />)}
+      {[[58, 58], [202, 58], [58, 202]].map(([x, y]) => <g><rect x={x + 4.5} y={y + 4.5} width="50" height="50" rx="13" class="v-stroke" stroke-width="9" /><rect x={x + 19} y={y + 19} width="21" height="21" rx="6" class="v-ink" /></g>)}
+      <g class="v-scan"><rect x="20" y="-3" width="280" height="6" rx="3" class="v-ink" /><rect x="34" y="-30" width="252" height="30" class="v-beam" /></g>
+    </>
+  )}
+  {name === 'games' && (
+    <>
+      <rect x="20" y="20" width="280" height="280" rx="30" class="v-surface" />
+      {Array.from({ length: 81 }, (_, i) => <circle cx={48 + (i % 9) * 28} cy={48 + Math.floor(i / 9) * 28} r="2.5" class="v-soft" />)}
+      <circle cx="160" cy="104" r="10" class="v-apple" />
+      <path d="M76 76H244V160H132V216H244V244H76Z" class="v-stroke v-snake" stroke-width="20" pathLength="100" />
+    </>
+  )}
   {name === 'voice' && (
     <>
       <g class="v-bars">{bars.map((height, i) => <rect x={20 + i * 19} y={120 - height / 2} width="10" height={height} rx="5" style={`--i:${i}`} />)}</g>
@@ -103,7 +163,40 @@ const ring = (r: number, from: number, to: number) => {
   .v-day { font-size: 14px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
   .v-day.is-on { fill: var(--tint); }
   .v-clock { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; text-anchor: middle; fill: var(--ink); }
+  .v-box { fill: none; stroke: var(--tint-ink); stroke-width: 4; }
+  .v-tick { fill: none; stroke: var(--tint); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .v-task:nth-of-type(-n+2) .v-box { fill: var(--tint-ink); }
+  .v-strike { fill: var(--tint-ink); transform-box: fill-box; transform-origin: left; transform: scaleX(0); } .v-task:nth-of-type(-n+2) .v-strike { transform: none; }
+  .v-codes text { font-size: 33px; font-weight: 700; letter-spacing: 0.02em; fill: var(--ink); font-variant-numeric: tabular-nums; } .v-codes text:nth-child(n+2) { opacity: 0; }
+  .v-track-fill { fill: color-mix(in srgb, var(--tint-ink) 18%, transparent); }
+  .v-countdown { stroke-dasharray: 70 100; }
+  .v-beam { fill: color-mix(in srgb, var(--tint-ink) 20%, transparent); } .v-scan { transform: translateY(170px); }
+  .v-apple { fill: #D9483B; }
+  .v-snake { stroke-dasharray: 26 74; stroke-dashoffset: -8; }
   @media (prefers-reduced-motion: no-preference) {
+    .v-task .v-box { animation: v-box 7s calc(var(--i) * 0.7s + 0.4s) infinite both; }
+    @keyframes v-box { 0%, 6% { fill: transparent; } 9%, 88% { fill: var(--tint-ink); } 94%, 100% { fill: transparent; } }
+    .v-task .v-tick { stroke-dasharray: 10; animation: v-tick 7s calc(var(--i) * 0.7s + 0.4s) infinite both; }
+    @keyframes v-tick { 0%, 7% { stroke-dashoffset: 10; } 12%, 88% { stroke-dashoffset: 0; } 94%, 100% { stroke-dashoffset: 10; } }
+    .v-task .v-strike { animation: v-strike 7s calc(var(--i) * 0.7s + 0.4s) infinite both cubic-bezier(0.65, 0, 0.2, 1); }
+    @keyframes v-strike { 0%, 8% { transform: scaleX(0); } 16%, 88% { transform: scaleX(1); } 94%, 100% { transform: scaleX(0); } }
+    .v-countdown { animation: v-countdown 3s linear infinite; }
+    @keyframes v-countdown { from { stroke-dasharray: 100 100; } to { stroke-dasharray: 0 100; } }
+    .v-codes text { animation: v-code 9s infinite both; } .v-codes text:nth-child(2) { animation-delay: 3s; } .v-codes text:nth-child(3) { animation-delay: 6s; }
+    @keyframes v-code { 0% { opacity: 0; transform: translateY(10px); } 3%, 31% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; transform: translateY(-10px); } }
+    .v-dots circle { animation: v-dot 3s calc(var(--i) * 0.07s) infinite; }
+    @keyframes v-dot { 0%, 30%, 100% { opacity: 1; } 12% { opacity: 0.25; } }
+    .v-grow { transform-box: fill-box; transform-origin: bottom; animation: v-grow 6s calc(var(--i) * 0.09s) infinite both cubic-bezier(0.2, 0.9, 0.3, 1); }
+    @keyframes v-grow { 0% { transform: scaleY(0.06); } 22%, 86% { transform: none; } 100% { transform: scaleY(0.06); } }
+    .v-budget { transform-box: fill-box; transform-origin: left; animation: v-budget 6s infinite both cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes v-budget { 0% { transform: scaleX(0.04); } 45%, 86% { transform: none; } 100% { transform: scaleX(0.04); } }
+    .v-module { transform-box: fill-box; transform-origin: center; animation: v-module 5s calc(var(--i) * 0.07s) infinite both; }
+    @keyframes v-module { 0% { transform: scale(0); } 12%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+    .v-scan { animation: v-scan 2.5s infinite alternate ease-in-out; }
+    @keyframes v-scan { from { transform: translateY(72px); } to { transform: translateY(270px); } }
+    .v-snake { animation: v-snake 7s linear infinite; }
+    @keyframes v-snake { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+    .v-apple { transform-box: fill-box; transform-origin: center; animation: v-pop 2.4s infinite ease-in-out; }
     .v-bars rect { transform-box: fill-box; transform-origin: center; animation: v-bar 1.1s calc(var(--i) * -0.17s) infinite alternate ease-in-out; }
     @keyframes v-bar { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
     .v-caret { animation: blink 1.1s steps(2) infinite; }

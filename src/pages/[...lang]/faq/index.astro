@@ -1,0 +1,86 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { langPaths, useT } from '../../../i18n';
+import T from '../../../components/T.astro';
+import FAQBlock from '../../../components/FAQBlock.astro';
+import Icon from '../../../components/Icon.astro';
+import InstallButtons from '../../../components/InstallButtons.astro';
+import { allFaqs } from '../../../data/faq';
+import { discussionsUrl, issuesUrl, supportEmail } from '../../../data/site';
+
+export const getStaticPaths = langPaths;
+const t = useT(Astro.url);
+
+const faqSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allFaqs.map((faq) => ({
+    '@type': 'Question',
+    name: t.text(faq.q),
+    acceptedAnswer: { '@type': 'Answer', text: t.text(faq.a) },
+  })),
+});
+
+const help = [
+  { icon: 'code' as const, href: issuesUrl, external: true, title: { es: 'Reportar un error', en: 'Report a bug' }, desc: { es: 'Issues en GitHub', en: 'GitHub Issues' } },
+  { icon: 'users' as const, href: discussionsUrl, external: true, title: { es: 'Proponer una idea', en: 'Suggest an idea' }, desc: { es: 'Discussions en GitHub', en: 'GitHub Discussions' } },
+  { icon: 'note' as const, href: `mailto:${supportEmail}`, external: false, title: { es: 'Escribir al soporte', en: 'Email support' }, desc: { es: supportEmail, en: supportEmail } },
+];
+
+
+---
+
+<Base
+  title={t('Preguntas frecuentes — Fun Phone', 'FAQ — Fun Phone')}
+  description={t('Respuestas sobre Fun Phone: cómo ponerla de teléfono predeterminado, Google Play o APK de GitHub, privacidad, permisos, juegos y soporte.', 'Answers about Fun Phone: setting it as your default phone app, Google Play or the GitHub APK, privacy, permissions, games and support.')}
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={faqSchema}></script>
+
+  <header class="container-editorial pb-14 pt-12 md:pt-20">
+    <h1 class="max-w-6xl text-balance font-display-condensed text-[clamp(3rem,8.6vw,8rem)] font-extrabold leading-[0.9] tracking-tightest">
+      <T es="Preguntas" en="Frequently asked" /> <span class="font-serif-italic font-normal text-flame"><T es="frecuentes." en="questions." /></span>
+    </h1>
+    <p class="lead mt-7"><T es="Instalación, código abierto, privacidad y funciones. ¿No encuentras tu respuesta? Escríbenos." en="Setup, open source, privacy and features. Can’t find your answer? Get in touch." /></p>
+  </header>
+
+  <section class="container-editorial pb-8">
+    <div>
+      <FAQBlock />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-editorial">
+      <div>
+        <h2 class="section-title text-ink">
+          <T es="¿Necesitas ayuda?" en="Need help?" />
+        </h2>
+        <div class="mt-10 grid gap-4 md:grid-cols-3">
+          {help.map((item) => (
+            <a
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener' : undefined}
+              class="card group flex items-center gap-4 p-6 transition-colors hover:border-ink/30"
+            >
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-flame/10 text-flame">
+                <Icon name={item.icon} class="h-5 w-5" />
+              </span>
+              <span class="min-w-0">
+                <span class="block font-bold text-ink group-hover:text-flame">
+                  <T es={item.title.es} en={item.title.en} />
+                </span>
+                <span class="block truncate text-sm text-ink-muted">
+                  <T es={item.desc.es} en={item.desc.en} />
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <div class="mt-14">
+          <InstallButtons content="faq_cta" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

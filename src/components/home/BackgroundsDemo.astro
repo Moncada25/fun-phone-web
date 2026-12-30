@@ -1,0 +1,152 @@
+---
+// The app's Call appearance sheet (CallPersonalizationSheets.kt and CallBackgroundPresetPicker.kt): the 18
+// backgrounds in their two groups and the two previews. It opens at the colors, scrolls and can be used.
+import MaterialIcon from '../MaterialIcon.astro';
+import StatusBar from '../app/StatusBar.astro';
+import T from '../T.astro';
+import { callBackgrounds } from '../../data/calls';
+import { useT } from '../../i18n';
+
+const t = useT(Astro.url);
+const scenes = callBackgrounds.slice(0, 5);
+// Order of CallBackgroundPreset: colors start with black, scenes with dunes.
+const groups = [
+  { name: t('Colores', 'Colors'), items: [callBackgrounds.at(-1)!, ...callBackgrounds.slice(5, -1)] },
+  { name: t('Escenas', 'Scenes'), items: [scenes[1], scenes[0], ...scenes.slice(2)] },
+];
+const callControls = [
+  ['mic', 'Silenciar', 'Mute'], ['dialpad', 'Teclado', 'Keypad'], ['speaker', 'Altavoz', 'Speaker'],
+  ['add', 'Añadir llamada', 'Add call'], ['pause', 'Espera', 'Hold'], ['merge', 'Combinar', 'Merge'],
+] as const;
+---
+
+<div class="device">
+  <div class="device-screen app-ui b-screen" data-scheme="gray" data-backgrounds>
+    <StatusBar />
+    <p class="b-title" aria-hidden="true"><MaterialIcon name="back" /><T es="Configuración" en="Settings" /></p>
+    <div class="b-sheet">
+      <span class="b-handle" aria-hidden="true"></span>
+      <div class="b-head"><b><T es="Apariencia de llamadas" en="Call appearance" /></b><span><T es="Estilo de respuesta, posición del nombre y fondo de tus llamadas" en="Answer style, name position and background of your calls" /></span></div>
+      <div class="b-list scrollbar-hide" tabindex="0" role="group" aria-label={t('Fondos de llamada', 'Call backgrounds')}>
+        {groups.map((group) => (
+          <p class="b-group">{group.name}</p>
+          <div class="b-grid">
+            {group.items.map((item) => (
+              <button type="button" data-background={item.id} aria-pressed={item.id === 'aurora' ? 'true' : 'false'}>
+                <span><canvas width="156" height="216" aria-hidden="true"></canvas><MaterialIcon name="check" /></span>{t.text(item)}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p class="b-group"><T es="Vista previa" en="Preview" /></p>
+      <div class="b-actions">
+        <button type="button" data-preview="incoming"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 5.41 18.59 4 7 15.59V9H5v10h10v-2H8.41z" /></svg><T es="Entrante" en="Incoming" /></button>
+        <button type="button" data-preview="ongoing"><MaterialIcon name="callFilled" /><T es="En curso" en="Ongoing" /></button>
+      </div>
+    </div>
+
+    <button type="button" class="b-call" data-call aria-label={t('Cerrar la vista previa', 'Close the preview')} inert>
+      <canvas aria-hidden="true"></canvas>
+      <StatusBar />
+      <span class="b-incoming b-label"><MaterialIcon name="callIncoming" /><T es="Llamada entrante" en="Incoming call" /></span>
+      <span class="b-avatar">F</span>
+      <span class="ui-call-state b-ongoing">0:12</span>
+      <span class="b-name">Fun Phone</span>
+      <span class="b-number">{t('Móvil', 'Mobile')} · +1 555 0100</span>
+      <span class="b-incoming b-reply"><MaterialIcon name="message" /><T es="Responder con mensaje" en="Reply with message" /></span>
+      <span class="b-incoming b-ring"><MaterialIcon name="callEnd" /><i></i><MaterialIcon name="callFilled" /></span>
+      <span class="ui-call-controls b-ongoing">{callControls.map(([icon, es, en], i) => <span class:list={[i === 5 && 'is-off']}><i><MaterialIcon name={icon} /></i><T es={es} en={en} /></span>)}</span>
+      <span class="ui-call-end b-ongoing"><MaterialIcon name="callEnd" /></span>
+    </button>
+    <span class="ui-pill" aria-hidden="true"></span>
+  </div>
+</div>
+
+<style>
+  .b-screen { background: #232325; color: #fff; }
+  .b-title { position: absolute; inset: 14.6cqw 3.4cqw auto; display: flex; align-items: center; gap: 2.8cqw; height: 9cqw; font-size: 5.1cqw; font-weight: 600; opacity: 0.62; }
+  .b-title :global(svg) { width: 5.6cqw; height: 5.6cqw; }
+  .b-sheet { position: absolute; inset: 24.6cqw 0 0; display: flex; flex-direction: column; padding: 0 3.6cqw 10.5cqw; border-radius: 6.6cqw 6.6cqw 0 0; background: #48484A; }
+  .b-handle { flex: none; width: 7.6cqw; height: 0.95cqw; margin: 4.9cqw auto 7.2cqw; border-radius: 99px; background: #fff; }
+  .b-head { flex: none; padding: 3.8cqw 4.4cqw 4.2cqw; border-radius: 5.4cqw; background: #555557; line-height: 1.35; }
+  .b-head b { display: block; font-size: 5.05cqw; font-weight: 600; }
+  .b-head span { display: block; margin-top: 0.7cqw; font-size: 3.2cqw; color: rgba(255, 255, 255, 0.72); }
+  .b-list { flex: 1; min-height: 0; overflow-y: auto; margin: 2.8cqw -0.9cqw 0; padding-bottom: 2cqw; mask-image: linear-gradient(transparent, #000 1.4cqw calc(100% - 4cqw), transparent); }
+  .b-group { flex: none; padding: 2.6cqw 0.9cqw 1.9cqw; font-size: 3.2cqw; font-weight: 600; line-height: 1.35; }
+  .b-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.9cqw; }
+  .b-grid button { padding: 0.95cqw 0.95cqw 1.6cqw; border-radius: 3.75cqw; font-size: 2.85cqw; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; transition: background 0.25s; }
+  .b-grid button > span { position: relative; display: block; overflow: hidden; margin-bottom: 1.4cqw; border-radius: 2.8cqw; box-shadow: 0 0 0 0.25cqw rgba(255, 255, 255, 0.22); }
+  .b-grid canvas { display: block; width: 100%; aspect-ratio: 0.72; }
+  .b-grid button :global(svg) { position: absolute; right: 1.4cqw; top: 1.4cqw; width: 5.6cqw; height: 5.6cqw; padding: 0.95cqw; border-radius: 50%; background: #5A4E78; color: #E9DDFF; scale: 0; transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .b-grid button[aria-pressed="true"] { background: #5A4E78; color: #E9DDFF; font-weight: 700; }
+  .b-grid button[aria-pressed="true"] :global(svg) { scale: 1; }
+  .b-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.9cqw; }
+  .b-actions button { display: flex; align-items: center; justify-content: center; gap: 1.9cqw; height: 11.3cqw; border-radius: 99px; border: 0.25cqw solid rgba(255, 255, 255, 0.34); font-size: 3.3cqw; font-weight: 600; transition: background 0.2s; }
+  .b-actions button:hover { background: rgba(255, 255, 255, 0.1); }
+  .b-actions :global(svg) { width: 4.4cqw; height: 4.4cqw; }
+
+  .b-call { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; color: #fff; opacity: 0; scale: 0.94; visibility: hidden; transition: opacity 0.25s, scale 0.4s var(--ease-out), visibility 0s 0.4s; }
+  .b-call.is-open { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+  .b-call > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .b-label { position: absolute; inset: 19.6cqw 0 auto; display: flex; align-items: center; justify-content: center; gap: 2.4cqw; font-size: 3.35cqw; font-weight: 500; opacity: 0.85; }
+  .b-label :global(svg) { width: 4cqw; height: 4cqw; }
+  .b-avatar { position: absolute; left: 50%; top: 68.2cqw; display: grid; place-items: center; width: 30.7cqw; height: 30.7cqw; border-radius: 50%; translate: -50%; background: rgba(255, 255, 255, 0.2); box-shadow: 0 0 0 1.6cqw rgba(255, 255, 255, 0.1); font-size: 12cqw; font-weight: 500; }
+  .b-name, .b-number { position: absolute; inset-inline: 3cqw; line-height: 1.4; }
+  .b-name { top: 105.4cqw; font-size: 8.5cqw; font-weight: 600; } .b-number { top: 118.4cqw; font-size: 3.9cqw; opacity: 0.8; }
+  .b-reply { position: absolute; left: 50%; top: 162cqw; display: flex; align-items: center; gap: 2.4cqw; padding: 3.1cqw 4.7cqw; border-radius: 99px; background: rgba(0, 0, 0, 0.42); font-size: 3.35cqw; font-weight: 600; white-space: nowrap; translate: -50%; }
+  .b-reply :global(svg) { width: 4.7cqw; height: 4.7cqw; }
+  .b-ring { position: absolute; inset: 181cqw 9cqw auto; display: flex; align-items: center; justify-content: space-between; }
+  .b-ring :global(svg) { width: 8cqw; height: 8cqw; color: #F44336; } .b-ring :global(svg:last-child) { color: #4CAF50; }
+  .b-ring i { width: 16.86cqw; height: 16.86cqw; border-radius: 50%; border: 0.59cqw solid rgba(255, 255, 255, 0.78); background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0.65cqw, transparent 0.75cqw); }
+  .b-call[data-kind="incoming"] .b-ongoing, .b-call[data-kind="ongoing"] .b-incoming { display: none; }
+  .b-call[data-kind="ongoing"] .b-avatar { top: 49cqw; } .b-call[data-kind="ongoing"] .b-name { top: 91.2cqw; font-size: 7.7cqw; } .b-call[data-kind="ongoing"] .b-number { top: 103.2cqw; }
+</style>
+
+<script>
+  import { drawArt, reducedMotion } from '../../scripts/call-art';
+  import { whenNear } from '../../scripts/dom';
+
+  for (const screen of document.querySelectorAll<HTMLElement>('[data-backgrounds]')) {
+    const tiles = [...screen.querySelectorAll<HTMLButtonElement>('[data-background]')];
+    const call = screen.querySelector<HTMLElement>('[data-call]')!;
+    const canvas = call.querySelector('canvas')!;
+    let chosen = 'aurora';
+    let frame = 0;
+    let opener: HTMLElement | undefined;
+
+    whenNear(screen, () => tiles.forEach((tile) => {
+      const thumbnail = tile.querySelector('canvas')!;
+      drawArt(thumbnail.getContext('2d')!, thumbnail.width, thumbnail.height, tile.dataset.background!);
+    }));
+
+    const draw = (time: number) => {
+      drawArt(canvas.getContext('2d')!, canvas.width, canvas.height, chosen, time / 1000);
+      if (!reducedMotion()) frame = requestAnimationFrame(draw);
+    };
+    const close = () => {
+      if (call.inert) return;
+      cancelAnimationFrame(frame);
+      call.classList.remove('is-open');
+      call.inert = true;
+      opener?.focus({ preventScroll: true });
+    };
+    for (const tile of tiles) tile.addEventListener('click', () => {
+      chosen = tile.dataset.background!;
+      for (const other of tiles) other.setAttribute('aria-pressed', String(other === tile));
+    });
+    for (const button of screen.querySelectorAll<HTMLElement>('[data-preview]')) button.addEventListener('click', () => {
+      opener = button;
+      call.dataset.kind = button.dataset.preview;
+      const ratio = Math.min(2, devicePixelRatio);
+      canvas.width = Math.round(screen.clientWidth * ratio);
+      canvas.height = Math.round(screen.clientHeight * ratio);
+      call.inert = false;
+      call.classList.add('is-open');
+      call.focus({ preventScroll: true });
+      draw(performance.now());
+    });
+    call.addEventListener('click', close);
+    screen.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  }
+</script>

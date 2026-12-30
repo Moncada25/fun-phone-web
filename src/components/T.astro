@@ -1,6 +1,6 @@
 ---
-// A visible string in both languages, toggled by the Alpine `lang` state of the layout.
-export interface Props { es: string; en: string }
-const { es, en } = Astro.props;
+// A visible text in the language of the page.
+import { tr, langOf, type Text } from '../i18n';
+export type Props = Text;
 ---
-<span x-cloak x-show="lang==='es'">{es}</span><span x-cloak x-show="lang==='en'">{en}</span>
+{tr(Astro.props, langOf(Astro.url))}

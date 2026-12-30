@@ -1,11 +1,23 @@
 ---
-import Icon from '../Icon.astro';
 import InstallButtons from '../InstallButtons.astro';
+import MaterialIcon from '../MaterialIcon.astro';
+import StatusBar from '../app/StatusBar.astro';
 import T from '../T.astro';
 import { callBackgrounds, callers } from '../../data/calls';
+import { useT } from '../../i18n';
 
+const t = useT(Astro.url);
 const base = import.meta.env.BASE_URL;
 const first = callers[0];
+const callControls = [
+  ['mic', 'Silenciar', 'Mute'], ['dialpad', 'Teclado', 'Keypad'], ['speaker', 'Altavoz', 'Speaker'],
+  ['add', 'Añadir llamada', 'Add call'], ['pause', 'Espera', 'Hold'], ['merge', 'Combinar', 'Merge'],
+] as const;
+const replies = [
+  ['Ahora no puedo hablar.', 'I can’t talk right now.'], ['Te llamo en un momento.', 'I’ll call you back shortly.'],
+  ['Estoy en una reunión. Te llamo más tarde.', 'I’m in a meeting. I’ll call you later.'], ['Estoy conduciendo. Te devuelvo la llamada.', 'I’m driving. I’ll call you back.'],
+];
+const localCallers = callers.map((caller) => ({ ...caller, lines: caller.lines.map((line) => t.text(line)) }));
 ---
 
 <section class="hero band-dark relative isolate overflow-hidden text-paper" data-call-hero data-state="ringing">
@@ -30,60 +42,47 @@ const first = callers[0];
       </p>
     </div>
 
-    <div class="hero-phone mx-auto w-[min(76vw,19rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[clamp(17rem,calc((100svh-11.5rem)*0.448),24rem)]">
+    <div class="hero-phone mx-auto w-[min(76vw,19rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[clamp(17rem,calc((100svh-12.5rem)*0.448),24rem)]">
       <div class="device call-device">
-        <div class="device-screen call-screen" data-tilt>
+        <div class="device-screen app-ui call-screen" data-scheme="amoled">
           <div class="absolute inset-0 -z-10" data-stage aria-hidden="true"></div>
-          <p class="call-status" aria-hidden="true"><span>9:41</span><span class="call-battery"></span></p>
+          <StatusBar />
+          <p class="call-label only-ringing"><MaterialIcon name="callIncoming" /><T es="Llamada entrante" en="Incoming call" /></p>
+          <span class="call-avatar">
+            {callers.map((caller, i) => (
+              <img src={i === 0 ? `${base}assets/app/contacts/${caller.photo}.webp` : undefined} data-src={`${base}assets/app/contacts/${caller.photo}.webp`} width="240" height="240" alt="" class:list={[i === 0 && 'is-on']} data-photo={i} decoding="async" />
+            ))}
+          </span>
+          <p class="ui-call-state only-active" data-timer>0:00</p>
+          <p class="call-name" data-name>{first.name}</p>
+          <p class="call-number" data-number>{first.number}</p>
 
-          <p class="call-label">
-            <span class="only-ringing"><Icon name="phone" class="call-label-icon" /><T es="Llamada entrante" en="Incoming call" /></span>
-            <span class="only-talking tabular-nums" data-timer>0:00</span>
-            <span class="only-ended"><T es="Llamada finalizada" en="Call ended" /></span>
-          </p>
-
-          <div class="call-person">
-            <span class="call-avatar">
-              {callers.map((caller, i) => (
-                <img src={i === 0 ? `${base}assets/app/contacts/${caller.photo}.webp` : undefined} data-src={`${base}assets/app/contacts/${caller.photo}.webp`} width="240" height="240" alt="" class:list={[i === 0 && 'is-on']} data-photo={i} decoding="async" />
-              ))}
-            </span>
-            <span class="call-name" data-name>{first.name}</span>
-            <span class="call-number" data-number>{first.number}</span>
+          <button type="button" class="call-reply only-ringing" data-open-replies><MaterialIcon name="message" /><T es="Responder con mensaje" en="Reply with message" /></button>
+          <div class="call-answer only-ringing" data-answer>
+            <button type="button" class="call-side is-decline" data-decline aria-label={t('Rechazar', 'Reject')}><MaterialIcon name="callEnd" /></button>
+            {[-1, 1].map((side) => [0, 1].map((order) => <i class="call-drop" style={`--side: ${side}; --order: ${order}`} aria-hidden="true"></i>))}
+            <span class="call-knob" data-knob aria-hidden="true"></span>
+            <button type="button" class="call-side is-accept" data-accept aria-label={t('Responder', 'Answer')}><MaterialIcon name="callFilled" /></button>
           </div>
 
-          <p class="call-caption only-talking" data-caption aria-live="polite"></p>
-
-          <div class="call-controls only-talking" aria-hidden="true">
-            {(['mic', 'keypad', 'sound', 'plus', 'pause', 'merge'] as const).map((icon) => <span><Icon name={icon} class="call-control-icon" /></span>)}
+          <div class="ui-call-controls only-active" aria-hidden="true">
+            {callControls.map(([icon, es, en], i) => <span class:list={[i === 5 && 'is-off']}><i><MaterialIcon name={icon} /></i><T es={es} en={en} /></span>)}
           </div>
+          <button type="button" class="ui-call-end only-talking" data-end aria-label={t('Finalizar llamada', 'End call')}><MaterialIcon name="callEnd" /></button>
+          <button type="button" class="ui-call-end call-again only-ended" data-again aria-label={t('Recibir otra llamada', 'Get another call')}><MaterialIcon name="callFilled" /></button>
 
           <div class="call-replies" data-replies inert>
-            <p><T es="Responder con mensaje" en="Reply with a message" /></p>
-            <button type="button" data-reply><T es="Ahora no puedo hablar." en="Can’t talk right now." /></button>
-            <button type="button" data-reply><T es="Te llamo en un momento." en="I’ll call you in a moment." /></button>
-            <button type="button" data-reply><T es="Estoy en una reunión. Te llamo más tarde." en="I’m in a meeting. I’ll call you later." /></button>
+            <span class="call-handle"></span>
+            <div class="call-replies-head"><b><T es="Responder con mensaje" en="Reply with message" /></b><span><T es="Se rechaza la llamada y quien llama recibe tu mensaje." en="The call is rejected and the caller gets your message." /></span></div>
+            {replies.map(([es, en]) => <button type="button" data-reply><T es={es} en={en} /></button>)}
+            <p class="call-custom" aria-hidden="true"><T es="Mensaje personalizado" en="Custom message" /><MaterialIcon name="send" /></p>
           </div>
-
-          <button type="button" class="call-reply only-ringing" data-open-replies>
-            <Icon name="chat" class="call-reply-icon" /><T es="Responder con mensaje" en="Reply with a message" />
-          </button>
-
-          <div class="call-answer only-ringing" data-answer>
-            <button type="button" class="call-side is-decline" data-decline aria-label="Rechazar" :aria-label="lang === 'es' ? 'Rechazar' : 'Decline'"><Icon name="hangup" class="call-side-icon" /></button>
-            <span class="call-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="call-knob" data-knob aria-hidden="true"><i></i></span>
-            <span class="call-dots is-right" aria-hidden="true"><i></i><i></i><i></i></span>
-            <button type="button" class="call-side is-accept" data-accept aria-label="Contestar" :aria-label="lang === 'es' ? 'Contestar' : 'Answer'"><Icon name="handset" class="call-side-icon" /></button>
-          </div>
-
-          <button type="button" class="call-end only-talking" data-end aria-label="Finalizar llamada" :aria-label="lang === 'es' ? 'Finalizar llamada' : 'End call'"><Icon name="hangup" class="call-end-icon" /></button>
-          <button type="button" class="call-again only-ended" data-again><T es="Llamar otra vez" en="Call again" /></button>
+          <span class="ui-pill" aria-hidden="true"></span>
         </div>
       </div>
-      <p class="mt-4 text-center text-[0.95rem] font-medium text-paper/80" data-hint>
+      <p class="hint" data-hint>
         <span class="only-ringing"><T es="Desliza el círculo para contestar" en="Slide the circle to answer" /></span>
-        <span class="only-talking"><T es="Así se ve una llamada en curso" en="This is what an ongoing call looks like" /></span>
+        <span class="only-talking" data-caption aria-live="polite"></span>
         <span class="only-ended"><T es="Cambia el fondo y prueba otra vez" en="Change the background and try again" /></span>
       </p>
     </div>
@@ -95,7 +94,7 @@ const first = callers[0];
       </p>
       <div class="swatches scrollbar-hide" role="group" aria-labelledby="backgrounds-label" data-swatches>
         {callBackgrounds.map((item) => (
-          <button type="button" data-background={item.id} data-es={item.es} data-en={item.en} aria-label={item.es} :aria-label={`lang === 'es' ? '${item.es}' : '${item.en}'`} aria-pressed={item.id === first.background ? 'true' : 'false'}>
+          <button type="button" data-background={item.id} data-label={t.text(item)} aria-label={t(item.es, item.en)} aria-pressed={item.id === first.background ? 'true' : 'false'}>
             <canvas width="88" height="136" aria-hidden="true"></canvas>
           </button>
         ))}
@@ -104,7 +103,7 @@ const first = callers[0];
   </div>
 </section>
 
-<script type="application/json" is:inline id="hero-callers" set:html={JSON.stringify(callers)}></script>
+<script type="application/json" is:inline id="hero-callers" set:html={JSON.stringify(localCallers)}></script>
 
 <style>
   .hero { background: linear-gradient(#0B1730, #1C385A 45%, #3F627F 90%); }
@@ -126,67 +125,63 @@ const first = callers[0];
   }
 
   .call-device { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s var(--ease-out); }
-  .call-screen { color: #fff; font-size: 4.4cqw; text-align: center; user-select: none; }
-  .call-status { position: absolute; inset: 3.4cqw 6cqw auto; display: flex; justify-content: space-between; align-items: center; font-size: 4cqw; font-weight: 600; }
-  .call-battery { width: 5.6cqw; height: 2.9cqw; border: 0.5cqw solid #fff; border-radius: 0.8cqw; background: linear-gradient(90deg, #fff 80%, transparent 0) content-box; padding: 0.3cqw; }
-  .call-label { position: absolute; inset: 21cqw 0 auto; font-weight: 600; }
-  .call-label > span { align-items: center; justify-content: center; gap: 2cqw; }
-  :global(.call-label-icon) { width: 4.6cqw; height: 4.6cqw; }
-  .call-person { position: absolute; inset: 66cqw 4cqw auto; display: flex; flex-direction: column; align-items: center; transition: translate 0.7s var(--ease-in-out); }
-  .call-avatar { position: relative; width: 32cqw; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1.6cqw rgba(255, 255, 255, 0.14); }
+  .call-screen { color: #fff; }
+  .call-label { position: absolute; inset: 19.6cqw 0 auto; align-items: center; justify-content: center; gap: 2.4cqw; font-size: 3.35cqw; font-weight: 500; opacity: 0.85; }
+  .call-label :global(svg) { width: 4cqw; height: 4cqw; }
+  .call-avatar { position: absolute; left: 50%; top: 83.5cqw; width: 30.7cqw; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; box-shadow: 0 0 0 1.6cqw rgba(255, 255, 255, 0.15), 0 0 0 4cqw rgba(255, 255, 255, 0.035); transition: top 0.7s var(--ease-in-out), width 0.7s var(--ease-in-out); }
   .call-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; opacity: 0; transition: opacity 0.6s; }
   .call-avatar img.is-on { opacity: 1; }
-  .call-avatar::before, .call-avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 0.5cqw solid rgba(255, 255, 255, 0.55); opacity: 0; }
-  .call-name { margin-top: 6cqw; font-size: 8.4cqw; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-  .call-number { margin-top: 1cqw; font-size: 4.3cqw; opacity: 0.8; font-variant-numeric: tabular-nums; }
-  [data-state="talking"] .call-person { translate: 0 -31cqw; }
+  .call-avatar::before, .call-avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 0.4cqw solid rgba(255, 255, 255, 0.5); opacity: 0; }
+  .call-name, .call-number { position: absolute; inset-inline: 3cqw; text-align: center; white-space: nowrap; line-height: 1.4; transition: top 0.7s var(--ease-in-out), font-size 0.7s var(--ease-in-out); }
+  .call-name { top: 105.4cqw; font-size: 8.5cqw; font-weight: 600; letter-spacing: 0; }
+  .call-number { top: 118.4cqw; font-size: 3.9cqw; opacity: 0.8; font-variant-numeric: tabular-nums; }
+  :is([data-state="talking"], [data-state="ended"]) .call-avatar { top: 63.8cqw; width: 29.6cqw; }
+  :is([data-state="talking"], [data-state="ended"]) .call-name { top: 91.2cqw; font-size: 7.7cqw; }
+  :is([data-state="talking"], [data-state="ended"]) .call-number { top: 103.2cqw; }
 
   @media (prefers-reduced-motion: no-preference) {
     [data-state="ringing"] .call-avatar::before { animation: ring 2.4s ease-out infinite; }
     [data-state="ringing"] .call-avatar::after { animation: ring 2.4s 0.8s ease-out infinite; }
-    @keyframes ring { 0% { opacity: 0.8; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.75); } }
-    [data-state="ringing"] .call-dots i { animation: dot 1.8s infinite; }
-    .call-dots i:nth-child(2) { animation-delay: 0.15s !important; }
-    .call-dots i:nth-child(3) { animation-delay: 0.3s !important; }
-    .call-dots:not(.is-right) i:nth-child(1) { animation-delay: 0.3s !important; }
-    .call-dots:not(.is-right) i:nth-child(3) { animation-delay: 0s !important; }
-    @keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 25% { opacity: 1; } }
+    @keyframes ring { 0% { opacity: 0.7; transform: scale(1.06); } 100% { opacity: 0; transform: scale(1.7); } }
   }
 
-  .only-ringing, .only-talking, .only-ended { display: none; }
+  .only-ringing, .only-talking, .only-ended, .only-active { display: none; }
   [data-state="ringing"] .only-ringing, [data-state="talking"] .only-talking, [data-state="ended"] .only-ended { display: flex; }
-  [data-hint] > span { justify-content: center; }
+  :is([data-state="talking"], [data-state="ended"]) .only-active { display: grid; justify-content: center; }
+  .ui-call-controls.only-active { justify-content: stretch; }
+  [data-state="ended"] .ui-call-controls { opacity: 0.35; }
+  .ui-call-end { align-items: center; justify-content: center; }
+  .call-again { background: #43A047; } .call-again:hover { background: #388E3C; }
 
-  .call-reply { position: absolute; left: 50%; translate: -50%; bottom: 44cqw; align-items: center; gap: 2.4cqw; min-height: 0; height: 12cqw; padding: 0 5cqw; border-radius: 999px; background: rgba(8, 10, 16, 0.72); font-size: 4.2cqw; font-weight: 600; white-space: nowrap; transition: background 0.2s; }
-  .call-reply:hover { background: rgba(8, 10, 16, 0.95); }
-  :global(.call-reply-icon) { width: 5cqw; height: 5cqw; }
-  .call-answer { position: absolute; inset: auto 6cqw 16cqw; height: 18cqw; align-items: center; justify-content: space-between; }
-  .call-side { display: grid; place-items: center; width: 17cqw; height: 17cqw; border-radius: 50%; transition: background 0.2s, scale 0.3s var(--ease-out); }
-  .call-side:hover { scale: 1.08; }
-  .is-decline { color: #FF5A4F; } .is-decline:hover, .is-decline.is-hot { background: #D93025; color: #fff; }
-  .is-accept { color: #5BD06B; } .is-accept:hover, .is-accept.is-hot { background: #2E9E43; color: #fff; }
-  :global(.call-side-icon) { width: 9cqw; height: 9cqw; }
-  .call-dots { display: flex; gap: 3cqw; }
-  .call-dots i { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #fff; opacity: 0.45; }
-  .call-knob { position: relative; z-index: 1; display: grid; place-items: center; width: 18cqw; height: 18cqw; border-radius: 50%; border: 0.7cqw solid #fff; background: rgba(255, 255, 255, 0.08); cursor: grab; touch-action: none; }
-  .call-knob:active { cursor: grabbing; background: rgba(255, 255, 255, 0.22); }
-  .call-knob i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: #fff; }
+  .call-reply { position: absolute; left: 50%; top: 163.1cqw; translate: -50%; align-items: center; gap: 2.6cqw; height: 11.2cqw; padding: 0 4.8cqw; border-radius: 999px; background: rgba(6, 10, 18, 0.72); font-size: 3.35cqw; font-weight: 600; white-space: nowrap; transition: background 0.2s; }
+  .call-reply:hover { background: rgba(6, 10, 18, 0.95); }
+  .call-reply :global(svg) { width: 4.7cqw; height: 4.7cqw; }
+  /* IncomingRingSlider.kt: ring of 72 dp, targets of 48 dp and two droplets that travel to each side. */
+  .call-answer { --answer: 0; --reject: 0; --tint: 0; position: absolute; inset: 181cqw 7.5cqw auto; height: 16.86cqw; align-items: center; justify-content: space-between; }
+  .call-side { display: grid; place-items: center; width: 11.24cqw; height: 11.24cqw; border-radius: 50%; cursor: default; }
+  .call-side :global(svg) { width: 8cqw; height: 8cqw; }
+  .is-decline { color: #F44336; scale: calc(1 + 0.25 * var(--reject)); opacity: calc(1 - 0.6 * var(--answer)); }
+  .is-accept { color: #4CAF50; scale: calc(1 + 0.25 * var(--answer)); opacity: calc(1 - 0.6 * var(--reject)); }
+  .call-knob { --ring: color-mix(in srgb, var(--target, #4CAF50) calc(var(--tint) * 100%), rgba(255, 255, 255, 0.78)); position: absolute; z-index: 1; left: calc(50% - 8.43cqw); width: 16.86cqw; height: 16.86cqw; border-radius: 50%; border: 0.59cqw solid var(--ring); background: radial-gradient(circle, var(--ring) 0.65cqw, transparent 0.75cqw), color-mix(in srgb, var(--target, #4CAF50) calc(var(--tint) * 14%), transparent); cursor: grab; touch-action: none; }
+  .call-knob:active { cursor: grabbing; }
+  .call-drop { position: absolute; left: calc(50% - 0.94cqw); width: 1.88cqw; height: 1.88cqw; border-radius: 50%; background: #fff; opacity: 0.4; translate: calc(var(--side) * (9.84cqw + 10.7cqw * var(--order))) 0; transition: visibility 0.16s; }
+  .call-answer[data-dragging] .call-drop { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .call-drop { animation: call-drop 1.6s calc(var(--order) * -0.8s) linear infinite; }
+    @keyframes call-drop { 0% { translate: calc(var(--side) * 9.84cqw) 0; scale: 1; opacity: 0; } 15% { opacity: 0.76; } 100% { translate: calc(var(--side) * 31.3cqw) 0; scale: 0.4; opacity: 0; } }
+  }
 
-  .call-caption { position: absolute; inset: 98cqw 8cqw auto; justify-content: center; font-size: 5cqw; font-weight: 600; line-height: 1.35; text-wrap: balance; min-height: 14cqw; }
-  .call-controls { position: absolute; inset: auto 12cqw 42cqw; flex-wrap: wrap; gap: 6cqw 8.6cqw; justify-content: center; }
-  .call-controls span { display: grid; place-items: center; width: 17cqw; height: 17cqw; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
-  :global(.call-control-icon) { width: 7.4cqw; height: 7.4cqw; }
-  .call-end { position: absolute; left: 50%; translate: -50%; bottom: 16cqw; align-items: center; justify-content: center; width: 38cqw; height: 16cqw; border-radius: 999px; background: #DB2F2A; transition: background 0.2s; }
-  .call-end:hover { background: #B71C1C; }
-  :global(.call-end-icon) { width: 9cqw; height: 9cqw; }
-  .call-again { position: absolute; left: 50%; translate: -50%; bottom: 20cqw; align-items: center; height: 16cqw; padding: 0 8cqw; border-radius: 999px; background: #fff; color: #111; font-size: 4.8cqw; font-weight: 700; white-space: nowrap; }
-
-  .call-replies { position: absolute; z-index: 2; inset: auto 0 0; padding: 7cqw 6cqw 9cqw; border-radius: 9cqw 9cqw 0 0; background: #2B2B30; text-align: left; translate: 0 102%; transition: translate 0.55s var(--ease-out); }
-  .call-replies.is-open { translate: 0 0; }
-  .call-replies p { margin-bottom: 2cqw; font-size: 5.2cqw; font-weight: 700; }
-  .call-replies button { display: block; width: 100%; padding: 3cqw 2cqw; border-radius: 3cqw; font-size: 4.3cqw; font-weight: 600; text-align: left; }
+  .call-replies { position: absolute; z-index: 6; inset: auto 0 0; padding: 5.2cqw 4.7cqw 11cqw; border-radius: 7.5cqw 7.5cqw 0 0; background: #48484A; translate: 0 102%; visibility: hidden; transition: translate 0.5s var(--ease-out), visibility 0s 0.5s; }
+  .call-replies.is-open { translate: 0 0; visibility: visible; transition-delay: 0s; }
+  .call-handle { display: block; width: 7.6cqw; height: 0.95cqw; margin: 0 auto 7cqw; border-radius: 999px; background: #fff; }
+  .call-replies-head { display: grid; gap: 0.9cqw; margin-bottom: 2.6cqw; padding: 3.6cqw 4.2cqw; border-radius: 4.5cqw; background: rgba(255, 255, 255, 0.06); }
+  .call-replies-head b { font-size: 5cqw; font-weight: 600; letter-spacing: 0; } .call-replies-head span { font-size: 3.2cqw; line-height: 1.35; opacity: 0.85; }
+  .call-replies button { display: block; width: 100%; height: 13.1cqw; padding: 0 3.3cqw; border-radius: 3.5cqw; font-size: 3.35cqw; font-weight: 600; text-align: left; }
   .call-replies button:hover { background: rgba(255, 255, 255, 0.1); }
+  .call-custom { display: flex; align-items: center; justify-content: space-between; height: 13cqw; margin-top: 2.6cqw; padding: 0 3.6cqw; border: 0.3cqw solid rgba(255, 255, 255, 0.6); border-radius: 3.6cqw; font-size: 3.75cqw; }
+  .call-custom :global(svg) { opacity: 0.5; }
 
+  .hint { display: grid; place-items: center; height: 3.2rem; margin: 0.9rem auto 0; max-width: 21rem; text-align: center; text-wrap: balance; font-size: 0.98rem; font-weight: 600; line-height: 1.35; color: rgba(243, 243, 244, 0.88); }
   .swatches { display: flex; gap: 0.5rem; overflow-x: auto; margin-inline: -1.25rem; padding: 0.6rem 1.25rem 0.5rem; mask: linear-gradient(90deg, transparent, #000 1.25rem calc(100% - 3rem), transparent); }
   .swatches button { flex: 1 0 46px; max-width: 4rem; aspect-ratio: 44 / 62; overflow: hidden; border-radius: 13px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28); transition: box-shadow 0.2s, translate 0.35s var(--ease-out); }
   .swatches button:hover { translate: 0 -4px; }
@@ -198,9 +193,8 @@ const first = callers[0];
 
 <script>
   import { ArtStage, drawArt, reducedMotion } from '../../scripts/call-art';
-  import { onLanguage, say, type Text } from '../../scripts/i18n';
 
-  type Caller = { name: string; number: string; photo: string; background: string; lines: Text[] };
+  type Caller = { name: string; number: string; photo: string; background: string; lines: string[] };
   const hero = document.querySelector<HTMLElement>('[data-call-hero]')!;
   const find = <E extends HTMLElement>(selector: string) => hero.querySelector<E>(selector)!;
   const callers: Caller[] = JSON.parse(document.getElementById('hero-callers')!.textContent!);
@@ -218,7 +212,7 @@ const first = callers[0];
 
   const showBackgroundName = () => {
     const active = swatches.find((item) => item.dataset.background === background)!;
-    find('[data-background-name]').textContent = say({ es: active.dataset.es!, en: active.dataset.en! });
+    find('[data-background-name]').textContent = active.dataset.label!;
   };
 
   function setBackground(name: string, x?: number, y?: number) {
@@ -250,7 +244,7 @@ const first = callers[0];
       const lines = callers[caller].lines;
       const line = Math.floor(seconds / 4);
       if (line >= lines.length) { setState('ended'); return; }
-      const text = say(lines[line]);
+      const text = lines[line];
       if (caption.textContent !== text) {
         caption.textContent = text;
         if (!reducedMotion()) caption.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 400, easing: 'ease-out' });
@@ -268,8 +262,15 @@ const first = callers[0];
 
   const answer = () => { touched = true; openReplies(false); setState('talking'); find('[data-end]').focus({ preventScroll: true }); };
   const decline = () => { touched = true; openReplies(false); setState('ended'); find('[data-again]').focus({ preventScroll: true }); };
-  find('[data-accept]').addEventListener('click', answer);
-  find('[data-decline]').addEventListener('click', decline);
+  // As in the app, a tap on an icon does not act: it only shows which way to slide. Keyboards and screen
+  // readers, which send a click without a pointer, do answer and reject.
+  const side = (action: () => void, direction: number) => (event: MouseEvent) => {
+    if (event.detail === 0) { action(); return; }
+    touched = true;
+    if (!reducedMotion()) knob.animate({ translate: ['0 0', `${direction * 16}px 0`, '0 0'] }, { duration: 420, easing: 'ease-in-out' });
+  };
+  find('[data-accept]').addEventListener('click', side(answer, 1));
+  find('[data-decline]').addEventListener('click', side(decline, -1));
   find('[data-end]').addEventListener('click', decline);
   find('[data-again]').addEventListener('click', () => { setCaller((caller + 1) % callers.length); setState('ringing'); find('[data-accept]').focus({ preventScroll: true }); });
   find('[data-open-replies]').addEventListener('click', () => { touched = true; openReplies(true); replies.querySelector('button')?.focus({ preventScroll: true }); });
@@ -282,29 +283,60 @@ const first = callers[0];
     setBackground(item.dataset.background!, event.clientX || box.left + box.width / 2, event.clientY || box.top);
   });
 
-  // Slide to answer, like the app's circle.
+  // Same rule as IncomingRingSlider in the app: the call is answered or rejected only when the ring has
+  // travelled all the way to its icon. Released anywhere before, it springs back.
   let start = 0;
   let reach = 0;
+  let offset = 0;
+  const paintSlider = () => {
+    const progress = reach ? offset / reach : 0;
+    answerBar.style.setProperty('--answer', String(Math.max(0, progress)));
+    answerBar.style.setProperty('--reject', String(Math.max(0, -progress)));
+    answerBar.style.setProperty('--tint', String(Math.min(1, Math.abs(progress) / 0.55)));
+    answerBar.style.setProperty('--target', progress >= 0 ? '#4CAF50' : '#F44336');
+    knob.style.translate = `${offset}px`;
+  };
+  const measure = () => { reach = (answerBar.clientWidth - find('[data-accept]').offsetWidth) / 2; };
+  let spring = 0;
+  const release = () => {
+    cancelAnimationFrame(spring);
+    if (reducedMotion()) { offset = 0; paintSlider(); answerBar.removeAttribute('data-dragging'); return; }
+    let speed = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const step = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      // Medium bouncy, low stiffness, as in Compose.
+      speed += (-200 * offset - 14 * speed) * step;
+      offset += speed * step;
+      if (Math.abs(offset) < 0.4 && Math.abs(speed) < 4) { offset = 0; paintSlider(); answerBar.removeAttribute('data-dragging'); return; }
+      paintSlider();
+      spring = requestAnimationFrame(tick);
+    };
+    last = performance.now();
+    spring = requestAnimationFrame(tick);
+  };
   const move = (event: PointerEvent) => {
-    const x = Math.max(-reach, Math.min(reach, event.clientX - start));
-    knob.style.translate = `${x}px`;
-    find('[data-accept]').classList.toggle('is-hot', x > reach * 0.7);
-    find('[data-decline]').classList.toggle('is-hot', x < -reach * 0.7);
+    offset = Math.max(-reach, Math.min(reach, event.clientX - start));
+    paintSlider();
   };
   const drop = (event: PointerEvent) => {
     knob.removeEventListener('pointermove', move);
-    const x = event.type === 'pointercancel' ? 0 : event.clientX - start;
-    const from = knob.style.translate || '0px';
-    knob.style.translate = '';
-    for (const side of answerBar.querySelectorAll('.is-hot')) side.classList.remove('is-hot');
-    if (x > reach * 0.7) answer();
-    else if (x < -reach * 0.7) decline();
-    else knob.animate({ translate: [from, '0px'] }, { duration: 450, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
+    const done = event.type === 'pointerup' && reach > 0 && Math.abs(offset) >= reach - 0.5;
+    if (!done) { release(); return; }
+    const answered = offset > 0;
+    offset = 0;
+    paintSlider();
+    answerBar.removeAttribute('data-dragging');
+    if (answered) answer();
+    else decline();
   };
   knob.addEventListener('pointerdown', (event) => {
     touched = true;
-    start = event.clientX;
-    reach = (answerBar.clientWidth - knob.clientWidth) / 2;
+    cancelAnimationFrame(spring);
+    measure();
+    start = event.clientX - offset;
+    answerBar.setAttribute('data-dragging', '');
     knob.setPointerCapture(event.pointerId);
     knob.addEventListener('pointermove', move);
   });
@@ -332,7 +364,7 @@ const first = callers[0];
       requestAnimationFrame(paint);
     };
     paint();
-    onLanguage(showBackgroundName);
+    showBackgroundName();
     // One round of calls, so the idea reads without touching anything.
     let round = 1;
     const next = () => {

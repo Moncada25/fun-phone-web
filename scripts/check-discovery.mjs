@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distRoot = path.join(repoRoot, 'dist');
 const siteUrl = 'https://moncada25.github.io/fun-phone-web/';
-const pages = new Map([
-  ['index.html', siteUrl],
-  ['features/index.html', `${siteUrl}features/`],
-  ['privacy/index.html', `${siteUrl}privacy/`],
-  ['faq/index.html', `${siteUrl}faq/`],
-]);
+// English is at the root and every other language in its own folder.
+const languages = { en: '', es: 'es/', pt: 'pt/', fr: 'fr/', de: 'de/' };
+const routes = ['', 'features/', 'privacy/', 'faq/'];
 const moduleDirs = (await readdir(path.join(distRoot, 'features'), { withFileTypes: true })).filter((entry) => entry.isDirectory());
 if (moduleDirs.length < 18) throw new Error(`Expected a page for each app module, found ${moduleDirs.length}.`);
-for (const { name } of moduleDirs) pages.set(`features/${name}/index.html`, `${siteUrl}features/${name}/`);
+for (const { name } of moduleDirs) routes.push(`features/${name}/`);
+const pages = new Map(Object.entries(languages).flatMap(([language, folder]) => (
+  routes.map((route) => [`${folder}${route}index.html`, { language, route, url: siteUrl + folder + route }])
+)));
 
 function requireMatch(html, pattern, message) {
   const match = html.match(pattern);
@@ -21,7 +21,7 @@ function requireMatch(html, pattern, message) {
   return match[1];
 }
 
-for (const [relativePath, expectedCanonical] of pages) {
+for (const [relativePath, { language, route, url: expectedCanonical }] of pages) {
   const html = await readFile(path.join(distRoot, relativePath), 'utf8');
   const canonical = requireMatch(
     html,
@@ -30,6 +30,13 @@ for (const [relativePath, expectedCanonical] of pages) {
   );
   if (canonical !== expectedCanonical) {
     throw new Error(`${relativePath} canonical is ${canonical}, expected ${expectedCanonical}.`);
+  }
+
+  const htmlLanguage = requireMatch(html, /<html[^>]*\slang="([^"]+)"/, `${relativePath} is missing its language.`);
+  if (htmlLanguage !== language) throw new Error(`${relativePath} declares ${htmlLanguage}, expected ${language}.`);
+  const alternates = new Map([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((match) => [match[1], match[2]]));
+  for (const [code, folder] of [...Object.entries(languages), ['x-default', '']]) {
+    if (alternates.get(code) !== siteUrl + folder + route) throw new Error(`${relativePath} has a wrong hreflang for ${code}: ${alternates.get(code)}.`);
   }
 
   const ogUrl = requireMatch(
@@ -58,27 +65,29 @@ for (const [relativePath, expectedCanonical] of pages) {
   );
 }
 
-const homeHtml = await readFile(path.join(distRoot, 'index.html'), 'utf8');
-if (!homeHtml.includes('"@type":"MobileApplication"')) {
-  throw new Error('Home page is missing MobileApplication structured data.');
-}
-const faqHtml = await readFile(path.join(distRoot, 'faq/index.html'), 'utf8');
-if (!faqHtml.includes('"@type":"FAQPage"')) {
-  throw new Error('FAQ page is missing FAQPage structured data.');
-}
+for (const folder of Object.values(languages)) {
+  const homeHtml = await readFile(path.join(distRoot, folder, 'index.html'), 'utf8');
+  if (!homeHtml.includes('"@type":"MobileApplication"')) {
+    throw new Error(`/${folder} is missing MobileApplication structured data.`);
+  }
+  const faqHtml = await readFile(path.join(distRoot, folder, 'faq/index.html'), 'utf8');
+  if (!faqHtml.includes('"@type":"FAQPage"')) {
+    throw new Error(`/${folder}faq/ is missing FAQPage structured data.`);
+  }
 
-const hrefs = [...homeHtml.matchAll(/href="([^"]*play\.google\.com[^"]*)"/g)]
-  .map((match) => match[1].replaceAll('&amp;', '&').replaceAll('&#38;', '&'));
-if (hrefs.length < 2) {
-  throw new Error('Home page must expose attributed hero and final Play CTAs.');
-}
-for (const href of hrefs) {
-  const referrer = new URL(href).searchParams.get('referrer');
-  if (!referrer) throw new Error('Every rendered Play CTA must include an install referrer.');
-  const attribution = new URLSearchParams(referrer);
-  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
-    if (!attribution.get(key)) {
-      throw new Error(`Play CTA install referrer is missing ${key}.`);
+  const hrefs = [...homeHtml.matchAll(/href="([^"]*play\.google\.com[^"]*)"/g)]
+    .map((match) => match[1].replaceAll('&amp;', '&').replaceAll('&#38;', '&'));
+  if (hrefs.length < 2) {
+    throw new Error(`/${folder} must expose attributed hero and final Play CTAs.`);
+  }
+  for (const href of hrefs) {
+    const referrer = new URL(href).searchParams.get('referrer');
+    if (!referrer) throw new Error('Every rendered Play CTA must include an install referrer.');
+    const attribution = new URLSearchParams(referrer);
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+      if (!attribution.get(key)) {
+        throw new Error(`Play CTA install referrer is missing ${key}.`);
+      }
     }
   }
 }
@@ -88,7 +97,7 @@ if (!sitemapIndex.includes(`<loc>${siteUrl}sitemap-0.xml</loc>`)) {
   throw new Error('Sitemap index does not reference the generated page sitemap.');
 }
 const sitemap = await readFile(path.join(distRoot, 'sitemap-0.xml'), 'utf8');
-for (const expectedUrl of pages.values()) {
+for (const { url: expectedUrl } of pages.values()) {
   if (!sitemap.includes(`<loc>${expectedUrl}</loc>`)) {
     throw new Error(`Sitemap is missing ${expectedUrl}.`);
   }
@@ -98,4 +107,4 @@ if (!robots.includes(`Sitemap: ${siteUrl}sitemap-index.xml`)) {
   throw new Error('robots.txt does not reference the production sitemap.');
 }
 
-console.log('Discovery metadata and install-attribution guard passed.');
+console.log(`Discovery metadata and install-attribution guard passed for ${pages.size} pages in ${Object.keys(languages).length} languages.`);

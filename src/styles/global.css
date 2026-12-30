@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./fonts.css";
+@import "./app-ui.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -89,10 +90,6 @@
   ::selection {
     background: var(--flame);
     color: var(--paper);
-  }
-
-  [data-lang] [data-lang-show]:not([data-lang-show="current"]) {
-    display: none;
   }
 
   .font-display {
@@ -610,11 +607,6 @@
 }
 
 [x-cloak] { display: none !important; }
-
-html[data-lang="es"] [x-cloak][x-show="lang==='es'"],
-html[data-lang="en"] [x-cloak][x-show="lang==='en'"] {
-  display: revert !important;
-}
 
 /* Moving between pages: the bar stays, the content crossfades and a module's phone travels to its page. */
 @view-transition { navigation: auto; }

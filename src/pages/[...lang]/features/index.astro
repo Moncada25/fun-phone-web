@@ -1,0 +1,121 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FinalCall from '../../../components/FinalCall.astro';
+import Icon from '../../../components/Icon.astro';
+import ScreenshotCarousel from '../../../components/ScreenshotCarousel.astro';
+import T from '../../../components/T.astro';
+import { groups, modulesByGroup, type AppModule, type ModuleGroup } from '../../../data/modules';
+import { productFacts } from '../../../data/site';
+import { langPaths, useT } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const t = useT(Astro.url);
+
+const order: ModuleGroup[] = ['phone', 'tools', 'yours'];
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const searchable = (module: AppModule) => plain([t.text(module.name), t.text(module.short), t.text(module.intro), ...module.points.flatMap((point) => [t.text(point.title), t.text(point.text)])].join(' '));
+// Wide cards close each row of the three-column grid.
+const wide = ['calls', 'notes', 'games'];
+const total = order.flatMap(modulesByGroup).length;
+---
+
+<Base
+  title={t('Funciones — Fun Phone', 'Features — Fun Phone')}
+  description={t('Todas las funciones de Fun Phone: marcador T9, contactos y favoritos, filtro de spam, notas, bóveda cifrada, gastos, QR, voz, calendario, Pomodoro, pintura y 10 minijuegos.', 'Every Fun Phone feature: a T9 dialer, contacts and favorites, a spam filter, notes, an encrypted vault, expenses, QR, voice, calendar, Pomodoro, paint and 10 mini games.')}
+>
+  <div data-finder data-texts={JSON.stringify({ one: t('1 módulo', '1 module'), many: t('{n} módulos', '{n} modules'), none: t('Nada con esas palabras. Prueba con una más corta.', 'Nothing with those words. Try a shorter one.') })}>
+    <section class="container-editorial pb-10 pt-12 md:pt-20">
+      <h1 class="max-w-6xl text-balance font-display-condensed text-[clamp(3rem,8.6vw,8rem)] font-extrabold leading-[0.9] tracking-tightest">
+        <T es="Todo lo que hace" en="Everything inside" /> <span class="font-serif-italic font-normal text-flame">Fun Phone.</span>
+      </h1>
+      <p class="lead mt-7"><T es={`${total} módulos: un teléfono completo y, si las quieres, diez herramientas más. Algunas funciones de llamada dependen de tu dispositivo y de tu versión de Android.`} en={`${total} modules: a complete phone app and, if you want them, ten more tools. Some calling features depend on your device and Android version.`} /></p>
+      <div class="finder mt-10">
+        <Icon name="search" class="h-6 w-6 shrink-0" />
+        <label class="sr-only" for="finder"><T es="Buscar una función" en="Search for a feature" /></label>
+        <input id="finder" type="search" autocomplete="off" placeholder={t('Prueba con «huella», «Wi-Fi» o «duplicados»', 'Try “biometrics”, “Wi-Fi” or “duplicates”')} />
+      </div>
+      <p class="mt-4 min-h-6 text-ink-muted" aria-live="polite" data-found></p>
+    </section>
+
+    {order.map((id) => (
+      <section id={id} class="scroll-mt-28 pb-16 pt-6" data-group>
+        <div class="container-editorial">
+          <h2 class="font-display-condensed text-[clamp(2rem,4vw,3.25rem)] font-extrabold tracking-tight"><T es={groups[id].name.es} en={groups[id].name.en} /></h2>
+          <p class="mt-1 text-lg text-ink-muted"><T es={groups[id].lead.es} en={groups[id].lead.en} /></p>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {modulesByGroup(id).map((module) => (
+              <li id={module.slug} class:list={['reveal scroll-mt-28', wide.includes(module.slug) && 'lg:col-span-2']} data-words={searchable(module)}>
+                <a href={t.url(`features/${module.slug}/`)} data-tint={module.tint} class="module">
+                  <span class="flex items-center gap-3 text-tint-ink"><Icon name={module.icon} class="h-7 w-7" /></span>
+                  <span class="mt-6 block font-display-condensed text-[1.9rem] font-extrabold leading-[1.05] tracking-tight"><T es={module.name.es} en={module.name.en} /></span>
+                  <span class="mt-2 block leading-relaxed text-ink/80"><T es={module.intro.es} en={module.intro.en} /></span>
+                  <span class="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-[0.95rem] font-semibold text-tint-ink">
+                    {module.points.slice(0, 4).map((point) => <span><T es={point.title.es} en={point.title.en} /></span>)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="section scroll-mt-20 bg-surface" id="gallery"><div class="container-editorial"><ScreenshotCarousel /></div></section>
+
+  <section class="section">
+    <div class="container-editorial">
+      <h2 class="section-title reveal max-w-5xl"><T es="Pensada para que cualquiera pueda usarla." en="Built so anyone can use it." /></h2>
+      <dl class="mt-12 grid gap-x-16 md:grid-cols-3">
+        {[
+          { t: { es: `${productFacts.supportedAppLanguages} idiomas`, en: `${productFacts.supportedAppLanguages} languages` }, d: { es: 'Español, inglés, portugués, francés y alemán.', en: 'English, Spanish, Portuguese, French and German.' } },
+          { t: { es: 'TalkBack y texto grande', en: 'TalkBack and large text' }, d: { es: 'Etiquetas, orden de navegación y pantallas que se adaptan al tamaño de letra.', en: 'Labels, navigation order and screens that adapt to the text size.' } },
+          { t: { es: 'A tu ritmo', en: 'At your own pace' }, d: { es: 'Un conjunto de herramientas al empezar y un interruptor para cada una después.', en: 'A set of tools when you start, and a switch for each one later.' } },
+        ].map((item) => (
+          <div class="reveal border-t border-ink/15 py-6">
+            <dt class="text-xl font-bold"><T es={item.t.es} en={item.t.en} /></dt>
+            <dd class="mt-1.5 leading-relaxed text-ink-muted"><T es={item.d.es} en={item.d.en} /></dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <FinalCall content="features_final_cta" background="sunset" />
+</Base>
+
+<style>
+  .finder { display: flex; align-items: center; gap: 1rem; max-width: 46rem; height: 4.5rem; padding: 0 1.6rem; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); transition: box-shadow 0.2s; }
+  .finder:focus-within { box-shadow: inset 0 0 0 3px var(--flame); }
+  .finder input { flex: 1; min-width: 0; height: 100%; background: none; outline: none; font-size: 1.2rem; font-weight: 500; text-overflow: ellipsis; }
+  .finder input::placeholder { color: var(--ink-ghost); opacity: 1; }
+  .module { display: flex; flex-direction: column; height: 100%; padding: 1.9rem; border-radius: 32px; background: var(--tint); transition: border-radius 0.5s var(--ease-out), translate 0.5s var(--ease-out); }
+  .module:hover { border-radius: 18px; translate: 0 -4px; }
+  .module > :last-child { margin-top: auto; padding-top: 1.5rem; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../../scripts/call-art';
+
+  const finder = document.querySelector<HTMLElement>('[data-finder]')!;
+  const texts = JSON.parse(finder.dataset.texts!) as Record<string, string>;
+  const input = finder.querySelector<HTMLInputElement>('input')!;
+  const found = finder.querySelector<HTMLElement>('[data-found]')!;
+  const sections = [...finder.querySelectorAll<HTMLElement>('[data-group]')];
+  const filter = () => {
+    const words = input.value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const section of sections) {
+      const items = [...section.querySelectorAll<HTMLElement>('li[data-words]')];
+      for (const item of items) item.hidden = !words.every((word) => item.dataset.words!.includes(word));
+      const visible = items.filter((item) => !item.hidden).length;
+      section.hidden = visible === 0;
+      count += visible;
+    }
+    found.textContent = !words.length ? '' : count === 0 ? texts.none : count === 1 ? texts.one : texts.many.replace('{n}', String(count));
+  };
+  input.addEventListener('input', () => {
+    filter();
+    if (!reducedMotion()) for (const item of finder.querySelectorAll<HTMLElement>('li[data-words]:not([hidden])')) item.animate({ opacity: [0.4, 1], transform: ['scale(0.98)', 'none'] }, { duration: 260, easing: 'ease-out' });
+  });
+</script>

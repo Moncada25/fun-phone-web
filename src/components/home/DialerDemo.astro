@@ -3,13 +3,20 @@
 // and the store capture of the same screen. One cqw is 4.27 dp.
 import Icon from '../Icon.astro';
 import MaterialIcon from '../MaterialIcon.astro';
+import StatusBar from '../app/StatusBar.astro';
 import T from '../T.astro';
 import { contacts } from '../../data/calls';
+import { useT } from '../../i18n';
 
+const t = useT(Astro.url);
 export interface Props { onModulePage?: boolean }
 const { onModulePage = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']];
+const texts = {
+  enter: t('Ingresa un número', 'Enter a number'), none: t('Sin operaciones recientes', 'No recent operations'), suggestions: t('Sugerencias', 'Suggestions'),
+  add: t('Añadir contacto', 'Add contact'), contacts: t('Tus contactos', 'Your contacts'), call: t('Llamar a {name}', 'Call {name}'),
+};
 const callControls = [
   ['mic', 'Silenciar', 'Mute'], ['dialpad', 'Teclado', 'Keypad'], ['speaker', 'Altavoz', 'Speaker'],
   ['add', 'Añadir llamada', 'Add call'], ['pause', 'Espera', 'Hold'], ['merge', 'Combinar', 'Merge'],
@@ -37,13 +44,13 @@ const callControls = [
       <button type="button" class="sound reveal mt-5" data-sound aria-pressed="true">
         <span class="on"><Icon name="sound" /></span><span class="off"><Icon name="muted" /></span><T es="Tonos de marcación" en="Dial tones" />
       </button>
-      {!onModulePage && <p class="reveal mt-5"><a class="text-link" href={base + 'features/dialer/'}><T es="Todo sobre el marcador" en="All about the dialer" /></a></p>}
+      {!onModulePage && <p class="reveal mt-5"><a class="text-link" href={t.url('features/dialer/')}><T es="Todo sobre el marcador" en="All about the dialer" /></a></p>}
     </div>
 
     <div class="dialer-phone reveal">
       <div class="device">
-        <div class="device-screen dialer" data-dialer tabindex="0" role="group" aria-label="Marcador de prueba" :aria-label="lang === 'es' ? 'Marcador de prueba' : 'Demo dialer'">
-          <div class="d-status" aria-hidden="true"><span>9:41</span><span><MaterialIcon name="signal" /><MaterialIcon name="wifi" /><MaterialIcon name="battery" /></span></div>
+        <div class="device-screen app-ui dialer" data-dialer tabindex="0" role="group" aria-label={t('Marcador de prueba', 'Demo dialer')}>
+          <StatusBar />
 
           <div class="d-keypad" data-keypad>
             <p class="d-bar"><MaterialIcon name="back" /><T es="Teclado" en="Keypad" /></p>
@@ -53,7 +60,7 @@ const callControls = [
               <div class="d-line">
                 <span class="d-side" aria-hidden="true"><MaterialIcon name="personAdd" /></span>
                 <output class="d-number" data-output></output>
-                <button type="button" class="d-side" data-erase aria-label="Borrar" :aria-label="lang === 'es' ? 'Borrar' : 'Delete'"><MaterialIcon name="backspace" /></button>
+                <button type="button" class="d-side" data-erase aria-label={t('Borrar', 'Delete')}><MaterialIcon name="backspace" /></button>
               </div>
               <div class="d-keys">
                 {keys.map(([digit, letters]) => (
@@ -68,16 +75,16 @@ const callControls = [
           </div>
 
           <div class="d-calling" data-calling inert>
-            <span class="d-photo"><img alt="" width="240" height="240" data-calling-photo hidden /><MaterialIcon name="person" /></span>
-            <p class="d-state"><T es="Llamando…" en="Calling…" /></p>
-            <p class="d-name" data-calling-name></p>
-            <p class="d-phone" data-calling-number></p>
-            <div class="d-controls" aria-hidden="true">
+            <span class="ui-call-photo d-photo"><img alt="" width="240" height="240" data-calling-photo hidden /><MaterialIcon name="person" /></span>
+            <p class="ui-call-state"><T es="Llamando…" en="Calling…" /></p>
+            <p class="ui-call-name" data-calling-name></p>
+            <p class="ui-call-number" data-calling-number></p>
+            <div class="ui-call-controls" aria-hidden="true">
               {callControls.map(([icon, es, en], i) => <span class:list={[i > 2 && 'is-off']}><i><MaterialIcon name={icon} /></i><T es={es} en={en} /></span>)}
             </div>
-            <button type="button" class="d-end" data-end aria-label="Finalizar llamada" :aria-label="lang === 'es' ? 'Finalizar llamada' : 'End call'"><MaterialIcon name="callEnd" /></button>
+            <button type="button" class="ui-call-end" data-end aria-label={t('Finalizar llamada', 'End call')}><MaterialIcon name="callEnd" /></button>
           </div>
-          <span class="d-pill" aria-hidden="true"></span>
+          <span class="ui-pill" aria-hidden="true"></span>
         </div>
       </div>
     </div>
@@ -85,7 +92,7 @@ const callControls = [
   <div hidden>{(['history', 'personAdd', 'call'] as const).map((name) => <span data-icon-source={name}><MaterialIcon name={name} /></span>)}</div>
 </section>
 
-<script type="application/json" is:inline id="demo-contacts" set:html={JSON.stringify({ base: `${base}assets/app/contacts/`, contacts })}></script>
+<script type="application/json" is:inline id="demo-contacts" set:html={JSON.stringify({ base: `${base}assets/app/contacts/`, contacts, texts })}></script>
 
 <style>
   .try { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0 1.1rem; min-height: 48px; border-radius: 999px; background: var(--tint); transition: scale 0.3s var(--ease-out), background 0.2s; }
@@ -102,9 +109,6 @@ const callControls = [
   .dialer { --on: #161618; --accent: #1F66AD; background: #E3E5E8; color: var(--on); font-family: Roboto, system-ui, sans-serif; font-size: 3.75cqw; letter-spacing: 0.01em; outline: none; user-select: none; }
   .dialer :global(svg) { width: 5.6cqw; height: 5.6cqw; }
   .dialer button { min-width: 0; min-height: 0; touch-action: manipulation; }
-  .d-status { position: absolute; z-index: 4; inset: 3.4cqw 5.2cqw auto; display: flex; justify-content: space-between; align-items: center; font-size: 3.6cqw; font-weight: 600; pointer-events: none; transition: color 0.3s; }
-  .d-status span:last-child { display: flex; gap: 1.2cqw; }
-  .d-status :global(svg) { width: 3.7cqw; height: 3.7cqw; }
   .d-keypad { position: absolute; inset: 0; }
   .d-bar { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; align-items: center; gap: 3.5cqw; height: 27cqw; padding: 12.4cqw 3.8cqw 0; background: linear-gradient(#E2E4E7 88%, transparent); font-size: 5.15cqw; font-weight: 600; }
   .d-results { position: absolute; inset: 27cqw 0 0; overflow-y: auto; overscroll-behavior: contain; padding: 5.6cqw 3.75cqw 126cqw; }
@@ -147,31 +151,21 @@ const callControls = [
   .d-call { display: flex; align-items: center; justify-content: center; gap: 1.9cqw; height: 15.85cqw; border-radius: 999px; background: #4CAF50; font-size: 3.85cqw; font-weight: 600; transition: scale 0.16s, background 0.2s; }
   .d-call:hover { background: #46A34A; }
   .d-call:active { scale: 0.95; }
-  .d-pill { position: absolute; z-index: 4; left: 50%; bottom: 1.9cqw; width: 25.3cqw; height: 0.95cqw; border-radius: 999px; background: #535356; translate: -50%; transition: background 0.3s; }
 
-  .d-calling { position: absolute; z-index: 3; inset: 0; background: linear-gradient(#2B2D2D, #0C0D0D 26%, #000 46%); color: #EDEDED; text-align: center; opacity: 0; visibility: hidden; scale: 1.04; transition: opacity 0.3s, scale 0.45s var(--ease-out), visibility 0s 0.3s; }
+  .d-calling { position: absolute; z-index: 3; inset: 0; background: linear-gradient(#2B2D2D, #0C0D0D 26%, #000 46%); color: #EDEDED; opacity: 0; visibility: hidden; scale: 1.04; transition: opacity 0.3s, scale 0.45s var(--ease-out), visibility 0s 0.3s; }
   [data-in-call] .d-calling { opacity: 1; visibility: visible; scale: 1; transition-delay: 0s; }
-  [data-in-call] .d-status { color: #fff; } [data-in-call] .d-pill { background: #B9B9BC; }
-  .d-photo { display: grid; place-items: center; width: 29.6cqw; height: 29.6cqw; margin: 49cqw auto 0; border-radius: 50%; background: #3A3C3E; box-shadow: 0 0 0 1.6cqw #222424, 0 0 0 3.4cqw #161717; }
+  .dialer[data-in-call] { color: #fff; }
+  .d-photo { display: grid; place-items: center; background: #3A3C3E; box-shadow: 0 0 0 1.6cqw #222424, 0 0 0 3.4cqw #161717; }
   .d-photo img { grid-area: 1 / 1; z-index: 1; width: 100%; height: 100%; border-radius: 50%; }
   .d-photo :global(svg) { grid-area: 1 / 1; width: 14cqw; height: 14cqw; }
-  .d-state { margin-top: 6.2cqw; font-weight: 500; line-height: 1.4; }
-  .d-name { margin-top: 1cqw; padding-inline: 4cqw; overflow: hidden; font-size: 7.7cqw; font-weight: 600; line-height: 1.4; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
-  .d-phone { font-size: 3.8cqw; line-height: 2; }
-  .d-controls { position: absolute; inset: 138cqw 4.6cqw auto; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 5.4cqw; font-size: 2.9cqw; font-weight: 500; }
-  .d-controls i { display: grid; place-items: center; width: 17cqw; height: 17cqw; margin: 0 auto 1.9cqw; border-radius: 50%; background: #333435; }
-  .d-controls .is-off { opacity: 0.32; }
-  .d-end { position: absolute; left: 50%; bottom: 12.4cqw; display: grid; place-items: center; width: 39.3cqw; height: 16.4cqw; border-radius: 999px; background: #E53935; translate: -50%; transition: background 0.2s; }
-  .d-end:hover { background: #C62F2B; }
-  .d-end :global(svg) { width: 7.4cqw; height: 7.4cqw; }
 </style>
 
 <script>
   import { reducedMotion } from '../../scripts/call-art';
-  import { el, onLanguage, say, whenNear } from '../../scripts/i18n';
+  import { el, whenNear } from '../../scripts/dom';
 
   const pad = document.querySelector<HTMLElement>('[data-dialer]')!;
-  const { base, contacts } = JSON.parse(document.getElementById('demo-contacts')!.textContent!) as { base: string; contacts: { name: string; number: string; photo: string }[] };
+  const { base, contacts, texts } = JSON.parse(document.getElementById('demo-contacts')!.textContent!) as { base: string; contacts: { name: string; number: string; photo: string }[]; texts: Record<string, string> };
   const output = pad.querySelector<HTMLElement>('[data-output]')!;
   const results = pad.querySelector<HTMLElement>('[data-results]')!;
   const soundButton = document.querySelector<HTMLElement>('#dialer [data-sound]')!;
@@ -224,7 +218,6 @@ const callControls = [
     const svg = document.querySelector(`#dialer [data-icon-source="${name}"]`)!.firstElementChild!.cloneNode(true) as SVGElement;
     return svg;
   };
-  const heading = (es: string, en: string) => el('h3', '', say({ es, en }));
   const row = (lead: Node, title: string, detail: Node | string, tone = '') => {
     const node = el('div', `row ${tone}`);
     const text = el('div');
@@ -247,7 +240,7 @@ const callControls = [
     const prefix = typed.startsWith('+') ? [3, 2, 1].map((size) => typed.slice(1, 1 + size)).find((code) => countries[code]) : undefined;
     const found = search(typed);
     pad.toggleAttribute('data-filled', typed !== '');
-    output.textContent = typed || say({ es: 'Ingresa un número', en: 'Enter a number' });
+    output.textContent = typed || texts.enter;
     output.classList.toggle('is-long', typed.length > 11);
     pad.querySelector('[data-flag]')!.textContent = countries[prefix ?? '1'];
     match.hidden = found.length !== 1;
@@ -255,13 +248,13 @@ const callControls = [
 
     const card = el('div', 'card');
     if (!typed) {
-      card.append(row(icon('history'), '', say({ es: 'Sin operaciones recientes', en: 'No recent operations' }), 'muted'));
-      results.replaceChildren(heading('Sugerencias', 'Suggestions'), card);
+      card.append(row(icon('history'), '', texts.none, 'muted'));
+      results.replaceChildren(el('h3', '', texts.suggestions), card);
     } else if (!found.length) {
       if (/[*#]/.test(typed)) { results.replaceChildren(); shown = ''; return; }
       const tile = el('span', 'tile');
       tile.append(icon('personAdd'));
-      card.append(row(tile, say({ es: 'Añadir contacto', en: 'Add contact' }), typed));
+      card.append(row(tile, texts.add, typed));
       results.replaceChildren(card);
     } else {
       card.append(...found.map((contact) => {
@@ -270,13 +263,13 @@ const callControls = [
         const item = row(photo, contact.name, marked(contact.number, typed.replace(/\D/g, '')));
         const button = el('button');
         button.type = 'button';
-        button.setAttribute('aria-label', say({ es: `Llamar a ${contact.name}`, en: `Call ${contact.name}` }));
+        button.setAttribute('aria-label', texts.call.replace('{name}', contact.name));
         button.append(icon('call'));
         button.addEventListener('click', () => call(contact));
         item.append(button);
         return item;
       }));
-      results.replaceChildren(heading('Tus contactos', 'Your contacts'), card);
+      results.replaceChildren(el('h3', '', texts.contacts), card);
     }
     const key = found.map((contact) => contact.photo).join() || String(Boolean(typed));
     if (key !== shown && !reducedMotion()) card.animate({ opacity: [0.35, 1] }, { duration: 180 });
@@ -357,6 +350,6 @@ const callControls = [
     typing = window.setInterval(() => { const key = queue.shift(); if (key) press(key); else window.clearInterval(typing); }, 210);
   }
   for (const button of document.querySelectorAll<HTMLElement>('[data-try]')) button.addEventListener('click', () => type(button.dataset.try!));
-  onLanguage(render);
+  render();
   whenNear(pad, () => { if (typed) return; if (reducedMotion()) { typed = '3662'; render(); } else type('3662'); }, '-30% 0px');
 </script>

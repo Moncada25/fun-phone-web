@@ -5,32 +5,31 @@ import { groups, modulesByGroup, type ModuleGroup } from '../data/modules';
 import { playStoreUrl } from '../data/play-store';
 import { contributingUrl, discussionsUrl, latestReleaseUrl, sourceRepoUrl } from '../data/site';
 import type { IconName } from '../data/icons';
+import { langNames, langs, pageUrl, pathOf, useT } from '../i18n';
 
+const t = useT(Astro.url);
 const baseUrl = import.meta.env.BASE_URL;
-const path = Astro.url.pathname.replace(baseUrl, '/');
+const pagePath = pathOf(Astro.url);
+const path = `/${pagePath}`;
 const slug = path.match(/^\/features\/([^/]+)\//)?.[1];
 
-const panels: { id: ModuleGroup; preview: { src: string; width: number; height: number } }[] = [
-  { id: 'phone', preview: { src: 'assets/store/ui/{lang}/call.webp', width: 720, height: 1607 } },
-  { id: 'tools', preview: { src: 'assets/store/ui/{lang}/tools.webp', width: 720, height: 1607 } },
-  { id: 'yours', preview: { src: 'assets/app/screens/{lang}/style-retro.webp', width: 640, height: 1428 } },
-];
+const panels: ModuleGroup[] = ['phone', 'tools', 'yours'];
 
 const resources: { href: string; icon: IconName; name: { es: string; en: string }; short: { es: string; en: string }; external?: boolean }[] = [
-  { href: `${baseUrl}features/`, icon: 'search', name: { es: 'Todos los módulos', en: 'Every module' }, short: { es: 'Busca entre todas las funciones', en: 'Search across every feature' } },
-  { href: `${baseUrl}#video`, icon: 'video', name: { es: 'Video de 38 segundos', en: '38-second video' }, short: { es: 'Un recorrido por la app', en: 'A tour of the app' } },
-  { href: `${baseUrl}faq/`, icon: 'help', name: { es: 'Preguntas frecuentes', en: 'FAQ' }, short: { es: 'Instalación, permisos y soporte', en: 'Install, permissions and support' } },
-  { href: `${baseUrl}privacy/`, icon: 'shield', name: { es: 'Política de privacidad', en: 'Privacy policy' }, short: { es: 'Permisos, datos y conexiones', en: 'Permissions, data and connections' } },
+  { href: t.url('features/'), icon: 'search', name: { es: 'Todos los módulos', en: 'Every module' }, short: { es: 'Busca entre todas las funciones', en: 'Search across every feature' } },
+  { href: t.url('#video'), icon: 'video', name: { es: 'Video de 30 segundos', en: '30-second video' }, short: { es: 'Un recorrido por la app', en: 'A tour of the app' } },
+  { href: t.url('faq/'), icon: 'help', name: { es: 'Preguntas frecuentes', en: 'FAQ' }, short: { es: 'Instalación, permisos y soporte', en: 'Install, permissions and support' } },
+  { href: t.url('privacy/'), icon: 'shield', name: { es: 'Política de privacidad', en: 'Privacy policy' }, short: { es: 'Permisos, datos y conexiones', en: 'Permissions, data and connections' } },
   { href: latestReleaseUrl, icon: 'download', name: { es: 'Descargar el APK', en: 'Download the APK' }, short: { es: 'Edición sin librerías de Google', en: 'The edition without Google libraries' }, external: true },
   { href: sourceRepoUrl, icon: 'github', name: { es: 'Código fuente', en: 'Source code' }, short: { es: 'Kotlin y Compose, con licencia GPL-3.0', en: 'Kotlin and Compose, under GPL-3.0' }, external: true },
   { href: contributingUrl, icon: 'code', name: { es: 'Contribuir', en: 'Contribute' }, short: { es: 'Errores, traducciones y código', en: 'Bugs, translations and code' }, external: true },
   { href: discussionsUrl, icon: 'chat', name: { es: 'Comunidad', en: 'Community' }, short: { es: 'Ideas y preguntas en GitHub', en: 'Ideas and questions on GitHub' }, external: true },
 ];
 const tabs = [
-  ...panels.map(({ id }) => ({ id: id as string, name: groups[id].name })),
+  ...panels.map((id) => ({ id: id as string, name: groups[id].name })),
   { id: 'more', name: { es: 'Recursos', en: 'Resources' } },
 ];
-const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => module.slug === slug))?.id;
+const currentTab = panels.find((id) => modulesByGroup(id).some((module) => module.slug === slug));
 ---
 
 <header
@@ -49,12 +48,12 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
       class="relative z-10 flex items-center justify-between gap-3 rounded-full border bg-paper/90 py-2 pl-2.5 pr-2 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300"
       :class="scrolled || panel ? 'border-ink/15 shadow-[0_10px_30px_-12px_rgba(10,10,14,0.35)]' : 'border-ink/10'"
     >
-      <a href={baseUrl} class="flex items-center gap-2.5 rounded-full pr-2" aria-label="Inicio de Fun Phone" :aria-label="lang === 'es' ? 'Inicio de Fun Phone' : 'Fun Phone home'">
+      <a href={t.url()} class="flex items-center gap-2.5 rounded-full pr-2" aria-label={t('Inicio de Fun Phone', 'Fun Phone home')}>
         <img src={baseUrl + 'assets/logo-96.png'} width="36" height="36" alt="" class="h-9 w-9 rounded-xl border border-ink/10 bg-white p-1" />
         <span class="whitespace-nowrap font-display text-[1rem] font-extrabold tracking-tight text-ink">Fun Phone</span>
       </a>
 
-      <nav class="hidden items-center lg:flex" aria-label="Principal" :aria-label="lang === 'es' ? 'Principal' : 'Main'">
+      <nav class="hidden items-center lg:flex" aria-label={t('Principal', 'Main')}>
         {tabs.map((tab) => (
           <button
             type="button"
@@ -70,16 +69,21 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
             <Icon name="chevron" class="nav-chevron h-3.5 w-3.5" strokeWidth={2.4} />
           </button>
         ))}
-        <a href={baseUrl + 'privacy/'} class:list={['nav-tab', path === '/privacy/' && 'is-current']} aria-current={path === '/privacy/' ? 'page' : undefined} @mouseenter="hover(null)">
+        <a href={t.url('privacy/')} class:list={['nav-tab', path === '/privacy/' && 'is-current']} aria-current={path === '/privacy/' ? 'page' : undefined} @mouseenter="hover(null)">
           <T es="Privacidad" en="Privacy" />
         </a>
       </nav>
 
       <div class="flex items-center gap-1">
-        <button type="button" x-on:click="toggleLanguage()" class="nav-icon hidden px-3 text-[0.85rem] font-bold sm:flex" aria-label="Cambiar idioma" :aria-label="lang === 'es' ? 'Switch to English' : 'Cambiar a español'">
-          <span x-cloak x-text="lang === 'es' ? 'EN' : 'ES'">EN</span>
-        </button>
-        <button type="button" x-on:click="toggleTheme($event)" class="nav-icon flex w-11" aria-label="Cambiar tema" :aria-label="isDark ? (lang === 'es' ? 'Modo claro' : 'Light mode') : (lang === 'es' ? 'Modo oscuro' : 'Dark mode')">
+        <div class="relative hidden sm:block" @click.outside="langOpen = false">
+          <button type="button" x-on:click="langOpen = !langOpen; panel = null" class="nav-icon flex gap-1 px-3 text-[0.85rem] font-bold" aria-expanded="false" :aria-expanded="langOpen.toString()" aria-controls="language-list" aria-label={`${t('Idioma', 'Language')}: ${langNames[t.lang]}`}>
+            {t.lang.toUpperCase()}<Icon name="chevron" class="h-3.5 w-3.5" strokeWidth={2.4} />
+          </button>
+          <ul id="language-list" x-cloak x-show="langOpen" x-transition.opacity.duration.150ms class="absolute right-0 top-[calc(100%+0.6rem)] w-44 rounded-3xl border border-ink/12 bg-surface p-2 shadow-2xl">
+            {langs.map((lang) => <li><a href={pageUrl(lang, pagePath)} hreflang={lang} lang={lang} data-lang={lang} aria-current={lang === t.lang ? 'true' : undefined} class:list={['flex min-h-11 items-center justify-between rounded-2xl px-4 font-semibold text-ink hover:bg-ink/5', lang === t.lang && 'bg-ink/5']}>{langNames[lang]}{lang === t.lang && <Icon name="check" class="h-4 w-4 text-flame" strokeWidth={2.6} />}</a></li>)}
+          </ul>
+        </div>
+        <button type="button" x-on:click="toggleTheme($event)" class="nav-icon flex w-11" aria-label={t('Cambiar entre claro y oscuro', 'Switch between light and dark')}>
           <span class="dark:hidden"><Icon name="moon" class="h-[1.1rem] w-[1.1rem]" /></span>
           <span class="hidden dark:block"><Icon name="sun" class="h-[1.1rem] w-[1.1rem]" /></span>
         </button>
@@ -87,7 +91,7 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
           <Icon name="play" class="h-4 w-4" />
           <T es="Instalar" en="Install" />
         </a>
-        <button type="button" x-on:click="toggleMenu()" x-ref="menuButton" class="nav-icon flex w-11 text-ink lg:hidden" aria-expanded="false" :aria-expanded="menuOpen.toString()" aria-controls="mobile-menu" aria-label="Menú" :aria-label="lang === 'es' ? 'Menú' : 'Menu'">
+        <button type="button" x-on:click="toggleMenu()" x-ref="menuButton" class="nav-icon flex w-11 text-ink lg:hidden" aria-expanded="false" :aria-expanded="menuOpen.toString()" aria-controls="mobile-menu" aria-label={t('Menú', 'Menu')}>
           <span x-show="!menuOpen"><Icon name="menu" class="h-6 w-6" /></span>
           <span x-cloak x-show="menuOpen"><Icon name="close" class="h-6 w-6" /></span>
         </button>
@@ -96,35 +100,23 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
 
     <!-- Desktop panels -->
     <div class="mega hidden lg:block" :class="panel && 'is-open'" x-ref="mega" @mouseenter="stay()">
-      {panels.map(({ id, preview }) => {
+      {panels.map((id) => {
         const items = modulesByGroup(id);
         return (
           <div id={`menu-${id}`} class="mega-panel" :class={`panel === '${id}' && 'is-active'`} data-panel={id} :inert={`panel !== '${id}'`} inert>
-            <div class="grid grid-cols-[1fr_15rem] gap-4">
-              <div class="p-3">
-                <p class="px-3 pb-3 pt-2 text-[0.95rem] text-ink-muted"><T es={groups[id].lead.es} en={groups[id].lead.en} /></p>
-                <ul class:list={['grid gap-1', items.length === 5 ? 'grid-cols-2' : 'grid-cols-3']}>
-                  {items.map((module, i) => (
-                    <li style={`--i:${i}`} class="mega-item">
-                      <a href={`${baseUrl}features/${module.slug}/`} data-tint={module.tint} class="mega-link" aria-current={module.slug === slug ? 'page' : undefined}>
-                        <span class="mega-icon"><Icon name={module.icon} class="h-5 w-5" /></span>
-                        <span class="min-w-0">
-                          <span class="block font-bold leading-tight text-ink"><T es={module.name.es} en={module.name.en} /></span>
-                          <span class="mt-0.5 block text-[0.84rem] leading-snug text-ink-muted"><T es={module.short.es} en={module.short.en} /></span>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <a href={`${baseUrl}features/#${id}`} data-tint={items[0].tint} class="mega-preview" aria-label={groups[id].name.es} :aria-label={`lang === 'es' ? 'Ver ${groups[id].name.es}' : 'See ${groups[id].name.en}'`}>
-                <span class="device block w-[9.5rem]"><span class="device-screen block">
-                  {(['es', 'en'] as const).map((lang) => (
-                    <img x-show={`lang==='${lang}'`} x-cloak :src={`(seen && lang==='${lang}') ? '${baseUrl + preview.src.replace('{lang}', lang)}' : ''`} width={preview.width} height={preview.height} alt="" />
-                  ))}
-                </span></span>
-              </a>
-            </div>
+            <ul class:list={['grid gap-1 p-3', items.length > 6 ? 'grid-cols-4' : 'grid-cols-3']}>
+              {items.map((module, i) => (
+                <li style={`--i:${i}`} class="mega-item">
+                  <a href={t.url(`features/${module.slug}/`)} data-tint={module.tint} class="mega-link" aria-current={module.slug === slug ? 'page' : undefined}>
+                    <span class="mega-icon"><Icon name={module.icon} class="h-5 w-5" /></span>
+                    <span class="min-w-0">
+                      <span class="block font-bold leading-tight text-ink"><T es={module.name.es} en={module.name.en} /></span>
+                      <span class="mt-0.5 block text-[0.84rem] leading-snug text-ink-muted"><T es={module.short.es} en={module.short.en} /></span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         );
       })}
@@ -148,8 +140,8 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
 
   <!-- Mobile menu -->
   <div id="mobile-menu" x-cloak x-show="menuOpen" x-transition.opacity.duration.200ms class="fixed inset-0 -z-10 overflow-y-auto overscroll-contain bg-paper px-5 pb-8 pt-24 lg:hidden">
-    <nav aria-label="Menú" :aria-label="lang === 'es' ? 'Menú' : 'Menu'">
-      {panels.map(({ id }) => (
+    <nav aria-label={t('Menú', 'Menu')}>
+      {panels.map((id) => (
         <details name="mobile-menu" class="group border-b border-ink/10" open={currentTab ? currentTab === id : id === 'phone'}>
           <summary class="flex cursor-pointer list-none items-center justify-between py-4 font-display-condensed text-[1.75rem] font-extrabold tracking-tight text-ink">
             <span><T es={groups[id].name.es} en={groups[id].name.en} /></span>
@@ -157,7 +149,7 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
           </summary>
           <ul class="grid gap-1 pb-4 min-[440px]:grid-cols-2">
             {modulesByGroup(id).map((module) => (
-              <li><a href={`${baseUrl}features/${module.slug}/`} data-tint={module.tint} class="mega-link" x-on:click="closeMenu()" aria-current={module.slug === slug ? 'page' : undefined}>
+              <li><a href={t.url(`features/${module.slug}/`)} data-tint={module.tint} class="mega-link" x-on:click="closeMenu()" aria-current={module.slug === slug ? 'page' : undefined}>
                 <span class="mega-icon"><Icon name={module.icon} class="h-5 w-5" /></span>
                 <span class="min-w-0">
                   <span class="block font-bold leading-tight text-ink"><T es={module.name.es} en={module.name.en} /></span>
@@ -177,9 +169,9 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
         ))}
       </ul>
     </nav>
-    <button type="button" x-on:click="toggleLanguage()" class="w-full rounded-2xl border border-ink/20 py-3.5 font-bold text-ink">
-      <span x-cloak x-text="lang === 'es' ? 'View in English' : 'Ver en español'">View in English</span>
-    </button>
+    <ul class="grid grid-cols-2 gap-2 border-t border-ink/10 py-4" aria-label={t('Idioma', 'Language')}>
+      {langs.map((lang) => <li><a href={pageUrl(lang, pagePath)} hreflang={lang} lang={lang} data-lang={lang} aria-current={lang === t.lang ? 'true' : undefined} class:list={['flex min-h-12 items-center rounded-2xl border px-4 font-semibold text-ink', lang === t.lang ? 'border-ink' : 'border-ink/20']}>{langNames[lang]}</a></li>)}
+    </ul>
     <a href={playStoreUrl('navbar_mobile')} target="_blank" rel="noopener" x-on:click="closeMenu()" class="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-ink py-4 font-bold text-paper">
       <Icon name="play" class="h-4 w-4" />
       <T es="Instalar desde Google Play" en="Install from Google Play" />
@@ -242,9 +234,6 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
   .mega-link:hover, .mega-link[aria-current="page"] { background: var(--tint); }
   .mega-icon { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 14px; background: var(--tint); color: var(--tint-ink); transition: background 0.2s, color 0.2s; }
   .mega-link:hover .mega-icon, .mega-link[aria-current="page"] .mega-icon { background: var(--tint-ink); color: var(--tint); }
-  .mega-preview { position: relative; display: flex; justify-content: center; overflow: hidden; margin: 0.75rem 0.75rem 0.75rem 0; border-radius: 20px; background: var(--tint); }
-  .mega-preview .device { position: absolute; top: 1.75rem; transition: translate 0.5s var(--ease-out); }
-  .mega-preview:hover .device { translate: 0 -0.6rem; }
   #mobile-menu summary::-webkit-details-marker { display: none; }
 </style>
 
@@ -253,9 +242,8 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
     return {
       menuOpen: false,
       panel: null,
-      seen: false,
       timer: 0,
-      lang: document.documentElement.dataset.lang || 'es',
+      langOpen: false,
       isDark: document.documentElement.classList.contains('dark'),
       scrolled: false,
       init() {
@@ -265,11 +253,10 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
           if (window.funPhonePreferences.read('darkMode') === null) { this.isDark = e.matches; this.applyTheme(); }
         });
         window.matchMedia('(min-width: 1024px)').addEventListener('change', () => this.closeAll());
-        window.addEventListener('lang', (e) => {
-          if (e.detail && e.detail !== this.lang) { this.lang = e.detail; this.applyLang(); }
-        });
+        // A link to another language is also a preference for the next visit.
+        for (const link of document.querySelectorAll('[data-lang]')) link.addEventListener('click', () => window.funPhonePreferences.write('lang', link.dataset.lang));
       },
-      show(id) { this.seen = this.seen || Boolean(id); this.panel = id; },
+      show(id) { this.panel = id; },
       hover(id) {
         if (!window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(this.timer);
@@ -289,6 +276,7 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
       closeAll(restoreFocus) {
         const open = this.panel;
         this.panel = null;
+        this.langOpen = false;
         if (this.menuOpen) { this.closeMenu(); if (restoreFocus) this.$refs.menuButton.focus(); }
         if (restoreFocus && open && this.$refs.mega.contains(document.activeElement)) document.querySelector(`[aria-controls="menu-${open}"]`)?.focus();
       },
@@ -299,16 +287,6 @@ const currentTab = panels.find(({ id }) => modulesByGroup(id).some((module) => m
       closeMenu() {
         this.menuOpen = false;
         document.documentElement.classList.remove('overflow-hidden');
-      },
-      toggleLanguage() {
-        this.lang = this.lang === 'es' ? 'en' : 'es';
-        this.applyLang();
-      },
-      applyLang() {
-        window.funPhonePreferences.write('lang', this.lang);
-        document.documentElement.setAttribute('data-lang', this.lang);
-        document.documentElement.lang = this.lang;
-        window.dispatchEvent(new CustomEvent('lang', { detail: this.lang }));
       },
       toggleTheme(event) {
         this.isDark = !this.isDark;

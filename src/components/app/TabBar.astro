@@ -1,0 +1,11 @@
+---
+// The four main tabs of the app. `data-style` on an ancestor picks the floating dock or the fixed bar.
+import MaterialIcon from '../MaterialIcon.astro';
+import T from '../T.astro';
+export interface Props { active: number }
+const { active } = Astro.props;
+const tabs = [['favorite', 'Favoritos', 'Favorites'], ['contacts', 'Contactos', 'Contacts'], ['clock', 'Historial', 'History'], ['star', 'Herramientas', 'Tools']] as const;
+---
+<div class="ui-tabs" aria-hidden="true">
+  {tabs.map(([icon, es, en], i) => <span class:list={['ui-tab', i === active && 'is-on']} data-tab={icon}><b><MaterialIcon name={icon} /></b><T es={es} en={en} /></span>)}
+</div>

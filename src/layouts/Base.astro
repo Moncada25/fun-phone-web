@@ -6,11 +6,11 @@ import titleSerifFont from '../assets/fonts/instrument-serif-italic.woff2?url';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import StickyCTA from '../components/StickyCTA.astro';
+import { langOf, langs, pageUrl, pathOf } from '../i18n';
 
 export interface Props {
   title: string;
   description: string;
-  canonical?: string;
   ogImage?: string;
   bodyClass?: string;
   noSticky?: boolean;
@@ -23,7 +23,6 @@ export interface Props {
 const {
   title,
   description,
-  canonical,
   ogImage,
   bodyClass = '',
   noSticky = false,
@@ -34,7 +33,11 @@ const {
 
 const base = import.meta.env.BASE_URL;
 const siteUrl = Astro.site ?? new URL('https://moncada25.github.io');
-const canonicalUrl = canonical ? new URL(canonical, siteUrl).href : new URL(Astro.url.pathname, siteUrl).href;
+const lang = langOf(Astro.url);
+const path = pathOf(Astro.url);
+const absolute = (target: string) => new URL(target, siteUrl).href;
+const canonicalUrl = absolute(pageUrl(lang, path));
+const ogLocales = { en: 'en_US', es: 'es_ES', pt: 'pt_BR', fr: 'fr_FR', de: 'de_DE' };
 const heroImg = new URL(
   ogImage || (base + 'assets/store/en/feature-graphic.jpg'),
   siteUrl,
@@ -42,14 +45,7 @@ const heroImg = new URL(
 ---
 
 <!DOCTYPE html>
-<html
-  lang="es"
-  data-lang="es"
-  x-data="{ lang: document.documentElement.dataset.lang || 'es' }"
-  x-bind:lang="lang"
-  @lang.window="lang = $event.detail"
-  class="scroll-smooth"
->
+<html lang={lang} class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -59,6 +55,8 @@ const heroImg = new URL(
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonicalUrl} />
+    {langs.map((item) => <link rel="alternate" hreflang={item} href={absolute(pageUrl(item, path))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(pageUrl('en', path))} />
     <link rel="manifest" href={base + 'site.webmanifest'} />
     <link rel="icon" type="image/png" sizes="96x96" href={base + 'assets/logo-96.png'} />
     <link rel="apple-touch-icon" href={base + 'assets/logo-180.png'} />
@@ -75,28 +73,29 @@ const heroImg = new URL(
     <meta property="og:image" content={heroImg} />
     <meta property="og:image:alt" content="Fun Phone Android dialer and contacts app" />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content="es_ES" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {langs.filter((item) => item !== lang).map((item) => <meta property="og:locale:alternate" content={ogLocales[item]} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={heroImg} />
     <meta name="twitter:image:alt" content="Fun Phone Android dialer and contacts app" />
 
-    <!-- Set theme class before paint -->
-    <script is:inline>
+    <!-- Theme before paint. The addresses without a language send each visitor to theirs, and keep the page they asked for. -->
+    <script is:inline define:vars={{ lang, langs, home: pageUrl('en'), path }}>
       (function () {
         const read = (name) => { try { return localStorage.getItem(name); } catch (_) { return null; } };
         const write = (name, value) => { try { localStorage.setItem(name, value); } catch (_) { /* optional preference */ } };
         window.funPhonePreferences = { read, write };
         const saved = read('darkMode');
         const isDark = saved !== null ? saved === 'true' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const savedLang = read('lang');
-        const lang = ['es', 'en'].includes(savedLang) ? savedLang : (navigator.language?.startsWith('es') ? 'es' : 'en');
         document.documentElement.classList.toggle('dark', isDark);
         document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-        document.documentElement.dataset.lang = lang;
-        document.documentElement.lang = lang;
+        if (lang !== 'en') return;
+        const chosen = read('lang');
+        const wanted = langs.includes(chosen) ? chosen : (navigator.languages || [navigator.language || 'en']).map((item) => item.slice(0, 2)).find((item) => langs.includes(item));
+        // Offline, the page that opened is the one that is stored.
+        if (wanted && wanted !== 'en' && navigator.onLine) location.replace(`${home}${wanted}/${path}${location.search}${location.hash}`);
       })();
     </script>
 
@@ -122,7 +121,10 @@ const heroImg = new URL(
     <script is:inline define:vars={{ base }}>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          const register = () => navigator.serviceWorker.register(`${base}service-worker.js`, { scope: base }).catch(() => { /* available on the next online visit */ });
+          const register = () => navigator.serviceWorker.register(`${base}service-worker.js`, { scope: base })
+            // This page loaded before the worker could keep it, so it is stored here for offline visits.
+            .then(() => ('caches' in window && location.pathname !== base ? caches.open('fun-phone-web-pages').then((cache) => cache.add(location.pathname)) : undefined))
+            .catch(() => { /* available on the next online visit */ });
           if ('requestIdleCallback' in window) window.requestIdleCallback(register, { timeout: 5000 });
           else setTimeout(register, 500);
         });

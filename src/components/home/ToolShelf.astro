@@ -1,10 +1,11 @@
 ---
 import Icon from '../Icon.astro';
-import ModuleMedia from '../ModuleMedia.astro';
+import ToolVignette from '../ToolVignette.astro';
 import T from '../T.astro';
-import { modulesByGroup } from '../../data/modules';
+import { modulesByGroup, type VignetteName } from '../../data/modules';
+import { useT } from '../../i18n';
 
-const base = import.meta.env.BASE_URL;
+const t = useT(Astro.url);
 const tools = modulesByGroup('tools');
 ---
 
@@ -15,20 +16,20 @@ const tools = modulesByGroup('tools');
       <p class="lead reveal mt-6"><T es="Notas, contraseñas, gastos, QR y más viven dentro de Fun Phone, apagadas hasta que las necesites." en="Notes, passwords, expenses, QR and more live inside Fun Phone, switched off until you need them." /></p>
     </div>
     <div class="hidden gap-2 md:flex">
-      <button type="button" class="shelf-arrow" data-move="-1" aria-label="Anteriores" :aria-label="lang === 'es' ? 'Anteriores' : 'Previous'"><Icon name="back" class="h-6 w-6" /></button>
-      <button type="button" class="shelf-arrow" data-move="1" aria-label="Siguientes" :aria-label="lang === 'es' ? 'Siguientes' : 'Next'"><Icon name="next" class="h-6 w-6" /></button>
+      <button type="button" class="shelf-arrow" data-move="-1" aria-label={t('Anteriores', 'Previous')}><Icon name="back" class="h-6 w-6" /></button>
+      <button type="button" class="shelf-arrow" data-move="1" aria-label={t('Siguientes', 'Next')}><Icon name="next" class="h-6 w-6" /></button>
     </div>
   </div>
 
   <ul class="shelf scrollbar-hide" data-track>
     {tools.map((tool) => (
       <li>
-        <a href={`${base}features/${tool.slug}/`} class="shelf-card" data-tint={tool.tint} data-morph>
+        <a href={t.url(`features/${tool.slug}/`)} class="shelf-card" data-tint={tool.tint} data-morph={tool.media.kind === 'vignette' || undefined}>
           <span class="flex items-center gap-2.5 font-bold text-tint-ink"><Icon name={tool.icon} class="h-5 w-5" /><T es={tool.name.es} en={tool.name.en} /></span>
           <span class="mt-4 block font-display-condensed text-[2rem] font-extrabold leading-[1.02] tracking-tight">
-            <T es={tool.headline.es.join(' ')} en={tool.headline.en.join(' ')} />
+            <T es={tool.headline.es[0]} en={tool.headline.en[0]} /> <T es={tool.headline.es[1]} en={tool.headline.en[1]} />
           </span>
-          <span class="shelf-media" data-morph-target><ModuleMedia module={tool} class={tool.media.kind === 'vignette' ? 'is-vignette' : 'is-phone'} /></span>
+          <span class="shelf-media" data-morph-target><ToolVignette name={tool.slug as VignetteName} /></span>
         </a>
       </li>
     ))}
@@ -40,10 +41,9 @@ const tools = modulesByGroup('tools');
   .shelf li { flex: none; width: min(78vw, 21.5rem); scroll-snap-align: start; }
   .shelf-card { position: relative; display: block; height: 32rem; overflow: hidden; padding: 1.75rem; border-radius: 34px; background: var(--tint); color: var(--ink); transition: border-radius 0.5s var(--ease-out); }
   .shelf-card:hover { border-radius: 20px; }
-  .shelf-media { position: absolute; inset: 13.25rem 0 auto; display: flex; justify-content: center; transition: translate 0.7s var(--ease-out); }
+  .shelf-media { position: absolute; inset: auto 0 2rem; display: flex; justify-content: center; transition: translate 0.7s var(--ease-out); }
   .shelf-card:hover .shelf-media { translate: 0 -1rem; }
-  .shelf-media :global(.is-phone) { width: 68%; }
-  .shelf-media :global(.is-vignette) { width: 78%; }
+  .shelf-media :global(svg) { width: 80%; }
   .shelf-arrow { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); transition: background 0.2s, color 0.2s, opacity 0.2s; }
   .shelf-arrow:hover { background: var(--ink); color: var(--paper); }
   .shelf-arrow:disabled { opacity: 0.35; pointer-events: none; }
